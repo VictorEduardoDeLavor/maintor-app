@@ -47,7 +47,7 @@
  "sameAs":["https://instagram.com/maintorflow","https://www.facebook.com/profile.php?id=1103113119562680"],
  "address":{"@type":"PostalAddress","addressLocality":"São Paulo","addressRegion":"SP","addressCountry":"BR"},
  "openingHours":"Mo-Fr 09:00-18:00",
- "areaServed":{"@type":"City","name":"São Paulo"},
+ "areaServed":[{"@type":"City","name":"São Paulo"},{"@type":"Country","name":"Brasil"}],
  "knowsAbout":["criação de loja virtual","desenvolvimento de sites","sistemas sob medida","sistema de gestão de manutenção","sistema de gestão de RH","automação de atendimento","vídeos personalizados","marketing digital","tráfego pago","simulação de sorriso com inteligência artificial"]}
 </script>
 <script type="application/ld+json">
@@ -57,9 +57,15 @@
   /* Capa creme ANTES do primeiro quadro: quando a abertura 3D vai rodar,
      o HTML pré-renderizado não pisca por trás dela. Mesma regra do
      deveAbrir() em src/App.jsx (uma vez por sessão; nunca para robôs,
-     link de seção ou movimento reduzido). */
+     link de seção, movimento reduzido ou modo lista).
+     Modo lista (flow.modo, escolhido pela pessoa): a classe sem-3d entra
+     aqui, antes do primeiro quadro, para a página não nascer com o layout
+     do tour e trocar depois. */
   try {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.webdriver &&
+    var lista = false
+    try { lista = localStorage.getItem('flow.modo') === 'lista' } catch (e) {}
+    if (lista) document.documentElement.classList.add('sem-3d')
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.webdriver &&
         location.hash.length < 2 && !sessionStorage.getItem('flow.abertura')) {
       document.documentElement.classList.add('com-abertura')
     }

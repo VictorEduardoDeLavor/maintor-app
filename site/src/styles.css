@@ -818,6 +818,8 @@ a.dica-scroll:hover, a.dica-scroll:focus-visible { color: var(--creme); opacity:
 .form-flow input:focus-visible { outline: 2px solid var(--mostarda); outline-offset: 4px; }
 .form-flow input::placeholder { color: rgba(169, 188, 184, .5); }
 .form-obs { font-size: 13px; color: var(--cinza-claro); }
+.form-obs a { color: var(--creme); text-decoration-color: rgba(212, 165, 116, .5); text-underline-offset: 3px; }
+.form-obs a:hover { color: var(--mostarda); }
 
 /* ================================================================
    CARROSSÉIS — depoimentos e telas dos sistemas
@@ -1510,6 +1512,10 @@ html.com-abertura #canvas-root { animation: none; }
 /* Ala 01: atalhos para os dois grupos e o cabeçalho de cada grupo */
 .grupos-atalhos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s4); }
 .grupos-atalhos .porta-btn { text-decoration: none; }
+/* troca entre o tour 3D e a página em lista (30/11): um link discreto sob os atalhos, com alvo de toque de 44 px */
+.modo-troca { margin: var(--s2) 0 0; }
+.modo-troca button { min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; font: inherit; font-size: 14px; color: var(--mostarda); cursor: pointer; text-align: left; }
+.modo-troca button:hover, .modo-troca button:focus-visible { color: var(--creme); }
 .obra-grupo { min-height: 52vh; display: flex; align-items: center; scroll-margin-top: 70px; }
 .grupo-painel {
   display: inline-block; max-width: 560px; padding: 22px 26px 20px; border-radius: 18px;

@@ -22,8 +22,11 @@ import { fileURLToPath } from 'node:url'
 const aqui = dirname(fileURLToPath(import.meta.url))
 const INDEX = join(aqui, 'dist', 'index.html')
 const PORTA = 4321
-const CHROME = 'C:/Users/victo/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'
-const PLAYWRIGHT = 'file:///C:/Users/victo/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs'
+/* Os dois caminhos são os da máquina do Victor. Em outra máquina (ou num ambiente de nuvem), aponte pelas
+   variáveis PRERENDER_PLAYWRIGHT (o index.mjs do Playwright, como URL file://) e PRERENDER_CHROME (o executável;
+   vazio = o navegador que o próprio Playwright instalou). */
+const PLAYWRIGHT = process.env.PRERENDER_PLAYWRIGHT || 'file:///C:/Users/victo/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs'
+const CHROME = process.env.PRERENDER_PLAYWRIGHT ? (process.env.PRERENDER_CHROME || undefined) : 'C:/Users/victo/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'
 
 if (!existsSync(INDEX)) {
   console.error('prerender: dist/index.html não existe — rode o build antes.')
@@ -53,14 +56,14 @@ if (ocupada) {
 }
 
 const preview = spawn('npx', ['vite', 'preview', '--port', String(PORTA), '--strictPort'], {
-  cwd: aqui, shell: true, stdio: 'ignore',
+  cwd: aqui, shell: true, stdio: 'ignore', detached: process.platform !== 'win32', // fora do Windows: grupo próprio, para encerrar a árvore toda
 })
 /* No Windows, com shell:true, preview.kill() mata só o cmd.exe e o node do
    vite fica órfão segurando a porta. taskkill /T derruba a árvore inteira. */
 const encerrar = () => {
   try {
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(preview.pid), '/T', '/F'], { stdio: 'ignore' })
-    else preview.kill()
+    else process.kill(-preview.pid) // o sinal vai para o grupo: com shell:true, preview.kill() matava só o sh e o vite ficava órfão na porta
   } catch {}
 }
 process.on('exit', encerrar)

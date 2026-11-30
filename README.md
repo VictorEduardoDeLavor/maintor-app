@@ -26,6 +26,19 @@ git -C ../../maintor-app-publicado commit -m "deploy: … (build de <hash>)"
 git -C ../../maintor-app-publicado push origin gh-pages   # GitHub Pages publica
 ```
 
+O prerender e os testes de aceite usam o Playwright da máquina do Victor. Em outra
+máquina, aponte para o seu: `PRERENDER_PLAYWRIGHT=file:///caminho/playwright/index.mjs npm run build`.
+
+## Três peças que não são a home nem página de serviço
+
+- **`site/404.html`** — página leve para endereço que não existe. É uma entrada do
+  build; o `publicar.mjs` não copia mais a home por cima dela.
+- **`site/privacidade/`** — o que o site guarda de quem visita. Se o site passar a
+  usar cookie, medição ou outro destino para o formulário, esta página muda junto.
+- **Modo lista** — na Ala 01 a pessoa pode trocar o tour 3D pela página em lista
+  (a mesma versão de quem pede movimento reduzido). A escolha fica em
+  `localStorage` (`flow.modo`); o `index.html` e o `App.jsx` leem a mesma chave.
+
 ## Design system
 
 `site/MASTER.md` é a fonte única de verdade: paleta (verde petróleo `#1F4747`

@@ -110,7 +110,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     cena.environmentIntensity = 0.35
     // 09/11: o reflexo passa a ser de uma galeria de verdade (foto 360° CC0, Poly Haven) — o latão e o vidro
     // refletem luz quente em vez do estúdio cinza genérico. Até ela chegar, fica o estúdio.
-    new RGBELoader().load('/midia/texturas/galeria-1k.hdr', (hdr) => {
+    /* 30/11: no celular o reflexo vem da versão de 512 px (374 KB na rede, contra 1,4 MB da de 1k) e o taco, das
+       versões de 1k — juntos, cerca de 1,8 MB a menos de dados móveis. O computador segue com os arquivos de antes. */
+    new RGBELoader().load(celular ? '/midia/texturas/galeria-512.hdr' : '/midia/texturas/galeria-1k.hdr', (hdr) => {
       if (!vivo) { hdr.dispose(); return }
       const env = pmrem.fromEquirectangular(hdr).texture; hdr.dispose()
       cena.environment = env; if (introAcabou) cena.environmentIntensity = INT.env
@@ -175,8 +177,8 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     })
     // o chão: UV = 3 m; o taco da foto cobre ~2 m → repete 1,5. Tingido para madeira escura (não briga com os quadros)
     const matChao = new THREE.MeshPhysicalMaterial({
-      color: 0x2c2925, map: texMaterial('/midia/texturas/taco-cor-2k.webp', 1.5, 1.5, true),
-      normalMap: texMaterial('/midia/texturas/taco-normal-2k.webp', 1.5, 1.5), normalScale: new THREE.Vector2(0.7, 0.7),
+      color: 0x2c2925, map: texMaterial(celular ? '/midia/texturas/taco-cor-1k.webp' : '/midia/texturas/taco-cor-2k.webp', 1.5, 1.5, true),
+      normalMap: texMaterial(celular ? '/midia/texturas/taco-normal-1k.webp' : '/midia/texturas/taco-normal-2k.webp', 1.5, 1.5), normalScale: new THREE.Vector2(0.7, 0.7),
       roughnessMap: texMaterial('/midia/texturas/taco-rugosidade-1k.webp', 1.5, 1.5), roughness: 1.7, metalness: 0, envMapIntensity: 0.24, specularIntensity: 0.3,
     })
     const matTeto = new THREE.MeshStandardMaterial({ color: 0x0a1c1c, roughness: 1 })

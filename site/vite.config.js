@@ -47,6 +47,8 @@ export default defineConfig({
         guiaPlataforma: aqui + 'guias/loja-propria-ou-plataforma-pronta/index.html',
         guiaCusto: aqui + 'guias/quanto-custa-uma-loja-virtual/index.html',
         guiaSumir: aqui + 'guias/se-o-desenvolvedor-sumir/index.html',
+        privacidade: aqui + 'privacidade/index.html',
+        naoEncontrada: aqui + '404.html', // página leve para endereço que não existe (30/11); o publicar.mjs não copia mais a home por cima
       },
       output: {
         /* Função, não objeto: com `{three: ['three','@react-three/*']}` o Rollup

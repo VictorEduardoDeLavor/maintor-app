@@ -30,6 +30,7 @@ const sair = (msg) => { console.error('\nPARADO: ' + msg + '\n'); process.exit(1
 
 if (!existsSync(join(dist, 'index.html'))) sair('site/dist não existe. Rode `npm run build` antes.')
 if (!readFileSync(join(dist, 'index.html'), 'utf8').includes('id="obra-')) sair('o dist está sem o prerender (use `npm run build`, nunca só `vite build`).')
+if (!existsSync(join(dist, '404.html'))) sair('o dist está sem o 404.html (entrada `naoEncontrada` do vite.config.js).')
 
 /* TRAVAS DE CONTEÚDO — rodam aqui para ninguém depender de lembrar.
    1. o nome da plataforma dos apps só pode aparecer nos dois endereços dos apps e na função de captação;
@@ -63,7 +64,8 @@ try { git(destino, 'pull', '--ff-only', 'origin', RAMO) } catch { /* ramo ainda 
 /* troca o conteúdo: sai tudo menos o .git, entra o build */
 for (const item of readdirSync(destino)) if (item !== '.git') rmSync(join(destino, item), { recursive: true, force: true })
 for (const item of readdirSync(dist)) cpSync(join(dist, item), join(destino, item), { recursive: true })
-cpSync(join(dist, 'index.html'), join(destino, '404.html')) // rota desconhecida cai na home (GitHub Pages)
+// 404.html já vem do build (site/404.html): página leve com os caminhos do site. Até 30/11/2026 era cópia da home,
+// e um endereço digitado errado carregava o tour 3D inteiro.
 writeFileSync(join(destino, 'CNAME'), DOMINIO)               // sem isto o domínio próprio cai
 writeFileSync(join(destino, '.nojekyll'), '')                // sem isto o Pages ignora pastas com "_"
 

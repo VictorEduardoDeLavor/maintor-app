@@ -19,8 +19,21 @@ import { MENU, MENU_CONTATO } from './menu.js'
 /* A abertura 3D roda uma vez por sessão. Fica de fora para quem pede
    movimento reduzido, para robôs (navigator.webdriver: o prerender e os
    testes) e quando o link aponta direto para uma seção (#contato etc.). */
+/* MODO LISTA (30/11): a pessoa pode trocar o tour 3D pela página em lista — a mesma versão que já existe para
+   quem pede movimento reduzido ou não tem WebGL, com tudo no lugar e sem baixar a exposição. A escolha fica no
+   aparelho (localStorage) até ela voltar ao tour. O index.html lê a mesma chave antes do primeiro quadro. */
+const MODO_CHAVE = 'flow.modo'
+const querLista = () => { try { return localStorage.getItem(MODO_CHAVE) === 'lista' } catch { return false } }
+function trocarModo(lista) {
+  try { lista ? localStorage.setItem(MODO_CHAVE, 'lista') : localStorage.removeItem(MODO_CHAVE) } catch {}
+  // em lista a pessoa continua de onde estava (os projetos); de volta ao tour, recomeça pela abertura
+  history.replaceState(null, '', location.pathname + location.search + (lista ? '#trabalhos' : ''))
+  location.reload()
+}
+
 function deveAbrir() {
   try {
+    if (querLista()) return false
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
     if (navigator.webdriver) return false
     if (location.hash.length > 1) return false
@@ -159,7 +172,8 @@ export default function App() {
   )
   const [abrindo, setAbrindo] = useState(deveAbrir)
   // a galeria 3D: só com WebGL e sem pedido de movimento reduzido; senão fica o fio em SVG
-  const [expor] = useState(() => { try { const c = document.createElement('canvas'); return !reduzido && !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })
+  const [emLista] = useState(querLista) // escolha da pessoa (modo lista), diferente de movimento reduzido ou falta de WebGL
+  const [expor] = useState(() => { try { if (emLista) return false; const c = document.createElement('canvas'); return !reduzido && !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })
   // sem 3D, as legendas das obras mostram a própria imagem
   useEffect(() => { document.documentElement.classList.toggle('sem-3d', !expor) }, [expor])
   const pularRef = useRef(null)
@@ -643,6 +657,13 @@ export default function App() {
                     ))}
                   </nav>
                 )}
+                {ala.id === 'trabalhos' && (expor || emLista) && (
+                  <p className="modo-troca">
+                    {expor
+                      ? <button type="button" className="link-mostarda" onClick={() => trocarModo(true)}>Prefere ver tudo em lista, sem o tour 3D? →</button>
+                      : <button type="button" className="link-mostarda" onClick={() => trocarModo(false)}>Você está vendo em lista. Voltar ao tour 3D →</button>}
+                  </p>
+                )}
                 {ala.id === 'problemas' && (
                   <nav className="portas-lista" aria-label="Portas: escolha a sua necessidade">
                     <span className="micro">{expor ? 'Qual é o seu momento? Escolha aqui ou nas portas, logo à frente' : 'Qual é o seu momento?'}</span>
@@ -877,7 +898,8 @@ export default function App() {
               </div>
               <p className="form-obs" id="obs-whats">
                 Abre a conversa no WhatsApp (11) 94661-0634 com a mensagem pronta. Se deixar o seu número,
-                guardamos o contato só para retornar caso a conversa não abra.
+                guardamos o contato só para retornar caso a conversa não abra.{' '}
+                <a href="/privacidade/">O que o site guarda</a>.
               </p>
             </form>
           </div>
@@ -1001,7 +1023,7 @@ export default function App() {
             {' · '}
             <a href="https://instagram.com/maintorflow" target="_blank" rel="noopener">@maintorflow</a>
           </div>
-          <div>MAINTOR TECNOLOGIA LTDA · CNPJ 66.511.174/0001-27 · São Paulo/SP</div>
+          <div>MAINTOR TECNOLOGIA LTDA · CNPJ 66.511.174/0001-27 · São Paulo/SP · <a href="/privacidade/">Privacidade</a></div>
         </div>
       </footer>
     </>
