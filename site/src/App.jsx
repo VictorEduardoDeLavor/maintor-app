@@ -908,7 +908,8 @@ export default function App() {
 
       {/* o guia da exposição: onde estou, próxima obra, "quero algo assim" */}
       <Guia lenisRef={lenisRef} ativo={!abrindo && sala == null} />
-      {!abrindo && sala == null && <Suspense fallback={null}><Companheiro whats={WHATS} /></Suspense>}
+      {/* só com o tour: sem 3D o boneco não aparece, e o arquivo dele trazia o three.js inteiro (155 KB) à toa */}
+      {expor && !abrindo && sala == null && <Suspense fallback={null}><Companheiro whats={WHATS} /></Suspense>}
 
       {/* a sala de um tema do saguão: o 3D mostra o cômodo; aqui, o texto e a navegação */}
       {sala != null && (() => {
