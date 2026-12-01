@@ -82,7 +82,7 @@ export const MENU = [
         ],
       },
       {
-        titulo: 'Para organizar a operação', href: '/#sistemas',
+        titulo: 'Para organizar a operação', href: '/#obra-p-operacao',
         links: [
           { href: '/sistemas-sob-medida/', rotulo: 'Sistemas sob medida', nota: 'Manutenção, RH, processos' },
           { href: '/para-consultorias/', rotulo: 'Para consultorias', nota: 'Portal e sistema para os seus clientes' },
@@ -90,7 +90,7 @@ export const MENU = [
         ],
       },
       {
-        titulo: 'Para vender com a sua marca', href: '/#obra-s-revender',
+        titulo: 'Para vender com a sua marca', href: '/#obra-p-marca',
         links: [
           { href: '/sistema-para-revender/', rotulo: 'Software com a sua marca', nota: 'O seu método vira um sistema' },
           { href: '/sistema-para-revender/app-para-personal-trainer/', rotulo: 'App para personal trainer', nota: 'Treino no seu nome' },
@@ -114,7 +114,6 @@ export const MENU = [
       {
         titulo: 'Veja no tour',
         links: [
-          { href: '/#obra-m-conteudo', rotulo: 'Posts do @maintorflow', nota: 'Peças autorais' },
           { href: '/#obra-m-video', rotulo: 'Vídeos de clientes', nota: 'Studio TechTrainer e Bendita' },
         ],
       },
@@ -161,7 +160,9 @@ const P = {
   techtrainer: { href: '/#obra-techtrainer', rotulo: 'Studio TechTrainer' }, ao: { href: '/#obra-ao', rotulo: 'Alves & Oliveira' }, besten: { href: '/#obra-besten', rotulo: 'Besten Consultoria' },
   horaqui: { href: 'https://www.horaqui.com.br', rotulo: 'Horaqui' }, sorria: { href: '/#obra-sorria', rotulo: 'SorrIA' }, fit: { href: 'https://maintorfit.com', rotulo: 'Maintor FIT' },
   cmms: { href: '/#obra-cmms', rotulo: 'Maintor CMMS' }, rh: { href: 'https://maintor-rh.base44.app', rotulo: 'Maintor RH' }, task: { href: 'https://maintor-task.base44.app', rotulo: 'Maintor Task' },
-  posts: { href: '/#obra-m-conteudo', rotulo: 'Posts do @maintorflow' }, videos: { href: '/#obra-m-video', rotulo: 'Vídeos de clientes' }, destino: { href: '/#obra-m-trafego', rotulo: 'Página de destino' },
+  // 01/12: as paradas de posts e de página de destino saíram do tour (o marketing virou uma parada): os posts estão no
+  // perfil da Flow e a página de destino de exemplo é a loja da VOKE
+  posts: { href: 'https://instagram.com/maintorflow', rotulo: 'Posts do @maintorflow' }, videos: { href: '/#obra-m-video', rotulo: 'Vídeos de clientes' }, destino: { href: '/#obra-voke', rotulo: 'VOKE WEAR, a loja que recebe os anúncios' },
 }
 export const TRILHAS = {
   '/loja-virtual/': { projetos: [P.voke, P.maktub, P.bendita], depois: { href: '/guias/quanto-custa-uma-loja-virtual/', rotulo: 'O que pesa no valor de uma loja' } },

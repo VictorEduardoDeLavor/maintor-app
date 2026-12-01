@@ -4,8 +4,8 @@
    10/11/2026 — a home virou portfólio comercial (o link vai pelo WhatsApp
    para quem ainda não conhece a Flow). Ordem: Ala 01 trabalhos no ar
    (primeiro os projetos de clientes, depois os produtos da Maintor) →
-   Ala 02 soluções por necessidade (7 portas) → Ala 03 sistemas → Ala 04
-   marketing.
+   Ala 02 soluções por necessidade (portas) → Ala 03 marketing.
+   (01/12: eram 7 portas e havia uma Ala 03 de sistemas; ela saiu, as portas viraram 6 e o marketing, uma parada.)
 
    Cada ala (seção da home) tem as suas obras, na ordem em que o visitante
    as encontra. A imagem é o quadro em 3D; o resto vira a legenda em HTML
@@ -18,7 +18,9 @@
    · categoria o tipo de projeto, logo abaixo do título
    · texto     descrição curta
    · acao      o botão principal { href, rotulo, externo }
-   · mais      links secundários [{ href, rotulo, externo }]
+   · mais      links secundários [{ href, rotulo, externo, apoio }] — nas portas são os projetos "Já no ar"; com
+               `apoio: true` o link é uma página ou um guia e aparece antes desse rótulo
+   · alias     ids antigos que continuam chegando nesta obra (obras que foram reunidas nela)
    · nota      aviso pequeno sobre a imagem (ilustrativa, demonstração…)
    · assunto   o que entra na mensagem do WhatsApp ("quero conversar sobre …")
    · rolagem   (12/11) a tela que rola dentro do quadro: { base, modo: 'pagina' | 'telas', n } — imagens em
@@ -105,11 +107,11 @@ export const ALAS = [
     eyebrowCurto: 'Ala 01 · No ar', // no celular estreito (360 px) a régua cabe em uma linha com "14 projetos"
     contagem: 'Seleção',
     titulo: 'Alguns projetos no ar. Um deles parece com o seu.',
-    lead: 'Uma seleção do que construímos: abra uma loja, navegue por um site ou veja o painel que fica por trás.',
+    lead: '', // montada no fim do arquivo, com a contagem de projetos e de ferramentas (LEAD_TRABALHOS)
     obras: [
       {
         id: 'matuura', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Matuura Seguros', categoria: 'Site e plataforma para corretora de seguros',
-        texto: 'Site da corretora com 66 anos de história, simulador de consórcio, sinistro guiado e pedido de avaliação. Por trás, uma central para acompanhar renovações, montar cotações e atender o cliente na área dele.',
+        texto: 'O site da corretora, com 66 anos de história, e a central com que ela acompanha renovações, cota e atende o segurado.',
         ...tela('matuura-ecossistema'), ...anim('matuura', 0.5), w: 5.4,
         acao: { href: 'https://matuura-prototipo.vercel.app', rotulo: 'Visitar site', externo: true },
         mais: [{ href: 'https://matuura-prototipo.vercel.app/central/', rotulo: 'Ver a Central (demonstração)', externo: true }],
@@ -138,7 +140,7 @@ export const ALAS = [
       },
       {
         id: 'trdd', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'TRDD Records', categoria: 'Site e painel de gestão para gravadora',
-        texto: 'Site da gravadora com os artistas, o player do Spotify, os clipes e a venda de produção do TRDD Lab. Por trás, um painel em que a equipe edita tudo e recebe os pedidos de show já organizados.',
+        texto: 'O site da gravadora e o painel em que a equipe edita tudo, recebe os pedidos de show e vende a produção do TRDD Lab.',
         ...tela('trdd-ecossistema'), ...anim('trdd', 0.5), w: 5.4,
         acao: { href: 'https://trdd-records-previa.vercel.app', rotulo: 'Visitar site', externo: true },
         nota: 'Endereço provisório até a publicação no domínio da gravadora.',
@@ -168,7 +170,7 @@ export const ALAS = [
       },
       {
         id: 'besten', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Besten Consultoria', categoria: 'Site institucional e portal interno',
-        texto: 'Site institucional e portal que reúne indicadores dos projetos, tarefas da equipe, materiais e trilha de integração dos consultores.',
+        texto: 'O site institucional e o portal com os indicadores, as tarefas, os materiais e a integração dos consultores.',
         ...tela('besten-ecossistema'), ...anim('besten', 0.5), w: 5.4,
         nota: 'Na tela, o site institucional. O portal interno é de uso da equipe e exige login.',
         acao: { href: 'https://besten-site.vercel.app', rotulo: 'Visitar site institucional', externo: true },
@@ -316,7 +318,7 @@ export const ALAS = [
     id: 'problemas',
     eyebrow: 'Ala 02 · Feito para o seu caso',
     eyebrowCurto: 'Ala 02 · Seu caso', // no celular a régua cabe em uma linha
-    contagem: '7 portas',
+    contagem: '6 portas',
     /* 15/11 — "você conta, a gente constrói": a promessa no título, o caminho em três passos e as portas na ordem
        do que o cliente da Flow mais procura (vender, se apresentar, atrair, atender; depois a operação). Quem não
        se vê em nenhuma porta tem a saída "Meu caso é outro", direto no WhatsApp. */
@@ -358,7 +360,7 @@ export const ALAS = [
         ...tela('flow-feed'), foto: 'estudio-conteudo', w: 4.0,
         nota: 'Na tela, posts autorais do perfil @maintorflow, a própria marca da Flow.',
         acao: { href: '/marketing-e-redes/', rotulo: 'Ver como funciona o marketing' },
-        mais: [{ href: '#marketing', rotulo: 'Ala 04 · Marketing' }],
+        mais: [{ href: '#marketing', rotulo: 'Ala 03 · Marketing' }],
         assunto: 'atrair novos clientes',
       },
       {
@@ -369,96 +371,47 @@ export const ALAS = [
         acao: { href: '/automacao-de-atendimento/', rotulo: 'Ver como funciona a automação' },
         assunto: 'automatizar o atendimento',
       },
+      /* 01/12 (recomendação aceita pelo Victor: encurtar a página em torno do diferencial): as portas de manutenção,
+         RH e consultoria viraram uma só — são o mesmo pedido, "organizar a operação" — e a Ala 03 (Sistemas) saiu:
+         o caminho "Sistema para minha operação" é esta porta, e o "Software com minha marca" é a porta seguinte.
+         `alias` mantém os endereços antigos (/#obra-p-manut, /#sistemas…) chegando aqui. */
       {
-        id: 'p-manut', objetivo: 'Organizar a manutenção', placa: 'Manutenção',
-        titulo: '“As ordens de serviço e o histórico das máquinas ficam espalhados em planilhas e cadernos.”',
-        texto: 'Um sistema com ordens de serviço, preventivas programadas e o histórico de cada máquina.',
-        ...tela('cmms-telas', 'telas', 5), foto: 'manutencao-oficina', w: 4.6,
-        nota: 'Na tela, o Maintor CMMS com uma empresa de demonstração.',
-        acao: { href: '/sistemas-sob-medida/#manutencao', rotulo: 'Ver sistemas de manutenção' },
-        mais: [{ href: '#obra-cmms', rotulo: 'Maintor CMMS' }],
-        assunto: 'organizar a manutenção',
-      },
-      {
-        id: 'p-rh', objetivo: 'Digitalizar o RH', placa: 'RH',
-        titulo: '“Perco tempo procurando documentos e conferindo ponto e férias em arquivos diferentes.”',
-        texto: 'Um sistema que junta documentos, ponto, férias e recrutamento num lugar só.',
-        ...tela('rh-telas', 'telas', 2), foto: 'rh-papelada', w: 4.6,
-        nota: 'Na tela, o Maintor RH com uma empresa de demonstração.',
-        acao: { href: '/sistemas-sob-medida/#rh', rotulo: 'Ver sistemas de RH' },
-        mais: [{ href: 'https://maintor-rh.base44.app', rotulo: 'Maintor RH', externo: true }],
-        assunto: 'digitalizar o RH',
-      },
-      {
-        id: 'p-cons', objetivo: 'Digitalizar minha consultoria', placa: 'Consultoria',
-        titulo: '“Preciso reunir indicadores, tarefas e materiais dos projetos em um só lugar.”',
-        texto: 'Um portal com os indicadores, as tarefas e os materiais dos seus projetos. Para vender o seu método como software, veja a Ala 03.',
-        ...tela('besten-portal', 'telas', 3), foto: 'consultoria-portal', w: 4.6,
-        nota: 'Na tela, o portal da Besten Consultoria, com os nomes dos projetos desfocados.',
-        acao: { href: '/para-consultorias/', rotulo: 'Ver para consultorias' },
-        mais: [{ href: '#obra-besten', rotulo: 'Besten' }, { href: '#sistemas', rotulo: 'Ala 03 · Software com sua marca' }],
-        assunto: 'digitalizar minha consultoria',
-      },
-    ],
-  },
-  {
-    id: 'sistemas',
-    eyebrow: 'Ala 03 · Sistemas',
-    contagem: '2 caminhos',
-    titulo: 'Sistemas para sua operação ou para vender com sua marca',
-    lead: 'Organize o trabalho da sua equipe ou ofereça aos seus clientes um software com a sua marca.',
-    obras: [
-      {
-        id: 's-oficio', selo: 'Caminho 1', titulo: 'Sistema para minha operação', categoria: 'Manutenção, RH, processos e portais internos',
-        texto: 'Sistemas feitos em torno do processo da equipe, com controles, indicadores e permissões. Foi assim que nasceram o Maintor CMMS, o Maintor RH, o Maintor Task e o portal da Besten.',
-        ...tela('sistemas-telas', 'telas', 5), w: 5.4,
+        id: 'p-operacao', objetivo: 'Organizar a operação', placa: 'Operação',
+        alias: ['obra-p-manut', 'obra-p-rh', 'obra-p-cons', 'obra-s-oficio', 'sistemas'],
+        titulo: '“O controle do dia a dia está espalhado em planilhas, cadernos e arquivos diferentes.”',
+        texto: 'Um sistema feito em torno do seu processo: ordens de serviço e preventivas na manutenção; documentos, ponto e férias no RH; indicadores, tarefas e materiais na consultoria.',
+        ...tela('sistemas-telas', 'telas', 5), foto: 'manutencao-oficina', w: 4.6,
         nota: 'Na tela, o Maintor CMMS, o Maintor Task, o Maintor RH e o portal da Besten, com dados de demonstração.',
-        acao: { href: '/sistemas-sob-medida/', rotulo: 'Conhecer sistemas sob medida' },
-        assunto: 'um sistema para a minha operação',
+        acao: { href: '/sistemas-sob-medida/', rotulo: 'Ver sistemas sob medida' },
+        mais: [{ href: '/para-consultorias/', rotulo: 'Ver para consultorias', apoio: true }, { href: '#obra-cmms', rotulo: 'Maintor CMMS' }, { href: '#obra-besten', rotulo: 'Besten' }, { href: 'https://maintor-rh.base44.app', rotulo: 'Maintor RH', externo: true }],
+        assunto: 'organizar a operação',
       },
       {
-        id: 's-revender', selo: 'Caminho 2', titulo: 'Software com minha marca', categoria: 'Para oferecer aos seus clientes',
+        id: 'p-marca', objetivo: 'Vender com a minha marca', placa: 'Minha marca',
+        alias: ['obra-s-revender'],
+        titulo: '“Tenho um método que funciona e quero oferecer aos meus clientes com a minha marca.”',
         texto: 'Seu método vira um aplicativo com a sua marca, para oferecer aos seus clientes. É o modelo do Maintor FIT: cada profissional usa o app com o próprio nome e as próprias cores.',
-        ...tela('fit-app', 'telas', 4), w: 2.4,
+        ...tela('fit-app', 'telas', 4), foto: 'consultoria-portal', w: 2.4,
         nota: 'Na tela, o Maintor FIT de um personal de demonstração, com a marca e as cores dele.',
         acao: { href: '/sistema-para-revender/', rotulo: 'Entender como lançar meu software' },
-        mais: [{ href: '/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/', rotulo: 'Guia do modelo comercial' }],
+        mais: [{ href: '/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/', rotulo: 'Guia do modelo comercial', apoio: true }, { href: 'https://maintorfit.com', rotulo: 'Maintor FIT', externo: true }],
         assunto: 'lançar um software com a minha marca',
       },
     ],
   },
   {
     id: 'marketing',
-    eyebrow: 'Ala 04 · Marketing',
+    eyebrow: 'Ala 03 · Marketing',
     contagem: '3 frentes',
     titulo: 'Conteúdo, vídeos e campanhas para divulgar seu negócio',
     lead: 'Conteúdo, vídeos e campanhas que levam o público até a sua loja, o seu site ou o seu WhatsApp.',
     obras: [
+      /* 01/12: as três frentes viraram UMA parada (antes: conteúdo, tráfego e vídeos, uma cada). Fica a que mostra
+         trabalho feito para clientes — os dois vídeos —, com o caminho para as três páginas. */
       {
-        id: 'm-conteudo', selo: 'Marketing', titulo: 'Conteúdo e redes',
-        texto: 'Planejamento, artes, legendas e publicação: uma rotina de conteúdo para a sua marca.',
-        ...tela('flow-posts', 'telas', 4), w: 4.2,
-        /* amostra: três peças autorais do perfil da própria Flow, cada uma com o objetivo dela */
-        amostras: [
-          { img: S + 'post-24.jpg', alt: 'Post da Maintor Flow: “Respondo as mesmas perguntas o dia inteiro.”', legenda: 'Apresenta uma dor comum e leva à página de automação.' },
-          { img: S + 'post-25.jpg', alt: 'Post da Maintor Flow: “A manutenção das máquinas vive num caderno.”', legenda: 'Apresenta o Maintor CMMS a quem cuida de manutenção.' },
-          { img: S + 'post-13.jpg', alt: 'Post da Maintor Flow: “Restam 3 no tamanho G”, com a tela real da loja VOKE WEAR', legenda: 'Mostra a loja da VOKE funcionando e leva ao case.' },
-        ],
-        nota: 'Amostra: peças autorais do perfil @maintorflow, a própria marca da Flow.',
-        acao: { href: '/marketing-e-redes/', rotulo: 'Ver conteúdo e redes' },
-        assunto: 'conteúdo e redes sociais',
-      },
-      {
-        id: 'm-trafego', selo: 'Marketing', titulo: 'Tráfego pago',
-        texto: 'Campanhas no Google e na Meta, com criativos, uma página de destino preparada e o acompanhamento do que vira contato.',
-        ...tela('voke-produto'), w: 4.6,
-        nota: 'Exemplo de página de destino: um produto da VOKE WEAR, loja feita pela Maintor Flow.',
-        acao: { href: '/trafego-pago/', rotulo: 'Ver tráfego pago' },
-        assunto: 'tráfego pago',
-      },
-      {
-        id: 'm-video', selo: 'Marketing', titulo: 'Vídeos personalizados',
-        texto: 'Reels, vídeos de produto e comerciais personalizados, do roteiro à entrega.',
+        id: 'm-video', selo: 'Marketing', titulo: 'Conteúdo, tráfego e vídeos',
+        alias: ['obra-m-conteudo', 'obra-m-trafego'],
+        texto: 'Uma rotina de conteúdo para a sua marca, campanhas no Google e na Meta e vídeos personalizados, do roteiro à entrega.',
         img: '/midia/video/techtrainer-como-chegar-capa.webp', w: 2.9,
         /* 10/11: dois vídeos feitos pela Flow para clientes. Só a capa carrega; o vídeo baixa e toca
            quando o visitante clica (abre num player em janela) */
@@ -475,8 +428,9 @@ export const ALAS = [
           },
         ],
         nota: 'Vídeos feitos pela Maintor Flow para clientes.',
-        acao: { href: '/videos-personalizados/', rotulo: 'Ver vídeos personalizados' },
-        assunto: 'vídeos personalizados',
+        acao: { href: '/marketing-e-redes/', rotulo: 'Ver conteúdo e redes' },
+        mais: [{ href: '/trafego-pago/', rotulo: 'Ver tráfego pago' }, { href: '/videos-personalizados/', rotulo: 'Ver vídeos personalizados' }],
+        assunto: 'conteúdo, tráfego pago e vídeos',
       },
     ],
   },
@@ -487,6 +441,15 @@ export const ALAS = [
    entra na home — os links das páginas internas para esses projetos vão para o site deles. Para voltar um projeto ao
    tour, é só tirar o `fora`. */
 for (const a of ALAS) a.obras = a.obras.filter((o) => !o.fora)
+
+/* 01/12 (recomendação aceita pelo Victor): os números do que está no ar abrem a Ala 01. São CONTADOS aqui — os
+   projetos da seleção e as ferramentas de gestão listadas em cada um (campo gestao.itens) —, então mudam sozinhos
+   quando um projeto entra ou sai e nunca dizem mais do que o site mostra. */
+export const NUMEROS = (() => {
+  const obras = ALAS.find((a) => a.id === 'trabalhos').obras
+  return { projetos: obras.length, ferramentas: obras.reduce((n, o) => n + (o.gestao?.itens.length || 0), 0) }
+})()
+ALAS.find((a) => a.id === 'trabalhos').lead = `${NUMEROS.projetos} projetos no ar e ${NUMEROS.ferramentas} ferramentas de gestão feitas sob medida para quem usa. Abra uma loja, navegue por um site ou veja o painel que fica por trás.`
 
 export const PORTAS = ALAS.find((a) => a.id === 'problemas').obras.map((o) => ({
   ...o,

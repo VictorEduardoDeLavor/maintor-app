@@ -1,5 +1,8 @@
 // Aceite da home reformulada (27/10/2026): abertura 3D, o fio e os trabalhos no ar.
 // 10/11/2026: home virou portfólio comercial — oferta na abertura, Ala 01 em dois grupos, 7 portas, contato simplificado.
+// 01/12/2026: página mais curta em torno do diferencial — 16 obras (eram 21): 9 trabalhos, 6 portas (manutenção, RH e
+// consultoria viraram "Organizar a operação"; entrou "Vender com a minha marca") e o marketing numa parada; a ala de
+// sistemas saiu (o endereço /#sistemas continua chegando na porta da operação).
 // Uso: sirva o dist em :4175 e rode `node testes/aceite-home.mjs`.
 import { readFileSync } from 'node:fs';
 import { chromium } from 'file:///C:/Users/victo/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs';
@@ -14,7 +17,7 @@ const humano = (ctx) => ctx.addInitScript(() => Object.defineProperty(Navigator.
 // HTML pré-renderizado: sem abertura nem fio, com os trabalhos
 const estatico = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 ok(!estatico.includes('id="abertura"') && !/<svg[^>]*class="fio"/.test(estatico), 'prerender sem a abertura e sem o fio');
-ok((estatico.match(/class="obra( obra-dir)?"/g) || []).length === 21, `prerender com as 21 obras (${(estatico.match(/class="obra( obra-dir)?"/g) || []).length})`);
+ok((estatico.match(/class="obra( obra-dir)?"/g) || []).length === 16, `prerender com as 16 obras (${(estatico.match(/class="obra( obra-dir)?"/g) || []).length})`);
 ok(estatico.includes("classList.add('com-abertura')") && estatico.includes('background:#0D2626'), 'index.html tem a capa escura antes do primeiro quadro');
 
 // 1ª visita: a abertura roda DENTRO da exposição e termina sozinha
@@ -72,8 +75,8 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   }));
   ok(d.icones === 0, 'sem ícones flutuantes nem números-fantasma');
   ok(d.fio || !!(await p.evaluate(() => document.querySelector('#canvas-root canvas'))), 'o fio está desenhado (ou a exposição 3D está montada)');
-  ok(d.obras.length === 21 && d.obras.every((o) => o.url && o.img && o.titulo), `21 obras com quadro, título e link (${d.obras.length})`);
-  ok(d.obras.filter((o) => o.ala === 'trabalhos').length === 9 && d.obras.filter((o) => o.ala === 'problemas').length === 7, 'ala trabalhos com 9 obras (seleção) e ala de soluções com 7 portas');
+  ok(d.obras.length === 16 && d.obras.every((o) => o.url && o.img && o.titulo), `16 obras com quadro, título e link (${d.obras.length})`);
+  ok(d.obras.filter((o) => o.ala === 'trabalhos').length === 9 && d.obras.filter((o) => o.ala === 'problemas').length === 6, 'ala trabalhos com 9 obras (seleção) e ala de soluções com 6 portas');
   ok(d.nav.includes('#trabalhos') && !d.nav.includes('#vitrine'), 'menu leva a "Trabalhos"');
   ok(!/base44/i.test(await p.evaluate(() => document.querySelector('#trabalhos').innerText)), 'trabalhos: a plataforma não aparece em texto')
   ok(d.logo === '/midia/marca/maintor-lockup-claro.svg', 'cabeçalho com o lockup oficial');
@@ -175,18 +178,18 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(await p.evaluate(() => !!document.querySelector('#obra-matuura.em-foco')), 'clicar no balão do boneco começa o tour: o primeiro projeto chega em leitura');
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(1500);
   const portas = await p.evaluate(() => [...document.querySelectorAll('#problemas button.porta-btn')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
-  ok(portas.length === 7 && portas[0] === '01 Vender online' && portas[2] === '03 Atrair novos clientes', `saguão da Ala 2 com 7 portas, na ordem nova (${portas.join(' | ')})`);
+  ok(portas.length === 6 && portas[0] === '01 Vender online' && portas[2] === '03 Atrair novos clientes' && portas[4] === '05 Organizar a operação' && portas[5] === '06 Vender com a minha marca', `saguão da Ala 2 com 6 portas, na ordem nova (${portas.join(' | ')})`);
   const outro = await p.evaluate(() => { const a = document.querySelector('#problemas a.porta-outro'); return a ? decodeURIComponent(a.href) : '' });
   ok(/wa\.me\/5511946610634/.test(outro) && /um projeto que não está na lista do site/.test(outro), 'saída "Meu caso é outro" abre o WhatsApp com o assunto');
   const passos = await p.evaluate(() => [...document.querySelectorAll('#problemas .ala-passos b')].map((b) => b.textContent));
   ok(JSON.stringify(passos) === JSON.stringify(['Conversa', 'Proposta', 'No ar']), `Ala 02 com os três passos (${passos.join(' → ')})`);
   await p.locator('#problemas button.porta-btn').nth(3).click(); await p.waitForTimeout(1200);
   const s1 = await p.evaluate(() => ({ painel: document.querySelector('.sala-painel')?.innerText || '', trava: document.documentElement.style.overflow, guia: document.querySelector('.guia')?.classList.contains('guia-on') || false, emSala: document.documentElement.classList.contains('em-sala') }));
-  ok(/Porta 04 de 07/i.test(s1.painel) && /atendimento/i.test(s1.painel) && /O que a gente constrói/.test(s1.painel) && s1.trava === 'hidden' && !s1.guia && s1.emSala, `porta 04 leva à sala de atendimento, com a página parada e o corredor escondido (${JSON.stringify({ ...s1, painel: s1.painel.slice(0, 60) })})`);
+  ok(/Porta 04 de 06/i.test(s1.painel) && /atendimento/i.test(s1.painel) && /O que a gente constrói/.test(s1.painel) && s1.trava === 'hidden' && !s1.guia && s1.emSala, `porta 04 leva à sala de atendimento, com a página parada e o corredor escondido (${JSON.stringify({ ...s1, painel: s1.painel.slice(0, 60) })})`);
   const zapSala = decodeURIComponent(await p.evaluate(() => document.querySelector('.sala-painel a.btn').href));
   ok(/wa\.me\/5511946610634/.test(zapSala) && /portfólio da Maintor Flow e quero conversar sobre automatizar o atendimento\./.test(zapSala), 'a sala abre o WhatsApp comercial com o objetivo da porta');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
-  ok(/Porta 05 de 07/i.test(await p.evaluate(() => document.querySelector('.sala-painel')?.innerText || '')), 'seta → passa para a porta seguinte sem voltar ao corredor');
+  ok(/Porta 05 de 06/i.test(await p.evaluate(() => document.querySelector('.sala-painel')?.innerText || '')), 'seta → passa para a porta seguinte sem voltar ao corredor');
   await p.keyboard.press('Escape'); await p.waitForTimeout(900);
   const s2 = await p.evaluate(() => ({ painel: !!document.querySelector('.sala-painel'), trava: document.documentElement.style.overflow, emSala: document.documentElement.classList.contains('em-sala') }));
   ok(!s2.painel && s2.trava === '' && !s2.emSala, 'Esc volta ao saguão e devolve a rolagem');
@@ -210,7 +213,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(!(await p.evaluate(() => document.querySelector('.guia')?.classList.contains('guia-on'))), 'guia escondido na entrada');
   await p.evaluate(() => { const el = document.getElementById('obra-bendita'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + el.offsetHeight / 2 - innerHeight / 2); }); await p.waitForTimeout(900);
   const g1 = await p.evaluate(() => ({ on: document.querySelector('.guia').classList.contains('guia-on'), titulo: document.querySelector('.guia-onde b').innerText, pontos: document.querySelectorAll('.guia-ponto').length, zap: decodeURIComponent(document.querySelector('.guia-quero').href) }));
-  ok(g1.on && g1.titulo === 'Bendita Acessórios' && g1.pontos === 21, `guia aparece no passeio e diz onde estou (${g1.titulo}, ${g1.pontos} pontos)`);
+  ok(g1.on && g1.titulo === 'Bendita Acessórios' && g1.pontos === 16, `guia aparece no passeio e diz onde estou (${g1.titulo}, ${g1.pontos} pontos)`);
   ok(/Bendita Acessórios/.test(g1.zap) && /Vim pelo portfólio da Maintor Flow/.test(g1.zap), '"Quero algo assim" leva a obra na mensagem do WhatsApp');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2600);
   const t2 = await p.evaluate(() => document.querySelector('.guia-onde b').innerText);
@@ -257,7 +260,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
     },
   }));
   ok(d.h1 === 'Sites, lojas virtuais e sistemas sob medida', `abertura: título da oferta (${d.h1})`);
-  ok(/^Quem constrói é quem atende/.test(d.apoio || '') && /projetos que já estão no ar/.test(d.apoio || ''), 'abertura: texto de apoio convida para o tour');
+  ok(/^Quem constrói é quem atende/.test(d.apoio || '') && /Você conta o que precisa/.test(d.apoio || '') && /ferramentas do seu negócio/.test(d.apoio || ''), 'abertura: o texto de apoio diz o diferencial (você conta, a gente constrói o site e as ferramentas)');
   ok(JSON.stringify(d.ctas) === JSON.stringify([['Começar o tour', '#trabalhos'], ['Conversar sobre meu projeto', '#contato']]), `abertura: as duas ações e destinos (${JSON.stringify(d.ctas)})`);
   const MENU = [['Projetos', '#trabalhos'], ['O que fazemos', '#problemas'], ['Marketing', '#marketing'], ['Guias', '/guias/'], ['Contato', '#contato']];
   ok(JSON.stringify(d.menu) === JSON.stringify(MENU), `menu do cabeçalho: ${d.menu.map((m) => m[0]).join(', ')}`);
@@ -267,7 +270,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(d.painel.grupos.length === 4 && foraDoMenu.length === 0, `painel do menu com 4 grupos e as ${PAGINAS.length} páginas do site (${d.painel.links.length} links)${foraDoMenu.length ? ' — fora: ' + foraDoMenu.join(', ') : ''}`);
   const projetosNoMenu = ['matuura', 'trdd', 'besten', 'voke', 'bendita', 'techtrainer', 'ao', 'sorria', 'cmms'].filter((x) => !d.painel.links.includes('#obra-' + x));
   ok(projetosNoMenu.length === 0, `os 9 projetos da seleção estão no menu ${projetosNoMenu.join(', ')}`);
-  ok(JSON.stringify(d.secoes) === JSON.stringify(['topo', 'trabalhos', 'problemas', 'sistemas', 'marketing', 'como', 'perguntas', 'contato']), `ordem da página: ${d.secoes.join(' → ')}`);
+  ok(JSON.stringify(d.secoes) === JSON.stringify(['topo', 'trabalhos', 'problemas', 'marketing', 'como', 'perguntas', 'contato']), `ordem da página: ${d.secoes.join(' → ')}`);
   ok(JSON.stringify(d.ordem) === JSON.stringify(['matuura', 'trdd', 'besten', 'voke', 'bendita', 'techtrainer', 'ao', 'sorria', 'cmms']), `Ala 01 na ordem: ${d.ordem.join(', ')}`);
   ok(JSON.stringify(d.grupos) === JSON.stringify([['site-e-gestao', 'Site com gestão'], ['lojas-virtuais', 'Lojas virtuais'], ['sites', 'Sites que geram contato'], ['sistemas-e-aplicativos', 'Sistemas e aplicativos']]), 'Ala 01 com os quatro grupos visíveis, por tipo de projeto');
   ok(d.selos.slice(0, 7).every((s) => s === 'projeto para cliente') && d.selos.slice(7).every((s) => s === 'produto da maintor'), 'cada card diz se é projeto de cliente ou produto da Maintor');
@@ -300,7 +303,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(erros.length === 0, `portfólio sem erro de JavaScript (${erros.join(' | ')})`);
   await ctx.close();
   const md = await (await fetch(BASE + '/index.md')).text();
-  ok(/Portfólio de sites, lojas e sistemas/.test(md) && md.indexOf('Ala 01') < md.indexOf('Ala 02') && md.indexOf('Ala 04') < md.indexOf('Como trabalhamos'), '/index.md com a nova ordem');
+  ok(/Portfólio de sites, lojas e sistemas/.test(md) && md.indexOf('Ala 01') < md.indexOf('Ala 02') && md.indexOf('Ala 03') < md.indexOf('Como trabalhamos') && !/Ala 04/.test(md), '/index.md com a nova ordem');
   ok(!/base44/i.test(md), '/index.md sem o nome da plataforma');
 }
 // 10/11: celular — abertura legível, descrição inteira nos cards, atalho visível

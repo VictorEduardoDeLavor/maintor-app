@@ -30,8 +30,8 @@ services:
 > Consultoria, VOKE WEAR, Bendita Acessórios, Studio TechTrainer e Alves &
 > Oliveira Odontologia. Os demais são produtos da própria Maintor.
 
-Quem constrói é quem atende. Veja os projetos que já estão no ar e encontre
-um parecido com o seu.
+Quem constrói é quem atende. Você conta o que precisa e a gente constrói o site
+e as ferramentas do seu negócio.
 Na página, o Victor (em boneco 3D) recebe o visitante e convida para o tour.
 
 - Começar o tour: https://maintorflow.com.br/#trabalhos
@@ -39,8 +39,8 @@ Na página, o Victor (em boneco 3D) recebe o visitante e convida para o tour.
 
 ## Ala 01 · Trabalhos no ar — Alguns projetos no ar. Um deles parece com o seu.
 
-Uma seleção do que a Maintor Flow construiu e está no ar: abra uma loja,
-navegue por um site ou veja o painel que fica por trás. Os projetos estão
+9 projetos no ar e 36 ferramentas de gestão feitas sob medida para quem usa:
+abra uma loja, navegue por um site ou veja o painel que fica por trás. Os projetos estão
 organizados pelo tipo: site com gestão, lojas, sites, sistemas e
 aplicativos. Em cada projeto, o bloco "Por trás" mostra a estrutura de gestão
 que a empresa usa no dia a dia e que o visitante não vê.
@@ -100,28 +100,21 @@ ensina a usar.
 2. **Apresentar minha empresa.** “Quando alguém pede meu site, eu só tenho o Instagram ou um PDF para enviar.” — Um site que explica o que você faz, mostra o seu trabalho e leva o visitante até o seu WhatsApp ou a sua agenda. Serviço: https://maintorflow.com.br/sites/ · Já no ar: Studio TechTrainer, Alves & Oliveira e Besten Consultoria.
 3. **Atrair novos clientes.** “Faço posts e anúncios, mas é difícil entender o que vira contato.” — Conteúdo, vídeos e anúncios ligados a uma página, loja ou WhatsApp, para você saber de onde vem cada contato. Serviço: https://maintorflow.com.br/marketing-e-redes/
 4. **Automatizar o atendimento.** “Respondo as mesmas perguntas no WhatsApp o dia inteiro.” — Respostas automáticas para as perguntas de sempre, confirmação de pedido e passagem para uma pessoa quando precisa. Serviço: https://maintorflow.com.br/automacao-de-atendimento/
-5. **Organizar a manutenção.** “As ordens de serviço e o histórico das máquinas ficam espalhados em planilhas e cadernos.” — Um sistema com ordens de serviço, preventivas programadas e o histórico de cada máquina. Serviço: https://maintorflow.com.br/sistemas-sob-medida/#manutencao · Já no ar: Maintor CMMS.
-6. **Digitalizar o RH.** “Perco tempo procurando documentos e conferindo ponto e férias em arquivos diferentes.” — Um sistema que junta documentos, ponto, férias e recrutamento num lugar só. Serviço: https://maintorflow.com.br/sistemas-sob-medida/#rh · Já no ar: Maintor RH.
-7. **Digitalizar minha consultoria.** “Preciso reunir indicadores, tarefas e materiais dos projetos em um só lugar.” — Um portal com os indicadores, as tarefas e os materiais dos seus projetos. Serviço: https://maintorflow.com.br/para-consultorias/ · Já no ar: Besten Consultoria. Para vender o método como software, ver a Ala 03.
+5. **Organizar a operação.** “O controle do dia a dia está espalhado em planilhas, cadernos e arquivos diferentes.” — Um sistema feito em torno do seu processo: ordens de serviço e preventivas na manutenção; documentos, ponto e férias no RH; indicadores, tarefas e materiais na consultoria. Serviço: https://maintorflow.com.br/sistemas-sob-medida/ · Para consultorias: https://maintorflow.com.br/para-consultorias/ · Já no ar: Maintor CMMS, Besten Consultoria e Maintor RH.
+6. **Vender com a minha marca.** “Tenho um método que funciona e quero oferecer aos meus clientes com a minha marca.” — Seu método vira um aplicativo com a sua marca, para oferecer aos seus clientes. É o modelo do Maintor FIT: cada profissional usa o app com o próprio nome e as próprias cores. Serviço: https://maintorflow.com.br/sistema-para-revender/ · Guia do modelo comercial: https://maintorflow.com.br/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/ · Já no ar: Maintor FIT.
 
 Meu caso é outro: conte do seu jeito no WhatsApp — https://wa.me/5511946610634
 
-## Ala 03 · Sistemas — Sistemas para sua operação ou para vender com sua marca
-
-Organize o trabalho da sua equipe ou ofereça aos seus clientes um software
-com a sua marca.
-
-- **Sistema para minha operação.** Sistemas feitos em torno do processo da equipe, com controles, indicadores e permissões. Foi assim que nasceram o Maintor CMMS, o Maintor RH, o Maintor Task e o portal da Besten. https://maintorflow.com.br/sistemas-sob-medida/
-- **Software com minha marca.** Seu método vira um aplicativo com a sua marca, para oferecer aos seus clientes. É o modelo do Maintor FIT: cada profissional usa o app com o próprio nome e as próprias cores. https://maintorflow.com.br/sistema-para-revender/ · Guia do modelo comercial: https://maintorflow.com.br/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/
-
-## Ala 04 · Marketing — Conteúdo, vídeos e campanhas para divulgar seu negócio
+## Ala 03 · Marketing — Conteúdo, vídeos e campanhas para divulgar seu negócio
 
 Conteúdo, vídeos e campanhas que levam o público até a sua loja, o seu site ou
-o seu WhatsApp.
+o seu WhatsApp. Uma rotina de conteúdo para a sua marca, campanhas no Google e
+na Meta e vídeos personalizados, do roteiro à entrega.
 
-- **Conteúdo e redes:** planejamento, artes, legendas e publicação: uma rotina de conteúdo para a sua marca. Amostra: peças autorais do perfil @maintorflow. https://maintorflow.com.br/marketing-e-redes/
-- **Tráfego pago:** campanhas no Google e na Meta, com criativos, uma página de destino preparada e o acompanhamento do que vira contato. https://maintorflow.com.br/trafego-pago/
-- **Vídeos personalizados:** Reels, vídeos de produto e comerciais personalizados, do roteiro à entrega. https://maintorflow.com.br/videos-personalizados/
+- Conteúdo e redes: https://maintorflow.com.br/marketing-e-redes/
+- Tráfego pago: https://maintorflow.com.br/trafego-pago/
+- Vídeos personalizados: https://maintorflow.com.br/videos-personalizados/
+- Vídeos feitos para clientes:
   - Studio TechTrainer · Como chegar (1min54): feito para o site do Studio — o caminho da rua até a sala 11, com legendas e chamada para a aula experimental. https://maintorflow.com.br/midia/video/techtrainer-como-chegar.mp4
   - Bendita Acessórios · comercial (12 s): comercial de produto para a marca, com cenas criadas com inteligência artificial. https://maintorflow.com.br/midia/video/bendita-comercial.mp4
 

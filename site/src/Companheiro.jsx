@@ -37,7 +37,6 @@ const FALAS = [
   [`#${GRUPOS.sites.id} .grupo-painel`, 'Site bom faz o visitante entender, confiar e chamar.'],
   [`#${GRUPOS.apps.id} .grupo-painel`, 'Esses sistemas são nossos. A mesma engenharia entra no seu projeto.'],
   ['#problemas .ala-cabeca', 'Me conta o seu momento: escolhe uma porta que eu te mostro o caminho.'],
-  ['#sistemas .ala-cabeca', 'Sistema para organizar a operação ou para vender com a sua marca. Os dois a gente faz.'],
   ['#marketing .ala-cabeca', 'Depois de pronto, precisa aparecer: conteúdo, vídeo e campanha a gente também faz.'],
   ['#como > .wrap', 'Sem mistério: conversa, proposta por escrito e projeto no ar.'],
   ['#perguntas > .wrap', 'Ficou alguma dúvida? As mais comuns estão aqui.'],

@@ -70,7 +70,7 @@ ok((await p.locator('a[href="/automacao-de-atendimento/"]').count()) >= 1, '/sis
 
 // home: a obra do sistema para revender leva à página e ao guia
 await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-const hl = await p.evaluate(() => [...document.querySelectorAll('#obra-s-revender a')].map((a) => a.getAttribute('href')));
+const hl = await p.evaluate(() => [...document.querySelectorAll('#obra-p-marca a')].map((a) => a.getAttribute('href')));
 ok(hl.includes('/sistema-para-revender/') && hl.includes('/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/'), `home: obra do sistema para revender com os links (${hl.join(', ')})`);
 
 // /links/ v3

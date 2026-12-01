@@ -139,6 +139,11 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     for (let i = 0; i < N; i++) pontos.push(new THREE.Vector3(ladoAla(i) * 1.6, OLHO, -i * PASSO))
     pontos.push(new THREE.Vector3(0, OLHO, -N * PASSO))
     const caminho = new THREE.CatmullRomCurve3(pontos, false, 'centripetal', 0.6)
+    /* 01/12: as duas folgas ao longo do caminho — para onde a câmera olha (0,012) e onde o boneco espera na abertura
+       (0,02) — eram frações do caminho INTEIRO, afinadas quando a página tinha 8 seções. Com uma seção a menos o
+       corredor encurtou e as duas encolheram em metros: o boneco da abertura ficou mais perto e maior, e a câmera
+       olhava para um ponto mais próximo. Agora valem os mesmos metros de antes, tenha a página quantas seções tiver. */
+    const FOLGA_OLHAR = 0.012 * 8 / N, FOLGA_BONECO = 0.02 * 8 / N
 
     // 06/11: paredes e chão com acabamento. 09/11: materiais fotografados (CC0, Poly Haven) —
     // reboco com relevo e brilho variável; piso de taco espinha-de-peixe com veio, relevo e verniz.
@@ -858,6 +863,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
        faixa. Só depois que o título sai é que os quadros voltam e o primeiro se solta (o "respiro"). */
     let cabecas = []
     const LONGE = 150 // além disso a névoa já apagou tudo: não se desenha
+    const LONGE_PECA = 75 // as peças das alas (uma é de vidro: custa um passe a mais da cena inteira enquanto visível)
     const yDoc = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y } // sem as transformações das animações de entrada
     const LER = { nevoa: 0.035, luz: 1, fio: 0.985, cena: 0.82, latao: 0.75, lataoArq: 1, bonecoPc: 0.34, fora: 1.55, parede: 0.7, piso: 0.85, abrePcLado: 0.21, abrePcFrente: -1.5 }
     // 15/11 — a recepção: largura máxima do balão de fala na tela (px) no computador e no celular; abaixo do mínimo ele não aparece
@@ -920,7 +926,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         /* 15/11: a fileira fica centrada para onde a câmera OLHA no palco (um ponto à frente no caminho), não só
            onde ela está: numa curva o olhar puxa para o lado e as portas apareciam ~70 px deslocadas no celular
            (uma delas no limite da margem de toque). */
-        const cF = new THREE.Vector3(); caminho.getPointAt(Math.min(uS + 0.012, 0.999), cF)
+        const cF = new THREE.Vector3(); caminho.getPointAt(Math.min(uS + FOLGA_OLHAR, 0.999), cF)
         const dzF = Math.max(0.5, c.z - cF.z)
         const folga = 5.4 - MEIO // a ponta da fileira fica a pelo menos 35 cm da parede, como antes
         const cx = THREE.MathUtils.clamp(c.x + (cF.x - c.x) * ((c.z - zFila) / dzF), -folga, folga)
@@ -1008,7 +1014,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       if (!trocando && pedida !== salaVista) trocar(pedida)
 
       const u = uDe(prog * (N - 1))
-      caminho.getPointAt(u, pos); caminho.getPointAt(Math.min(u + 0.012, 0.999), frente)
+      caminho.getPointAt(u, pos); caminho.getPointAt(Math.min(u + FOLGA_OLHAR, 0.999), frente)
       pos.y = OLHO + Math.sin(t * 1.4) * 0.025
       if (modo === 'sala') {
         // dentro da sala: parado diante da obra do tema, olhando com o mouse
@@ -1098,9 +1104,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
 
       // o boneco caminha no fio, à frente da câmera: a velocidade é a da câmera ao longo do fio
       // (negativa = o visitante voltou, ele se vira); olha para o quadro que se soltou da parede
-      // 01/12: na abertura ele espera onde sempre esperou (u + 0,02); no passeio vem para perto (PASSEIO.frente)
+      // 01/12: na abertura ele espera onde sempre esperou (FOLGA_BONECO); no passeio vem para perto (PASSEIO.frente)
       const noPasseio = suave(0.3, 0.9, pTopo)
-      const uG = Math.min(u + 0.02 + (PASSEIO.frente / fioCompr - 0.02) * noPasseio, 0.999)
+      const uG = Math.min(u + FOLGA_BONECO + (PASSEIO.frente / fioCompr - FOLGA_BONECO) * noPasseio, 0.999)
       fioCurva.getPointAt(uG, guiaPos); fioCurva.getTangentAt(uG, guiaTan); guiaPos.y = 0
       /* 11/11 — o boneco nunca fica atrás de texto nem de botão: quando um bloco de leitura ocupa o lugar dele,
          ele muda de faixa (o alvo é uma fração da meia-largura da tela, à direita do fio):
@@ -1365,7 +1371,11 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         if (d > -3 && d < 28 && d < dPeca) { dPeca = d; peca = g }
         const alvoP = retrato ? 1 - suave(0.1, 0.6, ler) : 1
         g.userData.pres = (g.userData.pres ?? 1) + (alvoP - (g.userData.pres ?? 1)) * Math.min(1, dt * 4)
-        g.visible = g.userData.pres > 0.02 && d < LONGE && d > -20; g.scale.setScalar(Math.max(0.001, g.userData.pres))
+        /* 01/12: as peças das alas somem a 75 m (antes, a 150 m, o limite geral). A dos degraus é de VIDRO: enquanto um
+           objeto com transmissão está visível, o three desenha a cena inteira uma vez a mais por quadro — e a 75 m a
+           névoa já apagou 98% da peça. Com a página mais curta ela tinha entrado no alcance já na abertura (136 m),
+           e o primeiro quadro da home ficou ~70% mais caro sem nada novo na tela. */
+        g.visible = g.userData.pres > 0.02 && d < LONGE_PECA && d > -20; g.scale.setScalar(Math.max(0.001, g.userData.pres))
       }
       if (introAcabou) {
         if (peca && !retrato) { spotB.position.set(peca.position.x - 0.5, ALT - 0.3, peca.position.z + 2.4); spotB.target.position.set(peca.position.x, peca.position.y > 1 ? peca.position.y : 1.4, peca.position.z); spotB.angle = Math.PI / 11; spotB.intensity = INT.spotB * 1.7 }

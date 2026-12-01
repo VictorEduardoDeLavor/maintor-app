@@ -66,7 +66,7 @@ for (const [nome, opts] of [['celular', CEL], ['celular baixo (360×640)', { ...
     const livre = opts.isMobile ? a.topo >= a.ctasBase + 4 : a.esq >= a.textoDir - 4
     ok(livre && a.esq >= 0 && a.dir <= a.vw + 1 && a.base <= a.vh + 1 && a.dir - a.esq >= 185, `2 · ${nome}: o balão cabe na tela sem cobrir o texto nem os botões (${Math.round(a.esq)}–${Math.round(a.dir)} × ${Math.round(a.topo)}–${Math.round(a.base)} px)`)
   } else ok(!!opts.isMobile, `2 · ${nome}: sem espaço para um balão legível, ele não aparece (o botão "Começar o tour" continua na tela)`)
-  await rolarPara(p, '#sistemas .regua', 0.16); await p.waitForTimeout(3000)
+  await rolarPara(p, '#marketing .regua', 0.16); await p.waitForTimeout(3000)
   const b2 = await medir()
   ok(!b2.visivel, `2 · ${nome}: o balão some quando o passeio começa`)
   await ctx.close()
@@ -98,10 +98,10 @@ for (const [de, para, nome] of [[{ width: 844, height: 390 }, { width: 390, heig
 {
   const { ctx, p } = await abrir(PC); await pronta(p)
   // 5: foco num link de legenda com a obra ainda longe da posição de leitura (como o Tab que chega pela Ala 03)
-  await rolarPara(p, '#obra-m-conteudo', 0.6); await p.waitForTimeout(2500) // o topo da obra a 60% da tela: o quadro ainda na parede
-  await p.evaluate(() => document.querySelector('#obra-m-conteudo .obra-legenda a').focus({ preventScroll: true })); await p.waitForTimeout(800)
-  const op = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#obra-m-conteudo .obra-legenda')).opacity))
-  const emFoco = await p.evaluate(() => document.querySelector('#obra-m-conteudo').classList.contains('em-foco'))
+  await rolarPara(p, '#obra-m-video', 0.6); await p.waitForTimeout(2500) // o topo da obra a 60% da tela: o quadro ainda na parede
+  await p.evaluate(() => document.querySelector('#obra-m-video .obra-legenda a').focus({ preventScroll: true })); await p.waitForTimeout(800)
+  const op = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#obra-m-video .obra-legenda')).opacity))
+  const emFoco = await p.evaluate(() => document.querySelector('#obra-m-video').classList.contains('em-foco'))
   ok(!emFoco, '5 · (a obra ainda não está em foco nesse ponto da rolagem)')
   ok(op > 0.95, `5 · teclado: com o foco num link da legenda, a legenda fica visível (opacidade ${op.toFixed(2)})`)
   await p.evaluate(() => document.activeElement?.blur())

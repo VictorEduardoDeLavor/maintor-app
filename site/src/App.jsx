@@ -620,7 +620,7 @@ export default function App() {
               <p className="micro entrada-selo">Maintor Flow · portfólio</p>
               <h1 className="serif entrada-h1">Sites, lojas virtuais e sistemas sob medida</h1>
               <p className="entrada-apoio">
-                Quem constrói é quem atende. Veja os projetos que já estão no ar e encontre um parecido com o seu.
+                Quem constrói é quem atende. Você conta o que precisa e a gente constrói o site e as ferramentas do seu negócio.
               </p>
               <div className="entrada-ctas">
                 <a className="btn" href="#trabalhos" onMouseEnter={blipHover} onClick={(e) => { e.preventDefault(); e.stopPropagation(); iniciarTour() }}>Começar o tour</a>
@@ -705,6 +705,8 @@ export default function App() {
                     <article className={`obra${i % 2 ? ' obra-dir' : ''}`} id={`obra-${o.id}`} data-img={o.img} data-img-hd={imagemHD(o.img)} data-w={o.w} data-lado={i % 2 ? 1 : -1}
                       data-rolagem={o.rolagem?.base} data-rolagem-modo={o.rolagem?.modo} data-rolagem-n={o.rolagem?.n}
                       data-anim={o.anim?.base} data-anim-parte={o.anim?.parte} data-anim-salto={o.anim?.salto?.join(',')}>
+                      {/* endereços antigos desta parada (obras que foram reunidas nela): continuam chegando aqui */}
+                      {o.alias?.map((id) => <span key={id} id={id} className="ancora-antiga" aria-hidden="true" />)}
                       <div className="wrap">
                         <div className="obra-legenda">
                           <img src={o.img} className={o.amostras || o.videos ? 'so-3d' : undefined} alt={o.grupo ? `Tela do projeto ${o.titulo}` : ''} width="720" height="450" loading="lazy" decoding="async" />
@@ -753,8 +755,10 @@ export default function App() {
                           <div className="obra-links">
                             {lnk(o.acao, 'btn btn-fino')}
                             {/* nas portas, os links seguintes são os projetos no ar que provam aquela solução */}
-                            {o.objetivo && o.mais?.length > 0 && <span className="micro obra-prova">Já no ar</span>}
-                            {(o.mais || []).map((l) => lnk(l, 'link-mostarda'))}
+                            {/* 01/12: link de apoio (`apoio: true` — uma página ou um guia) vem antes do rótulo "Já no ar", que é só dos projetos */}
+                            {(o.mais || []).filter((l) => l.apoio).map((l) => lnk(l, 'link-mostarda'))}
+                            {o.objetivo && o.mais?.some((l) => !l.apoio) && <span className="micro obra-prova">Já no ar</span>}
+                            {(o.mais || []).filter((l) => !l.apoio).map((l) => lnk(l, 'link-mostarda'))}
                           </div>
                         </div>
                       </div>

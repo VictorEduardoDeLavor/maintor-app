@@ -67,7 +67,7 @@ function placasSobreTexto() {
 {
   const { ctx, p, erros } = await abrir({ w: 390, h: 844, celular: true })
   await irPara(p, 'lista'); await p.waitForTimeout(3500)
-  ok((await p.locator('#problemas .portas-lista button.porta-btn').count()) === 7, 'celular: a lista tem 7 botões')
+  ok((await p.locator('#problemas .portas-lista button.porta-btn').count()) === 6, 'celular: a lista tem 6 botões')
   const caixas = await p.evaluate(() => [...document.querySelectorAll('#problemas .portas-lista button.porta-btn')].map((el) => { const r = el.getBoundingClientRect(); return { h: r.height, dentro: r.left >= 0 && r.right <= innerWidth } }))
   ok(caixas.every((c) => c.h >= 44 && c.dentro), `celular: os 7 botões têm toque ≥ 44 px e cabem na largura (menor altura ${Math.min(...caixas.map((c) => c.h)).toFixed(0)} px)`)
   for (let k = 0; k < 7; k++) {
@@ -77,7 +77,7 @@ function placasSobreTexto() {
     const rotulo = await esperarSala(p, k)
     ok(rotulo === `Porta ${k + 1}: ${pt.objetivo}`, `celular · lista: o botão ${k + 1} abre a sala "${pt.objetivo}" (${rotulo})`)
     const d = await p.evaluate(() => ({ micro: document.querySelector('.sala-painel .micro')?.innerText || '', frase: document.querySelector('.sala-painel h2')?.innerText || '', whats: document.querySelector('.sala-painel a.btn')?.href || '', oculto: document.documentElement.classList.contains('em-sala') }))
-    ok(d.micro.toUpperCase().includes(`PORTA 0${k + 1} DE 07`) && d.frase.includes(pt.frase.slice(0, 20)), `celular · sala ${k + 1}: mostra "Porta 0${k + 1} de 07" e a frase da porta`)
+    ok(d.micro.toUpperCase().includes(`PORTA 0${k + 1} DE 06`) && d.frase.includes(pt.frase.slice(0, 20)), `celular · sala ${k + 1}: mostra "Porta 0${k + 1} de 06" e a frase da porta`)
     ok(decodeURIComponent(d.whats).includes(msgWhats(pt.assunto)), `celular · sala ${k + 1}: o WhatsApp leva o assunto "${pt.assunto}"`)
     ok(d.oculto, `celular · sala ${k + 1}: o texto do corredor some enquanto se está na sala`)
     if (k % 2 === 0) await p.locator('.sala-voltar').tap(); else await p.keyboard.press('Escape')
@@ -100,7 +100,7 @@ function placasSobreTexto() {
     const choque = await p.evaluate(placasSobreTexto)
     ok(choque.length === 0, `celular · subida das portas (base da lista a ${Math.round(frac * 100)}% da tela): nenhuma placa atrás do texto${choque.length ? ' — ' + choque.join('; ') : ''}`)
   }
-  await irPara(p, 'palco'); ok(await portasDePe(p), 'celular · palco: as 7 portas ficam de pé depois que o título e a lista saem'); await p.waitForTimeout(1500)
+  await irPara(p, 'palco'); ok(await portasDePe(p), 'celular · palco: as 6 portas ficam de pé depois que o título e a lista saem'); await p.waitForTimeout(1500)
   const texto = await p.evaluate(() => { const lista = document.querySelector('#problemas .portas-lista').getBoundingClientRect(); return lista.bottom })
   ok(texto < 0, `celular · palco: nenhum texto da cabeça na tela enquanto as portas estão de pé (base da lista em ${Math.round(texto)} px)`)
   const cs = await centros(p)
@@ -118,9 +118,9 @@ function placasSobreTexto() {
 // ---------- computador ----------
 {
   const { ctx, p, erros } = await abrir({ w: 1440, h: 900, celular: false })
-  await irPara(p, 'palco'); ok(await portasDePe(p), 'computador · palco: as 7 portas ficam de pé'); await p.waitForTimeout(1500)
+  await irPara(p, 'palco'); ok(await portasDePe(p), 'computador · palco: as 6 portas ficam de pé'); await p.waitForTimeout(1500)
   const cs = await centros(p)
-  ok(cs.length === 7, `computador · palco: as 7 portas aparecem na tela (${cs.length})`)
+  ok(cs.length === 6, `computador · palco: as 6 portas aparecem na tela (${cs.length})`)
   for (const { k } of cs) {
     const c = (await centros(p)).find((x) => x.k === k); if (!c) { ok(false, `computador · palco: a porta ${k + 1} saiu da tela`); continue }
     await p.mouse.click(c.x, c.y)

@@ -23,7 +23,7 @@ if (!BASE) {
 const b = await chromium.launch({ executablePath: 'C:/Users/victo/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe', args: ['--ignore-gpu-blocklist', '--use-angle=d3d11'] })
 const CEL = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const PC = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }
-const AMOSTRA = ['voke', 'techtrainer', 'p-manut', 's-revender', 'm-trafego'] // página, telas (site), telas (sistema), em pé, página curta
+const AMOSTRA = ['voke', 'techtrainer', 'p-operacao', 'p-marca', 'p-loja'] // página, telas (site), telas (sistema), em pé, página curta
 const centrar = (p, id) => p.evaluate((s) => { const el = document.getElementById(s); let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; window.scrollTo(0, y + el.offsetHeight / 2 - innerHeight / 2) }, 'obra-' + id)
 // 26/11: o site no quadro desce JUNTO COM A ROLAGEM (não mais por tempo): leva a obra a uma fração da altura dela
 const naFracao = (p, id, fr) => p.evaluate(([s, fr]) => { const el = document.getElementById(s); let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; window.scrollTo(0, y + el.offsetHeight * fr - innerHeight / 2) }, ['obra-' + id, fr])
@@ -74,9 +74,9 @@ for (const [nome, opts] of [['celular', CEL], ['computador', PC]]) {
 
   if (nome === 'computador') {
     // 5. o quadro em pé cabe na altura (projeta a tela 3D na janela)
-    await centrar(p, 's-revender'); await p.waitForTimeout(4500)
+    await centrar(p, 'p-marca'); await p.waitForTimeout(4500)
     const q = await p.evaluate(() => {
-      const s = window.__expoSonda(), o = s.obras.find((x) => x.el.id === 'obra-s-revender')
+      const s = window.__expoSonda(), o = s.obras.find((x) => x.el.id === 'obra-p-marca')
       const caixa = new s.T.Box3().setFromObject(o.tela), v = new s.T.Vector3(), ys = []
       for (const x of [caixa.min.x, caixa.max.x]) for (const y of [caixa.min.y, caixa.max.y]) for (const z of [caixa.min.z, caixa.max.z]) { v.set(x, y, z).project(s.cam); ys.push((1 - v.y) / 2 * innerHeight) }
       const cab = document.querySelector('header')?.getBoundingClientRect().bottom ?? 70, guia = document.querySelector('.guia')?.getBoundingClientRect().top ?? innerHeight

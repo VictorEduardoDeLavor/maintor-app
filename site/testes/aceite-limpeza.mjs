@@ -57,9 +57,8 @@ const PONTOS = [
   { id: 'grupo3', nome: 'Grupo 3 · Sites que geram contato', ancora: '#sites .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
   { id: 'grupo4', nome: 'Grupo 4 · Sistemas e aplicativos', ancora: '#sistemas-e-aplicativos .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
   { id: 'ala02', nome: 'Entrada da Ala 02', ancora: '#problemas .regua', secao: 'problemas', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
-  { id: 'portas', nome: 'Lista das 7 portas', ancora: '#problemas .portas-lista', leitura: 0.2 },
-  { id: 'ala03', nome: 'Cabeça da Ala 03', ancora: '#sistemas .regua', secao: 'sistemas', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
-  { id: 'ala04', nome: 'Cabeça da Ala 04', ancora: '#marketing .regua', secao: 'marketing', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'portas', nome: 'Lista das 6 portas', ancora: '#problemas .portas-lista', leitura: 0.2 },
+  { id: 'ala03', nome: 'Cabeça da Ala 03 (Marketing)', ancora: '#marketing .regua', secao: 'marketing', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'como', nome: 'Como trabalhamos', ancora: '#como .regua', secao: 'como', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'perguntas', nome: 'Perguntas frequentes', ancora: '#perguntas .regua', secao: 'perguntas', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'contato', nome: 'Contato', ancora: '#contato .regua', secao: 'contato', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
@@ -67,8 +66,8 @@ const PONTOS = [
   { id: 'obra-voke', nome: 'Obra · VOKE WEAR', ancora: '#obra-voke', centro: true },
   { id: 'obra-cmms', nome: 'Obra · Maintor CMMS', ancora: '#obra-cmms', centro: true },
   { id: 'obra-p-loja', nome: 'Obra · Porta 01 (Vender online)', ancora: '#obra-p-loja', centro: true },
-  { id: 'obra-s-oficio', nome: 'Obra · Sistema para minha operação', ancora: '#obra-s-oficio', centro: true },
-  { id: 'obra-m-conteudo', nome: 'Obra · Conteúdo e redes', ancora: '#obra-m-conteudo', centro: true },
+  { id: 'obra-p-operacao', nome: 'Obra · Porta 05 (Organizar a operação)', ancora: '#obra-p-operacao', centro: true },
+  { id: 'obra-m-video', nome: 'Obra · Conteúdo, tráfego e vídeos', ancora: '#obra-m-video', centro: true },
 ].filter((p) => !arg('pontos') || arg('pontos').split(',').includes(p.id))
 const REFERENCIA = '#obra-voke' // a tela que hoje lê bem: legenda de obra em painel de vidro
 
