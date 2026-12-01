@@ -47,8 +47,9 @@ que a empresa usa no dia a dia e que o visitante não vê.
 
 ### Site com gestão
 
-Por fora, o site que o cliente vê. Por dentro, o painel com que a empresa toca
-o dia a dia: pedidos, agenda, carteira, conteúdo.
+Nenhum destes é só um site. Cada um é um ecossistema construído a partir do que
+o cliente precisava: por fora, o site que o público vê; por dentro, as
+ferramentas com que a empresa toca o dia a dia.
 
 | Projeto | Categoria | O que é | Por trás | Links |
 |---|---|---|---|---|

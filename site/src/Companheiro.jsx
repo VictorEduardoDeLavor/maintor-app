@@ -32,7 +32,7 @@ const TEXTO = 'p,h1,h2,h3,h4,h5,li,a,button,label,input,textarea,select,.micro,.
    está no meio da tela. */
 const FALAS = [
   ['#trabalhos .ala-cabeca', 'Essa é a Ala 01. Tudo aqui a gente construiu e está no ar.'],
-  [`#${GRUPOS.gestao.id} .grupo-painel`, 'Nesses, o site é só a parte que aparece. Abre o “Por trás” para ver o painel.'],
+  [`#${GRUPOS.gestao.id} .grupo-painel`, 'Nenhum desses é só um site. Cada cliente ganhou as ferramentas que precisava: abre o “Por trás” para ver.'],
   [`#${GRUPOS.lojas.id} .grupo-painel`, 'Loja de verdade: pedido, pagamento e frete rodando. E o painel fica com quem é dono.'],
   [`#${GRUPOS.sites.id} .grupo-painel`, 'Site bom faz o visitante entender, confiar e chamar.'],
   [`#${GRUPOS.apps.id} .grupo-painel`, 'Esses sistemas são nossos. A mesma engenharia entra no seu projeto.'],

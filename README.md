@@ -52,6 +52,15 @@ e tokens de movimento. Nada de valor mágico fora dele.
 seção não renderiza.** Nunca preencher com exemplo ou texto fictício: só
 entra prova real e autorizada.
 
+## O ecossistema dos projetos "Site com gestão"
+
+Matuura, TRDD e Besten não são só sites: cada um tem as ferramentas de gestão
+feitas para o cliente. Elas vêm do campo `gestao` de cada obra em
+`site/src/obras.js` e aparecem em três lugares: na legenda (a necessidade e o
+nome de todas as ferramentas), na janela "Por trás" e dentro do quadro, na faixa
+que rola (site + telas de gestão). Mudou uma tela ou uma legenda? Rode
+`node testes/montar-ecossistema.mjs` para refazer as faixas.
+
 ## Armadilhas já pagas (não repetir)
 
 - O `manualChunks` como objeto arrastava o React para o chunk do three.js e

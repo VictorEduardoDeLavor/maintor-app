@@ -42,6 +42,7 @@
    IA, etiqueta de frete no pedido, cupons, afiliados… Só entra o que foi conferido no código ou na página
    no ar de cada projeto; tela de demonstração ou de teste leva nota.
      gestao: { rotulo, resumo: [3 frases curtas], itens: [{ t, d }], telas: [{ img, legenda }], nota }
+     + necessidade (01/12, só no grupo "Site com gestão"): o que o cliente precisava resolver — a frase que abre o bloco
    ================================================================ */
 
 const P = '/midia/portfolio/'
@@ -52,6 +53,11 @@ const ROL = '/midia/rolagem/'
    a obra está em leitura. 'pagina' = um site no ar descendo; 'telas' = n telas reais passando uma a uma. */
 const G = '/midia/gestao/' // telas de gestão ("Por trás"): <nome>-1280.webp e -640.webp, de testes/capturar-gestao.mjs
 const tela = (nome, modo = 'pagina', n = 0) => ({ img: ROL + nome + '-720.webp', rolagem: { base: ROL + nome, modo, n } })
+/* 01/12 (pedido do Victor: Matuura, TRDD e Besten "não foram simples sites, foram um ecossistema criado a partir da
+   necessidade do cliente"): nos projetos do grupo "Site com gestão" a faixa que rola no quadro tem o começo do site e,
+   em seguida, as telas de gestão do próprio projeto, cada uma com a sua legenda. São as imagens <id>-ecossistema-*,
+   montadas por testes/montar-ecossistema.mjs a partir da faixa do site e do campo `gestao.telas`. O quadro parado
+   continua sendo a primeira tela do site. */
 
 /* versão HD de cada imagem para o quadro em 3D (05/11): prints dos sites em 1920 px
    (capturados em 2x) e fotos em 960 px. RH e Task só existem na resolução da captura. */
@@ -77,7 +83,7 @@ export const alvoLeitura = (el) => {
 }
 
 export const GRUPOS = {
-  gestao: { id: 'site-e-gestao', titulo: 'Site com gestão', lead: 'Por fora, o site que o cliente vê. Por dentro, o painel com que a empresa toca o dia a dia: pedidos, agenda, carteira, conteúdo.' },
+  gestao: { id: 'site-e-gestao', titulo: 'Site com gestão', lead: 'Nenhum destes é só um site. Cada um é um ecossistema construído a partir do que o cliente precisava: por fora, o site que o público vê; por dentro, as ferramentas com que a empresa toca o dia a dia.' },
   lojas: { id: 'lojas-virtuais', alias: 'projetos-clientes', titulo: 'Lojas virtuais', lead: 'Lojas no ar, com pedido, pagamento e frete funcionando. O domínio, a conta e o painel ficam no nome de quem é dono.' },
   sites: { id: 'sites', titulo: 'Sites que geram contato', lead: 'Para quem vende serviço ou atende com hora marcada: o visitante entende o que você faz, confia e chama.' },
   apps: { id: 'sistemas-e-aplicativos', alias: 'produtos-maintor', titulo: 'Sistemas e aplicativos', lead: 'Sistemas que a Maintor criou e mantém em operação. É a mesma engenharia que entra no seu projeto.' },
@@ -95,7 +101,7 @@ export const ALAS = [
       {
         id: 'matuura', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Matuura Seguros', categoria: 'Site e plataforma para corretora de seguros',
         texto: 'Site da corretora com 66 anos de história, simulador de consórcio, sinistro guiado e pedido de avaliação. Por trás, uma central para acompanhar renovações, montar cotações e atender o cliente na área dele.',
-        ...tela('matuura-home'), w: 5.4,
+        ...tela('matuura-ecossistema'), w: 5.4,
         acao: { href: 'https://matuura-prototipo.vercel.app', rotulo: 'Visitar site', externo: true },
         mais: [{ href: 'https://matuura-prototipo.vercel.app/central/', rotulo: 'Ver a Central (demonstração)', externo: true }],
         nota: 'Endereço provisório até a publicação no domínio da corretora.',
@@ -103,6 +109,7 @@ export const ALAS = [
         gestao: {
           rotulo: 'Por trás do site',
           resumo: ['Radar de renovação', 'Cotação Expressa', 'Área do cliente'],
+          necessidade: 'Acompanhar as renovações, montar cotações e dar ao segurado uma área só dele.',
           itens: [
             { t: 'Simulador de consórcio', d: 'O visitante simula pelo valor do bem ou pela parcela, em três passos, e manda o resultado pelo WhatsApp.' },
             { t: 'Sinistro guiado', d: 'Um passo a passo do que fazer na hora do sinistro, que termina no WhatsApp da corretora.' },
@@ -123,13 +130,14 @@ export const ALAS = [
       {
         id: 'trdd', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'TRDD Records', categoria: 'Site e painel de gestão para gravadora',
         texto: 'Site da gravadora com os artistas, o player do Spotify, os clipes e a venda de produção do TRDD Lab. Por trás, um painel em que a equipe edita tudo e recebe os pedidos de show já organizados.',
-        ...tela('trdd-home'), w: 5.4,
+        ...tela('trdd-ecossistema'), w: 5.4,
         acao: { href: 'https://trdd-records-previa.vercel.app', rotulo: 'Visitar site', externo: true },
         nota: 'Endereço provisório até a publicação no domínio da gravadora.',
         assunto: 'um site com painel de gestão como o da TRDD Records',
         gestao: {
           rotulo: 'Por trás do site',
           resumo: ['Painel para editar o site todo', 'Pedidos de show com triagem', 'Agenda do TRDD Lab'],
+          necessidade: 'Mudar o site sem programador, receber os pedidos de show já organizados e vender a produção do TRDD Lab.',
           itens: [
             { t: 'Painel de edição', d: 'A equipe muda textos, fotos (com editor de recorte), artistas, músicas, clipes e números sem programador, vê a prévia e publica.' },
             { t: 'Ordem do site', d: 'Arrastar para mudar a ordem das partes da página inicial ou esconder uma delas.' },
@@ -152,13 +160,14 @@ export const ALAS = [
       {
         id: 'besten', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Besten Consultoria', categoria: 'Site institucional e portal interno',
         texto: 'Site institucional e portal que reúne indicadores dos projetos, tarefas da equipe, materiais e trilha de integração dos consultores.',
-        ...tela('besten-home'), w: 5.4,
+        ...tela('besten-ecossistema'), w: 5.4,
         nota: 'Na tela, o site institucional. O portal interno é de uso da equipe e exige login.',
         acao: { href: 'https://besten-site.vercel.app', rotulo: 'Visitar site institucional', externo: true },
         assunto: 'um site com portal interno parecido com o da Besten Consultoria',
         gestao: {
           rotulo: 'Por trás do site',
           resumo: ['Indicadores dos projetos', 'Tarefas do dia da equipe', 'Trilha de integração'],
+          necessidade: 'Reunir num lugar só os indicadores dos projetos, as tarefas da equipe, os materiais e a integração dos consultores.',
           itens: [
             { t: 'Indicadores', d: 'Os números de cada projeto e o painel geral, com o ranking de todos os projetos da consultoria.' },
             { t: 'Hoje', d: 'As tarefas do dia de cada consultor, em lista e em quadro.' },

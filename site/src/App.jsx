@@ -736,12 +736,15 @@ export default function App() {
                               ))}
                             </ul>
                           )}
+                          {/* 01/12: no grupo "Site com gestão" o bloco é o destaque da legenda — diz o que o cliente precisava e
+                              lista TODAS as ferramentas feitas para ele (nas lojas segue o resumo de três) */}
                           {o.gestao && (
-                            <div className="obra-gestao">
-                              <span className="micro">{o.gestao.rotulo}</span>
-                              <ul>{o.gestao.resumo.map((r) => <li key={r}>{r}</li>)}</ul>
+                            <div className={`obra-gestao${o.grupo === 'gestao' ? ' obra-eco' : ''}`}>
+                              <span className="micro"><span className="gestao-rot">{o.gestao.rotulo}{o.grupo === 'gestao' ? ' · ' : ''}</span>{o.grupo === 'gestao' ? <b>{o.gestao.itens.length} ferramentas sob medida</b> : null}</span>
+                              {o.gestao.necessidade && <p className="gestao-precisa"><b>O que precisavam:</b> {o.gestao.necessidade}</p>}
+                              <ul>{(o.grupo === 'gestao' ? o.gestao.itens.map((it) => it.t) : o.gestao.resumo).map((r) => <li key={r}>{r}</li>)}</ul>
                               <button type="button" className="gestao-abrir" onClick={() => setGestao(o)}>
-                                Ver as {o.gestao.itens.length} ferramentas <span aria-hidden="true">→</span>
+                                {o.grupo === 'gestao' ? `Ver as ${o.gestao.itens.length} ferramentas por dentro` : `Ver as ${o.gestao.itens.length} ferramentas`} <span aria-hidden="true">→</span>
                               </button>
                             </div>
                           )}
@@ -974,7 +977,8 @@ export default function App() {
               </div>
               <button type="button" className="pergunta-fechar" onClick={() => setGestao(null)} aria-label="Fechar">✕</button>
             </div>
-            <p className="gestao-lead">Quem visita vê {gestao.grupo === 'lojas' ? 'a loja' : 'o site'}. Por trás, isto é o que {gestao.grupo === 'lojas' ? 'a dona usa' : 'a empresa usa'} no dia a dia:</p>
+            <p className="gestao-lead">Quem visita vê {gestao.grupo === 'lojas' ? 'a loja' : 'o site'}. Por trás, isto é o que {gestao.grupo === 'lojas' ? 'a dona usa' : 'a empresa usa'} no dia a dia{gestao.grupo === 'gestao' ? ', feito sob medida para ela' : ''}:</p>
+            {gestao.gestao.necessidade && <p className="gestao-lead gestao-precisa"><b>O que precisavam:</b> {gestao.gestao.necessidade}</p>}
             <ul className="gestao-itens">
               {gestao.gestao.itens.map((it) => <li key={it.t}><b>{it.t}</b><span>{it.d}</span></li>)}
             </ul>
