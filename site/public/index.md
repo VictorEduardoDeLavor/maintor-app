@@ -141,7 +141,7 @@ O que muda conforme o tipo de projeto:
 ## Perguntas frequentes
 
 **Quanto custa?**
-Depende do escopo: o tipo de projeto, as páginas ou funções, quem prepara o conteúdo e as integrações necessárias. O valor é formalizado na proposta, por escrito, depois de uma conversa.
+Não trabalhamos com tabela de preço: cada projeto é construído sobre a sua necessidade e totalmente personalizado de acordo com o que você precisa. O valor depende do escopo: o tipo de projeto, as páginas ou funções, quem prepara o conteúdo e as integrações necessárias. Ele é formalizado na proposta, por escrito, depois de uma conversa.
 
 **Quanto tempo leva?**
 Sites e lojas virtuais costumam ficar prontos em duas a quatro semanas. O prazo começa a contar quando recebemos os materiais — textos, fotos e acessos —, que costumam ser a parte que mais atrasa. Sistemas sob medida recebem o prazo na proposta, conforme o escopo.
