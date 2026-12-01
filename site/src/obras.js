@@ -45,6 +45,8 @@
      + necessidade (01/12, só no grupo "Site com gestão"): o que o cliente precisava resolver — a frase que abre o bloco
    ================================================================ */
 
+import { SALTOS } from './ecossistema.js'
+
 const P = '/midia/portfolio/'
 const F = '/midia/fotos/'
 const S = '/midia/social/'
@@ -53,6 +55,13 @@ const ROL = '/midia/rolagem/'
    a obra está em leitura. 'pagina' = um site no ar descendo; 'telas' = n telas reais passando uma a uma. */
 const G = '/midia/gestao/' // telas de gestão ("Por trás"): <nome>-1280.webp e -640.webp, de testes/capturar-gestao.mjs
 const tela = (nome, modo = 'pagina', n = 0) => ({ img: ROL + nome + '-720.webp', rolagem: { base: ROL + nome, modo, n } })
+/* 01/12 (pedido do Victor: "a rolagem das telas de exemplo deve conter as animações na rolagem também, para poder
+   demonstrar nossas técnicas"): o quadro toca um VÍDEO do site descendo, gravado com as animações de rolagem de verdade
+   (testes/gravar-animacoes.mjs → <id>-anim-v960.mp4 e -v640.mp4), e o vídeo anda junto com a rolagem de quem visita.
+     · parte   quanto da leitura é do vídeo (1 = a leitura inteira). No grupo "Site com gestão" o vídeo ocupa a primeira
+               metade e a faixa segue dali com as telas de gestão (salto = onde elas começam na faixa: src/ecossistema.js)
+   A faixa em imagem continua existindo: é o que aparece se o vídeo não puder tocar (economia de dados, falha de rede). */
+const anim = (id, parte = 1) => ({ anim: { base: ROL + id + '-anim', parte, salto: SALTOS[id] || null } })
 /* 01/12 (pedido do Victor: Matuura, TRDD e Besten "não foram simples sites, foram um ecossistema criado a partir da
    necessidade do cliente"): nos projetos do grupo "Site com gestão" a faixa que rola no quadro tem o começo do site e,
    em seguida, as telas de gestão do próprio projeto, cada uma com a sua legenda. São as imagens <id>-ecossistema-*,
@@ -101,7 +110,7 @@ export const ALAS = [
       {
         id: 'matuura', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Matuura Seguros', categoria: 'Site e plataforma para corretora de seguros',
         texto: 'Site da corretora com 66 anos de história, simulador de consórcio, sinistro guiado e pedido de avaliação. Por trás, uma central para acompanhar renovações, montar cotações e atender o cliente na área dele.',
-        ...tela('matuura-ecossistema'), w: 5.4,
+        ...tela('matuura-ecossistema'), ...anim('matuura', 0.5), w: 5.4,
         acao: { href: 'https://matuura-prototipo.vercel.app', rotulo: 'Visitar site', externo: true },
         mais: [{ href: 'https://matuura-prototipo.vercel.app/central/', rotulo: 'Ver a Central (demonstração)', externo: true }],
         nota: 'Endereço provisório até a publicação no domínio da corretora.',
@@ -130,7 +139,7 @@ export const ALAS = [
       {
         id: 'trdd', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'TRDD Records', categoria: 'Site e painel de gestão para gravadora',
         texto: 'Site da gravadora com os artistas, o player do Spotify, os clipes e a venda de produção do TRDD Lab. Por trás, um painel em que a equipe edita tudo e recebe os pedidos de show já organizados.',
-        ...tela('trdd-ecossistema'), w: 5.4,
+        ...tela('trdd-ecossistema'), ...anim('trdd', 0.5), w: 5.4,
         acao: { href: 'https://trdd-records-previa.vercel.app', rotulo: 'Visitar site', externo: true },
         nota: 'Endereço provisório até a publicação no domínio da gravadora.',
         assunto: 'um site com painel de gestão como o da TRDD Records',
@@ -160,7 +169,7 @@ export const ALAS = [
       {
         id: 'besten', grupo: 'gestao', selo: 'Projeto para cliente', titulo: 'Besten Consultoria', categoria: 'Site institucional e portal interno',
         texto: 'Site institucional e portal que reúne indicadores dos projetos, tarefas da equipe, materiais e trilha de integração dos consultores.',
-        ...tela('besten-ecossistema'), w: 5.4,
+        ...tela('besten-ecossistema'), ...anim('besten', 0.5), w: 5.4,
         nota: 'Na tela, o site institucional. O portal interno é de uso da equipe e exige login.',
         acao: { href: 'https://besten-site.vercel.app', rotulo: 'Visitar site institucional', externo: true },
         assunto: 'um site com portal interno parecido com o da Besten Consultoria',
@@ -188,7 +197,7 @@ export const ALAS = [
       {
         id: 'voke', grupo: 'lojas', selo: 'Projeto para cliente', titulo: 'VOKE WEAR', categoria: 'Loja virtual para moda fitness',
         texto: 'Loja de moda fitness com estoque por tamanho, cálculo de frete pelo CEP e aviso de reposição. A equipe gerencia os produtos em um painel próprio.',
-        ...tela('voke-home'), w: 5.4,
+        ...tela('voke-home'), ...anim('voke'), w: 5.4,
         acao: { href: '/casos/voke-wear/', rotulo: 'Ver case' },
         mais: [{ href: 'https://vokewear.com.br', rotulo: 'Visitar loja', externo: true }],
         assunto: 'uma loja virtual parecida com a VOKE WEAR',
@@ -216,7 +225,7 @@ export const ALAS = [
       {
         id: 'bendita', grupo: 'lojas', selo: 'Projeto para cliente', titulo: 'Bendita Acessórios', categoria: 'Loja virtual para semijoias',
         texto: 'Loja virtual de semijoias com um guia para a cliente descobrir o tamanho do anel em casa antes da compra.',
-        ...tela('bendita-home'), w: 5.4,
+        ...tela('bendita-home'), ...anim('bendita'), w: 5.4,
         acao: { href: 'https://benditaacessorios.com', rotulo: 'Visitar loja', externo: true },
         mais: [{ href: 'https://benditaacessorios.com/descubra-seu-aro', rotulo: 'Ver o guia de aro', externo: true }, { href: '#obra-m-video', rotulo: 'Ver o comercial da marca' }],
         assunto: 'uma loja virtual parecida com a da Bendita Acessórios',
@@ -239,7 +248,7 @@ export const ALAS = [
       {
         id: 'techtrainer', grupo: 'sites', selo: 'Projeto para cliente', titulo: 'Studio TechTrainer', categoria: 'Site com agendamento online para studio de personal',
         texto: 'Site de studio de personal com agendamento online da aula experimental, quiz que indica o formato de treino, vídeos de exercícios gravados no Studio e um vídeo que mostra o caminho até a sala.',
-        ...tela('techtrainer-home', 'telas', 6), w: 5.4,
+        ...tela('techtrainer-home', 'telas', 6), ...anim('techtrainer'), w: 5.4,
         acao: { href: 'https://studiotechtrainer.com.br', rotulo: 'Visitar site', externo: true },
         mais: [{ href: '#obra-m-video', rotulo: 'Ver o vídeo de como chegar' }],
         assunto: 'um site com agendamento online como o do Studio TechTrainer',
@@ -280,7 +289,7 @@ export const ALAS = [
       {
         id: 'cmms', grupo: 'apps', selo: 'Produto da Maintor', titulo: 'Maintor CMMS', categoria: 'Sistema de gestão de manutenção',
         texto: 'Sistema para acompanhar ordens de serviço, programar manutenções preventivas e consultar o histórico das máquinas e o estoque de peças.',
-        ...tela('cmms-site'), w: 5.4,
+        ...tela('cmms-site'), ...anim('cmms'), w: 5.4,
         nota: 'Na tela, o site do Maintor CMMS. As telas do sistema estão na porta 05, da Ala 02.',
         acao: { href: 'https://maintor.com.br', rotulo: 'Conhecer o sistema', externo: true },
         assunto: 'um sistema de manutenção como o Maintor CMMS',

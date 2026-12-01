@@ -41,6 +41,7 @@ const b = await chromium.launch(PW ? {} : { executablePath: 'C:/Users/victo/AppD
 const p = await b.newPage({ viewport: { width: 1000, height: 800 } })
 await p.goto(`http://localhost:${PORTA}/`)
 
+const saltos = {}
 for (const o of obras) {
   const dados = {
     titulo: o.titulo, rotulo: o.gestao.rotulo, n: o.gestao.itens.length, nota: o.gestao.nota || '',
@@ -105,15 +106,24 @@ for (const o of obras) {
         g.drawImage(t, (t.naturalWidth - sw) / 2, 0, sw, sh, 0, y, W, TELA)
         y += TELA
       })
-      res[suf] = { url: c.toDataURL('image/webp', 0.86), altSite, gestao }
+      // salto = a posição da faixa (0 = topo, 1 = fim) em que "Por trás do site" encosta no alto do quadro
+      res[suf] = { url: c.toDataURL('image/webp', 0.86), altSite, gestao, salto: altSite / (H - TELA) }
     }
     return res
   }, dados)
   for (const suf of ['720', '1280']) copyFileSync(path.join(PUB, 'midia', 'rolagem', `${o.id}-home-${suf}.webp`), path.join(PUB, 'midia', 'rolagem', `${o.id}-ecossistema-${suf}.webp`))
+  saltos[o.id] = [Number(saida.r960.salto.toFixed(4)), Number(saida.r640.salto.toFixed(4))]
   for (const suf of ['r960', 'r640']) {
     const arq = path.join(PUB, 'midia', 'rolagem', `${o.id}-ecossistema-${suf}.webp`)
     writeFileSync(arq, Buffer.from(saida[suf].url.split(',')[1], 'base64'))
     console.log(`${o.id}-ecossistema-${suf}.webp · site ${saida[suf].altSite} px + gestão ${saida[suf].gestao} px (${dados.telas.length} telas, ${dados.n} ferramentas)`)
   }
 }
+/* Onde o ecossistema começa em cada faixa: o quadro usa para emendar o vídeo do site (testes/gravar-animacoes.mjs) com
+   as telas de gestão — o vídeo mostra o site descendo e, quando acaba, a faixa entra direto em "Por trás do site". */
+writeFileSync(path.resolve(AQUI, '..', 'src', 'ecossistema.js'), `// GERADO por testes/montar-ecossistema.mjs — não editar à mão.
+// Para cada projeto do grupo "Site com gestão": a posição (0 a 1) da faixa que rola em que começam as telas de gestão,
+// na faixa do computador (r960) e na do celular (r640).
+export const SALTOS = ${JSON.stringify(saltos, null, 2)}
+`)
 await b.close(); servidor.close()

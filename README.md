@@ -61,6 +61,14 @@ nome de todas as ferramentas), na janela "Por trás" e dentro do quadro, na faix
 que rola (site + telas de gestão). Mudou uma tela ou uma legenda? Rode
 `node testes/montar-ecossistema.mjs` para refazer as faixas.
 
+## As animações de rolagem dentro dos quadros
+
+Os quadros dos sites tocam um vídeo do site descendo, gravado com as animações
+de verdade, e o vídeo anda junto com a rolagem de quem visita. Mudou um site de
+cliente? Regrave: `node testes/gravar-animacoes.mjs --so=matuura` (precisa do
+`ffmpeg`). Onde o vídeo não toca, ou com economia de dados ligada, o quadro
+mostra a faixa em imagem de antes (`testes/capturar-rolagem.mjs`).
+
 ## Armadilhas já pagas (não repetir)
 
 - O `manualChunks` como objeto arrastava o React para o chunk do three.js e

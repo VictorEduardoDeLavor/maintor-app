@@ -703,7 +703,8 @@ export default function App() {
                       </div>
                     )}
                     <article className={`obra${i % 2 ? ' obra-dir' : ''}`} id={`obra-${o.id}`} data-img={o.img} data-img-hd={imagemHD(o.img)} data-w={o.w} data-lado={i % 2 ? 1 : -1}
-                      data-rolagem={o.rolagem?.base} data-rolagem-modo={o.rolagem?.modo} data-rolagem-n={o.rolagem?.n}>
+                      data-rolagem={o.rolagem?.base} data-rolagem-modo={o.rolagem?.modo} data-rolagem-n={o.rolagem?.n}
+                      data-anim={o.anim?.base} data-anim-parte={o.anim?.parte} data-anim-salto={o.anim?.salto?.join(',')}>
                       <div className="wrap">
                         <div className="obra-legenda">
                           <img src={o.img} className={o.amostras || o.videos ? 'so-3d' : undefined} alt={o.grupo ? `Tela do projeto ${o.titulo}` : ''} width="720" height="450" loading="lazy" decoding="async" />

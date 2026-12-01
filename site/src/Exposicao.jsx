@@ -452,7 +452,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       el, src: (celular ? el.dataset.imgHd?.replace('-1920.webp', '-1280.webp') : el.dataset.imgHd) || el.dataset.img, w: parseFloat(el.dataset.w || '5'), lado: parseInt(el.dataset.lado || '1', 10),
       // (12/11) quadros que rolam não trocam para a HD: a faixa que rola já chega quando eles se aproximam
       hd: celular && !el.dataset.rolagem ? el.dataset.imgHd : null, tela: null,
-      rol: el.dataset.rolagem ? { base: el.dataset.rolagem, modo: el.dataset.rolagemModo || 'pagina', n: parseInt(el.dataset.rolagemN || '0', 10), tex: null, carregando: false, falhou: false, t: 0, frac: 0, janela: 1 } : null, grupo: new THREE.Group(), parede: { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }, topo: 0, alt: 1, f: 0, fs: 0, ws: 0, foco: false, ps: 1,
+      rol: el.dataset.rolagem ? { base: el.dataset.rolagem, modo: el.dataset.rolagemModo || 'pagina', n: parseInt(el.dataset.rolagemN || '0', 10), tex: null, carregando: false, falhou: false, t: 0, frac: 0, janela: 1 } : null,
+      // 01/12: o vídeo do site descendo com as animações (ver `anim` em obras.js e o bloco VÍDEO, mais abaixo)
+      anim: el.dataset.anim ? { base: el.dataset.anim, parte: parseFloat(el.dataset.animParte || '1'), salto: (el.dataset.animSalto || '').split(',').map(Number)[celular ? 1 : 0] || 0, estado: 'nada', video: null, tex: null, ativo: false, t: 0, naFaixa: false } : null, grupo: new THREE.Group(), parede: { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }, topo: 0, alt: 1, f: 0, fs: 0, ws: 0, foco: false, ps: 1,
     }))
     /* 12/11 — TELAS QUE ROLAM. Quadros com data-rolagem mostram o site (ou o sistema) andando: na parede, a primeira
        tela; perto, baixa a faixa alta (testes/capturar-rolagem.mjs); em leitura, a faixa corre dentro do quadro —
@@ -477,10 +479,59 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       if (tt < ROL.pausaTopo + corre + ROL.pausaFim) return 1
       return 1 - easeInOut((tt - ROL.pausaTopo - corre - ROL.pausaFim) / ROL.volta)
     }
+    /* VÍDEO (01/12 — pedido do Victor: as telas de exemplo mostram as animações de rolagem do site, "para poder
+       demonstrar nossas técnicas"). O quadro toca a gravação do site descendo (testes/gravar-animacoes.mjs) e a
+       gravação anda JUNTO COM A ROLAGEM de quem visita: o tempo do vídeo é a posição da leitura (para a frente e
+       para trás; parou de rolar, o vídeo para).
+         · formato: H.264 (.mp4); onde o navegador não toca, fica a faixa em imagem
+         · economia de dados ligada no aparelho (saveData): fica a faixa em imagem
+         · no máximo dois vídeos na memória, como as faixas; o vídeo é solto quando o quadro volta para a parede
+         · enquanto o vídeo não chega, o quadro mostra a faixa em imagem (ou a primeira tela); quando chega, assume */
+    const podeVideo = (() => {
+      try {
+        if (navigator.connection?.saveData) return null
+        const v = document.createElement('video')
+        if (v.canPlayType('video/mp4; codecs="avc1.640028"')) return 'mp4'
+      } catch {}
+      return null
+    })()
+    const carregarVideo = (o) => {
+      const a = o.anim; a.estado = 'carregando'
+      const v = document.createElement('video')
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '')
+      v.addEventListener('loadeddata', () => {
+        if (!vivo || a.video !== v) return
+        const tx = new THREE.VideoTexture(v)
+        tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter
+        a.tex = tx; a.t = 0; a.estado = 'pronto'
+      }, { once: true })
+      v.addEventListener('error', () => { if (a.video === v) { a.estado = 'falhou'; a.video = null } }, { once: true })
+      // posicionado (não tocando), o vídeo só entrega quadro novo quando termina de se posicionar
+      v.addEventListener('seeked', () => { if (a.tex) a.tex.needsUpdate = true })
+      a.video = v
+      v.src = `${a.base}-${celular ? 'v640' : 'v960'}.${podeVideo}`
+      v.load()
+      // iPhone: um vídeo que nunca tocou não mostra quadro ao ser posicionado — toca (mudo, na página) e pausa em seguida
+      v.play().then(() => v.pause()).catch(() => {})
+    }
+    const soltarVideo = (o) => {
+      const a = o.anim; if (!a || a.estado === 'nada') return
+      if (o.tela && a.tex && o.tela.material.map === a.tex) { o.tela.material.map = o.rol?.tex || o.tex0; o.tela.material.needsUpdate = true }
+      try { a.video?.pause(); a.video?.removeAttribute('src'); a.video?.load() } catch {}
+      a.tex?.dispose(); a.tex = null; a.video = null; a.ativo = false; a.naFaixa = false; a.t = 0
+      if (a.estado !== 'falhou') a.estado = 'nada'
+    }
     const rolar = (o, f, dt) => {
       const r = o.rol, dz = Math.abs(o.parede.pos.z - cam.position.z)
+      const a = podeVideo ? o.anim : null
+      const perto = f > 0.001 || o.ws > 0.02
+      if (a && a.estado === 'nada' && perto && o.tela && obras.filter((x) => x.anim?.video).length < 2) carregarVideo(o)
+      if (a && a.estado !== 'nada' && f <= 0.001 && o.ws < 0.01 && (dz > 18 || obras.some((x) => x !== o && x.anim?.video))) soltarVideo(o)
+      // só com o vídeo (parte = 1) a faixa em imagem não precisa baixar — a não ser que o vídeo falhe
+      const precisaFaixa = !a || a.parte < 1 || a.estado === 'falhou'
       // baixa quando quem anda começa a virar o rosto para o quadro (o.ws) — 1 ou 2 faixas na memória por vez
-      if (!r.tex && !r.carregando && !r.falhou && (f > 0.001 || o.ws > 0.02)) {
+      if (precisaFaixa && !r.tex && !r.carregando && !r.falhou && perto) {
         r.carregando = true
         // a imagem é decodificada antes de virar textura (decode() fora da thread principal): sem tranco ao chegar
         const img = new Image(); img.crossOrigin = 'anonymous'; img.src = `${r.base}-r${celular ? 640 : 960}.webp`
@@ -492,17 +543,37 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           // a janela do quadro: a largura toda da faixa e a altura que cabe na proporção do quadro
           r.janela = Math.min(1, (img.naturalWidth * (o.h / o.w)) / img.naturalHeight)
           tx.repeat.set(1, r.janela); tx.offset.set(0, 1 - r.janela)
-          r.tex = tx; r.frac = 0; o.tela.material.map = tx; o.tela.material.needsUpdate = true
+          r.tex = tx; r.frac = 0; if (!o.anim?.ativo) { o.tela.material.map = tx; o.tela.material.needsUpdate = true }
         }).catch(() => { r.carregando = false; r.falhou = true })
+      }
+      const k = suave(0.25, 0.72, o.p ?? 0) // 0..1: a posição de quem lê dentro do trecho desta obra
+      if (a && a.estado === 'pronto') {
+        a.ativo = true // chegou, assume: vindo de cima ou de baixo, o tempo do vídeo é sempre a posição da leitura
+        if (a.ativo) {
+          const v = a.video, dur = v.duration || 0
+          const noVideo = k <= a.parte || !r.tex
+          if (noVideo) {
+            if (a.naFaixa || o.tela.material.map !== a.tex) { o.tela.material.map = a.tex; o.tela.material.needsUpdate = true; a.naFaixa = false }
+            const alvoT = Math.min(1, k / a.parte) * Math.max(0, dur - 0.08)
+            a.t += (alvoT - a.t) * Math.min(1, dt * 6)
+            if (!v.seeking && Math.abs(v.currentTime - a.t) > 0.03) v.currentTime = a.t
+          } else {
+            // o vídeo do site acabou: a faixa entra direto nas telas de gestão ("Por trás do site") e segue com a rolagem
+            if (!a.naFaixa) { a.naFaixa = true; r.frac = a.salto; o.tela.material.map = r.tex; o.tela.material.needsUpdate = true }
+            const alvoF = a.salto + (1 - a.salto) * Math.min(1, (k - a.parte) / (1 - a.parte))
+            r.frac += (alvoF - r.frac) * Math.min(1, dt * 6)
+            r.tex.offset.y = (1 - r.janela) * (1 - r.frac)
+          }
+          return
+        }
       }
       if (!r.tex) return
       // 26/11: com as obras mais altas, a faixa de quem já saiu demorava a ser descartada (até 4 na memória): fora de
       // cena, ela sai também quando já há outra faixa carregada — no máximo 2 por vez, como pede o celular
-      if (f <= 0.001 && o.ws < 0.01 && (dz > 18 || obras.some((x) => x !== o && x.rol?.tex))) { o.tela.material.map = o.tex0; o.tela.material.needsUpdate = true; r.tex.dispose(); r.tex = null; r.t = 0; return }
+      if (f <= 0.001 && o.ws < 0.01 && (dz > 18 || obras.some((x) => x !== o && x.rol?.tex))) { if (o.anim?.ativo) soltarVideo(o); o.tela.material.map = o.tex0; o.tela.material.needsUpdate = true; r.tex.dispose(); r.tex = null; r.t = 0; return }
       /* 26/11 (pedido do Victor: "passa muito rápido, não dá para ver a tela"): o site desce JUNTO COM A ROLAGEM de
          quem visita — parou de rolar, a tela para; voltou, ela sobe. 'telas' segura cada tela e desliza no fim do trecho
          dela. (linhaDoTempo, por tempo, ficou para quem quiser voltar.) */
-      const k = suave(0.25, 0.72, o.p ?? 0)
       let alvo = k
       if (r.modo === 'telas' && r.n > 1) { const x = k * (r.n - 1), i = Math.min(r.n - 2, Math.floor(x)); alvo = (i + easeInOut(THREE.MathUtils.clamp((x - i - 0.55) / 0.45, 0, 1))) / (r.n - 1) }
       r.frac += (alvo - r.frac) * Math.min(1, dt * 6)
@@ -1326,6 +1397,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       document.body.style.cursor = ''
       document.removeEventListener('visibilitychange', aoVis)
       acab.dispose(); pmrem.dispose(); renderer.dispose(); host.innerHTML = ''
+      for (const o of obras) soltarVideo(o)
       document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado; delete window.__guiaEmCena; delete window.__passeio
       window.dispatchEvent(new CustomEvent('flow:obra-foco', { detail: null }))
       obras.forEach((o) => o.el.classList.remove('em-foco'))
