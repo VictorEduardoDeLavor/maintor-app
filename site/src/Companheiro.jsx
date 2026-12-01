@@ -1,4 +1,9 @@
-/* COMPANHEIRO — o Victor (boneco) acompanha a visita depois da abertura.
+/* COMPANHEIRO — o Victor (boneco) em primeiro plano, num canto livre da tela.
+   01/12 (pedido do Victor: "que fique nítido o passeio dele no museu, e visualizando os trabalhos"): o passeio voltou
+   a ser do boneco DO CORREDOR (Exposicao.jsx, bloco PASSEIO) — ele anda no fio e para diante de cada trabalho. O
+   companheiro só entra quando o do corredor sai de cena (window.__guiaEmCena() < 0,5): com um título em leitura
+   (o PALCO abaixo, com a fala daquela parte) e, no celular, com a legenda de uma obra aberta. Nunca os dois juntos.
+   O que segue descreve como ele se comporta quando está em cena.
    26/11: nasceu pequeno, num canto fixo. 27/11 (pedido do Victor: "ficou muito escondido… precisa ter protagonismo
    nas cenas, e interações… tem trechos que sobram espaço"): agora ele tem PALCO.
      · PALCO   com um título em leitura (html.lendo: o 3D está calmo e metade da tela sobra) ele entra grande no
@@ -252,7 +257,10 @@ export default function Companheiro({ whats }) {
       const dt = Math.min(0.05, (agora - ant) / 1000); ant = agora; t += dt
       const vh = window.innerHeight, vw = window.innerWidth, y = window.scrollY
       // aparece quando o passeio começa; some no topo (lá quem recebe é o boneco do corredor)
-      const deveVer = y > vh * COMPANHEIRO_DE && !raizDoc.classList.contains('menu-aberto')
+      // 01/12: no passeio quem aparece é o boneco do corredor (Exposicao.jsx); o companheiro só entra quando ele sai
+      // de cena — título em leitura (palco, com a fala) e, no celular, legenda de obra aberta
+      const noCorredor = (window.__guiaEmCena?.() ?? 0) > 0.5
+      const deveVer = y > vh * COMPANHEIRO_DE && !raizDoc.classList.contains('menu-aberto') && !noCorredor
       if (deveVer !== visivel) {
         if (deveVer) { el.classList.add('sem-trans'); conferir(agora); void el.offsetWidth; el.classList.remove('sem-trans'); acenoEm = 0.5; proxConferir = agora + 250 } else esconderBalao()
         visivel = deveVer

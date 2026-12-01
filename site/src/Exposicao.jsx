@@ -257,6 +257,8 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     halo.rotation.x = -Math.PI / 2; halo.position.y = 0.012; guia.raiz.add(halo)
     guia.raiz.scale.setScalar(0.001); cena.add(guia.raiz)
     if (navigator.webdriver) window.__guia = guia.raiz // só para a bateria de aceite (robôs): conferir que ele anda
+    window.__guiaEmCena = () => 1 - bonecoSome // 0..1: quanto do boneco do corredor está em cena (o companheiro só entra quando ele sai)
+    if (navigator.webdriver) window.__passeio = () => ({ emCena: 1 - bonecoSome, escala: guia.raiz.scale.x, vendo: vendoObra, lugar: verK, parede: paredePeso, altura: guia.altura }) // só para os aceites
     /* 27/11: o que o 3D ocupa na tela agora (portas de pé, esculturas das alas, quadro em leitura), em retângulos de px.
        O companheiro (Companheiro.jsx) consulta isto 4× por segundo para não parar em cima de uma peça. */
     const cxO = new THREE.Box3(), vO = new THREE.Vector3()
@@ -284,6 +286,18 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     // Só as classes usadas, nunca o módulo THREE inteiro: passar o módulo como valor desliga o tree-shaking (+45 KB em gzip)
     if (navigator.webdriver) window.__expoSonda = () => ({ T: { Raycaster: THREE.Raycaster, Vector2: THREE.Vector2, Vector3: THREE.Vector3, Box3: THREE.Box3, AdditiveBlending: THREE.AdditiveBlending }, cam, cena, lockup, matCreme, balao, portas3d, obras, guia, pecasAla, prog, ler, lado, get caixaLetreiro() { return letreiroAtual.grupo } })
     const guiaPos = new THREE.Vector3(), guiaAnt = new THREE.Vector3(), guiaTan = new THREE.Vector3(), guiaDelta = new THREE.Vector3()
+    /* 01/12 — O PASSEIO DO BONECO (pedido do Victor: "que fique nítido o passeio dele no museu, e visualizando os
+       trabalhos feitos"). Ele fica NO CORREDOR o passeio inteiro, mais perto de quem anda e um pouco maior, e:
+         · entre um trabalho e outro, caminha no fio, à frente da câmera;
+         · quando um quadro se solta da parede, vai até o pé do quadro, vira o corpo para ele, ergue o rosto,
+           mostra com o braço e fica olhando (Boneco.js: encarar, mostrar, admirar);
+         · sai de cena só enquanto um título é lido (quem fala ali é o companheiro, em primeiro plano) e, no
+           celular, com a legenda de uma obra aberta (ela cobre o chão onde ele estaria).
+       PASSEIO.frente = metros à frente da câmera; .escala = tamanho no passeio (1 = o da abertura no computador). */
+    const PASSEIO = { frente: 4.7, escala: 1.28, recuo: 0.55, meiaLarg: 0.33, lados: [0.42, 0.12, -0.2, -0.5, -0.85] }
+    const fioCompr = fioCurva.getLength()
+    const verPos = new THREE.Vector3(), verAlvo = new THREE.Vector3(), verTmp = new THREE.Vector3()
+    let verObra = null, verK = 0, verEm = 0, verPeso = 0, chegouEm = -1, mostrarAte = 0, escPasseio = 1, paredePeso = 0, vendoObra = null
     let guiaComecou = false
 
     const hemi = new THREE.HemisphereLight(0xdfe9e6, 0x061515, 0.55); cena.add(hemi)
@@ -1013,7 +1027,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
 
       // o boneco caminha no fio, à frente da câmera: a velocidade é a da câmera ao longo do fio
       // (negativa = o visitante voltou, ele se vira); olha para o quadro que se soltou da parede
-      const uG = Math.min(u + 0.02, 0.999)
+      // 01/12: na abertura ele espera onde sempre esperou (u + 0,02); no passeio vem para perto (PASSEIO.frente)
+      const noPasseio = suave(0.3, 0.9, pTopo)
+      const uG = Math.min(u + 0.02 + (PASSEIO.frente / fioCompr - 0.02) * noPasseio, 0.999)
       fioCurva.getPointAt(uG, guiaPos); fioCurva.getTangentAt(uG, guiaTan); guiaPos.y = 0
       /* 11/11 — o boneco nunca fica atrás de texto nem de botão: quando um bloco de leitura ocupa o lugar dele,
          ele muda de faixa (o alvo é uma fração da meia-largura da tela, à direita do fio):
@@ -1037,12 +1053,58 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           if (-ladoAla(i + 1) > 0) guiaPos.x = Math.min(guiaPos.x, livre); else guiaPos.x = Math.max(guiaPos.x, -livre)
         }
       }
+      /* 01/12 — diante de um trabalho (computador): o lugar dele é o pé do quadro, do lado de dentro (o do meio da
+         tela), meio passo à frente do plano do quadro. Entre os lugares possíveis (PASSEIO.lados: de fora do quadro
+         para debaixo dele) fica o primeiro em que ele não entra atrás da legenda — a legenda é HTML e passaria por
+         cima dele. Usa o quadro em foco do quadro anterior (um quadro de atraso não se vê). */
+      const fv = !retrato && focoAnt && !lendo ? focoAnt : null
+      const pesoAlvo = fv ? suave(0.3, 0.85, fv.f) : 0
+      verPeso += (pesoAlvo - verPeso) * Math.min(1, dt * 3.5)
+      if (Math.abs(pesoAlvo - verPeso) < 0.001) verPeso = pesoAlvo
+      if (fv && fv.o !== verObra) { verObra = fv.o; verK = 0; verEm = 0; chegouEm = -1 }
+      if (!fv && verPeso < 0.02) verObra = null
+      if (verObra && verPeso > 0.001) {
+        const o = verObra, meia = (o.w * o.grupo.scale.x) / 2
+        const lugarDe = (k, saida) => saida.copy(o.grupo.position).addScaledVector(right, o.lado * (meia + PASSEIO.lados[k])).addScaledVector(fwd, -PASSEIO.recuo).setY(0)
+        if (t >= verEm) {
+          verEm = t + 0.35
+          const leg = o.leg || (o.leg = o.el.querySelector('.obra-legenda'))
+          const rl = leg?.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight
+          const livre = (k) => {
+            lugarDe(k, verTmp); const alt = guia.altura * PASSEIO.escala
+            const d = Math.max(0.5, cabB.copy(verTmp).sub(cam.position).dot(fwd)), meiaPx = (PASSEIO.meiaLarg * PASSEIO.escala) / ((2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / vh)
+            cabB.copy(verTmp).project(cam); const x = (cabB.x + 1) / 2 * vw, yPe = (1 - cabB.y) / 2 * vh
+            cabB.copy(verTmp).setY(alt).project(cam); const yCab = (1 - cabB.y) / 2 * vh
+            if (x - meiaPx < 8 || x + meiaPx > vw - 8) return false
+            return !(rl && rl.width > 0 && x + meiaPx + 14 > rl.left && x - meiaPx - 14 < rl.right && yPe > rl.top - 10 && yCab < rl.bottom + 10)
+          }
+          if (!livre(verK)) { let k = 0; while (k < PASSEIO.lados.length - 1 && !livre(k)) k++; verK = k }
+        }
+        lugarDe(verK, verPos)
+        verPos.x = THREE.MathUtils.clamp(verPos.x, -(LARG / 2 - 0.7), LARG / 2 - 0.7)
+        const e = verPeso * verPeso * (3 - 2 * verPeso)
+        guiaPos.lerp(verPos, e)
+      }
+      /* 01/12 — celular: entre dois trabalhos a câmera vira o rosto para o próximo quadro, ainda na parede, e o fio
+         (com o boneco) saía da tela estreita. Agora ele vai na frente até o quadro: para a um passo da parede, embaixo
+         dele, e olha para cima — é para lá que a câmera está olhando. Quando o quadro se solta e a legenda abre,
+         ele sai de cena como antes. */
+      paredePeso = 0
+      if (retrato && olharObra && !lendo) {
+        paredePeso = suave(0.05, 0.6, olharPeso)
+        if (paredePeso > 0.001) {
+          verTmp.copy(olharObra.parede.pos); verTmp.x += olharObra.lado * 1.25; verTmp.y = 0
+          guiaPos.lerp(verTmp, paredePeso)
+        }
+      }
       // a passada acompanha o deslocamento real: para a frente no fio, ou de lado quando troca de faixa
       if (!guiaComecou) { guiaAnt.copy(guiaPos); guiaComecou = true }
       guiaDelta.subVectors(guiaPos, guiaAnt); guiaAnt.copy(guiaPos)
       const vLong = dt > 0 ? guiaDelta.dot(guiaTan) / dt : 0, vLat = dt > 0 ? guiaDelta.dot(right) / dt : 0
       const deLado = Math.abs(vLat) > Math.abs(vLong)
-      const vGuia = THREE.MathUtils.clamp(deLado ? Math.abs(vLat) : vLong, -6, 6)
+      let vGuia = THREE.MathUtils.clamp(deLado ? Math.abs(vLat) : vLong, -6, 6)
+      // parado diante de um trabalho, o quadro flutua e o lugar dele acompanha: esse resto de movimento não vira passo
+      if ((verPeso > 0.95 || paredePeso > 0.95) && Math.abs(vGuia) < 0.2) vGuia = 0
       if (deLado) guiaRumo.copy(right).multiplyScalar(Math.sign(vLat)); else guiaRumo.copy(guiaTan)
       guia.raiz.position.copy(guiaPos)
       guiaDelta.subVectors(cam.position, guiaPos).setY(0).setLength(1.1)
@@ -1053,10 +1115,13 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       bonecoSome += ((foraCel ? 1 : 0) - bonecoSome) * Math.min(1, dt * 7)
       /* 26/11: o boneco do corredor recebe na abertura e sai quando o passeio começa — dali em diante quem acompanha é
          o companheiro, num canto fixo da tela (Companheiro.jsx, entra a partir de 26% da primeira tela) */
-      const saiCorredor = suave(0.12, 0.3, pTopo)
+      /* 01/12: ele não sai mais quando o passeio começa. Sai enquanto um título está em leitura (depois da abertura):
+         ali o companheiro assume, grande, com a fala daquela parte. */
+      const saiCorredor = suave(0.3, 0.65, ler) * suave(0.25, 0.4, pTopo)
       bonecoSome = Math.max(bonecoSome, saiCorredor)
+      escPasseio = 1 + (PASSEIO.escala - 1) * noPasseio
       // 26/11: no celular ele recebe maior (o logo saiu e deixou espaço); volta ao tamanho do passeio quando a rolagem começa
-      guia.raiz.scale.setScalar(Math.max(0.001, suave(0, 1, entrada.v) * (1 - bonecoSome) * (1 + 0.32 * (retrato ? abre : 0))))
+      guia.raiz.scale.setScalar(Math.max(0.001, suave(0, 1, entrada.v) * (1 - bonecoSome) * Math.max(escPasseio, 1 + 0.32 * (retrato ? abre : 0))))
       // no modo LER o foco dele fecha: ilumina o boneco e o chão em volta, sem acender a parede atrás dos rótulos
       luzGuia.intensity = 5.5 * (1 - bonecoSome) * (1 - 0.3 * ler); luzGuia.distance = 7 - (retrato ? 3.5 : 4.2) * ler
       /* 15/11 — a recepção: na abertura (antes de a rolagem começar) o boneco fica de frente para quem chega, acena
@@ -1101,7 +1166,21 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           balao.scale.setScalar(largPx * mpp * (0.6 + 0.4 * e)); telaBalao.material.opacity = e
         }
       }
-            guia.atualizar(dt, { v: vGuia, tangente: guiaRumo, camera: cam.position, alvo: olharObra && olharPeso > 0.05 ? olharObra.grupo.position : null, t, receber: recebe > 0.5 })
+      // 01/12: diante do trabalho ele vira o corpo para o quadro e fica olhando; ao chegar, mostra com o braço do lado
+      // do quadro por ~3 s e repete o gesto de tempos em tempos
+      const naParede = paredePeso > 0.6 && olharObra // celular: diante do quadro ainda pendurado
+      const vendo = ((verObra && verPeso > 0.6) || naParede) && bonecoSome < 0.5
+      const obraVista = naParede ? olharObra : verObra
+      vendoObra = vendo && chegouEm >= 0 ? obraVista.el.id : null
+      if (vendo) {
+        verAlvo.copy(naParede ? olharObra.parede.pos : verObra.grupo.position)
+        // chegou quando o lugar dele já é o do quadro (pela posição, não pela velocidade: num aparelho lento o passo medido nunca zera)
+        if (chegouEm < 0 && (naParede ? paredePeso : verPeso) > 0.92) { chegouEm = t; mostrarAte = t + 3.2 }
+        if (chegouEm >= 0 && t > mostrarAte + 7) mostrarAte = t + 2.4
+      } else chegouEm = -1
+      guia.admirar(!!vendo && chegouEm >= 0)
+      guia.mostrar(vendo && chegouEm >= 0 && t < mostrarAte ? (obraVista.lado < 0 ? 'dir' : 'esq') : null)
+      guia.atualizar(dt, { v: vGuia, tangente: guiaRumo, camera: cam.position, alvo: vendo ? verAlvo : olharObra && olharPeso > 0.05 ? olharObra.grupo.position : null, t, receber: recebe > 0.5, encarar: vendo ? verAlvo : null })
 
       let maior = 0, maiorObra = null, atual = olharPeso > 0.05 ? olharObra : null, maiorLuz = olharPeso
       const dist = retrato ? 7.2 : 4.6
@@ -1247,7 +1326,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       document.body.style.cursor = ''
       document.removeEventListener('visibilitychange', aoVis)
       acab.dispose(); pmrem.dispose(); renderer.dispose(); host.innerHTML = ''
-      document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado
+      document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado; delete window.__guiaEmCena; delete window.__passeio
       window.dispatchEvent(new CustomEvent('flow:obra-foco', { detail: null }))
       obras.forEach((o) => o.el.classList.remove('em-foco'))
       if (pularRef) pularRef.current = null

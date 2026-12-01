@@ -350,7 +350,7 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   }
 
   // ---------- estado da animação ----------
-  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1 }
+  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1, mostra: 0, mostraAlvo: 0, mostraK: 1, admira: 0, admiraAlvo: 0, cabecear: 3, cabeceio: -1 }
   const tmp = new THREE.Vector3()
   const ABRE = 0.34                                    // braços em "A" (16°) em repouso
 
@@ -361,8 +361,10 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
      camera    posição da câmera (Vector3) — parado, ele se vira e olha para quem chega
      alvo      posição de um quadro em destaque (Vector3 | null) — ele vira a cabeça para lá
      reduzido  movimento reduzido: fica parado, só respira
-     receber   (15/11) está recebendo o visitante na abertura: vira-se para a câmera na hora, sem esperar 1,5 s */
-  function atualizar(dt, { v = 0, tangente = null, camera = null, alvo = null, reduzido = false, t = 0, receber = false } = {}) {
+     receber   (15/11) está recebendo o visitante na abertura: vira-se para a câmera na hora, sem esperar 1,5 s
+     encarar   (01/12) ponto para onde o CORPO se vira quando ele para (o quadro que ele foi ver); tem precedência
+               sobre a câmera — diante de um trabalho ele fica de frente para o trabalho, não para quem visita */
+  function atualizar(dt, { v = 0, tangente = null, camera = null, alvo = null, reduzido = false, t = 0, receber = false, encarar = null } = {}) {
     if (reduzido) v = 0
     E.v += (v - E.v) * Math.min(1, dt * 5)
     const vel = Math.abs(E.v)
@@ -378,11 +380,13 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
     // rumo: segue o fio (de costas se voltando); parado há um tempo, vira-se para a câmera
     let alvoRumo = E.rumo
     if (tangente && anda > 0.05) alvoRumo = Math.atan2(tangente.x, tangente.z) + (E.v < 0 ? Math.PI : 0)
-    if (camera && (E.parado > 1.5 || (receber && anda < 0.05)) && !reduzido) {
+    const encara = !!encarar && anda < 0.05 && !reduzido
+    if (encara) alvoRumo = Math.atan2(encarar.x - raiz.position.x, encarar.z - raiz.position.z)
+    else if (camera && (E.parado > 1.5 || (receber && anda < 0.05)) && !reduzido) {
       const paraCam = Math.atan2(camera.x - raiz.position.x, camera.z - raiz.position.z)
       alvoRumo = E.rumo + angDif(E.rumo, paraCam) * 0.75
     }
-    E.rumo += angDif(E.rumo, alvoRumo) * Math.min(1, dt * (anda > 0.05 ? 6 : 2.5))
+    E.rumo += angDif(E.rumo, alvoRumo) * Math.min(1, dt * (anda > 0.05 ? 6 : encara ? 4.5 : 2.5))
     raiz.rotation.y = E.rumo
 
     // ---------- pernas e braços (poses da folha: contato, baixa, passagem, impulso) ----------
@@ -431,6 +435,39 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
       cotovelos[k].rotation.x *= 1 - w
     }
 
+    // ---------- mostrar (01/12): ergue um braço para a FRENTE e para o alto, na direção do trabalho que ele está vendo ----------
+    E.mostra += (E.mostraAlvo - E.mostra) * Math.min(1, dt * 5)
+    const mostrando = E.mostra > 0.01 && E.aceno < 0
+    if (mostrando) {
+      const k = E.mostraK, w = E.mostra * (1 - anda)
+      ombros[k].rotation.x += -(1.9 + 0.07 * Math.sin(t * 2.6)) * w          // negativo = para a frente; passa da horizontal
+      ombros[k].rotation.z += (k === 0 ? -1 : 1) * 0.12 * w                  // fecha um pouco: o braço aponta para a frente, não para fora
+      cotovelos[k].rotation.x *= 1 - w
+    }
+    // ---------- admirar (01/12): parado diante de um trabalho — mãos juntas à frente do corpo, o peso troca de perna
+    //            devagar, o tronco recua um pouco (quem olha para cima) e, de vez em quando, um aceno de cabeça ----------
+    E.admira += (E.admiraAlvo - E.admira) * Math.min(1, dt * 3)
+    let cabeceio = 0
+    const wAd = E.admira * (1 - anda)
+    if (wAd > 0.01) {
+      for (let k = 0; k < 2; k++) {
+        if (mostrando && k === E.mostraK) continue                           // o braço que mostra fica livre
+        ombros[k].rotation.x += -0.12 * wAd
+        ombros[k].rotation.z += (k === 0 ? -1 : 1) * 0.5 * wAd
+        cotovelos[k].rotation.x += -1.25 * wAd
+        cotovelos[k].rotation.z = (k === 0 ? -1 : 1) * 0.55 * wAd                  // os antebraços fecham: as mãos se encontram na frente do cinto
+      }
+      tronco.rotation.x += -0.06 * wAd
+      tronco.rotation.z = 0.03 * wAd * Math.sin(t * 0.8)
+      E.cabecear -= dt
+      if (E.cabecear <= 0 && E.cabeceio < 0) { E.cabeceio = 0; E.cabecear = 4.5 + Math.random() * 3.5 }
+    } else tronco.rotation.z = 0
+    if (E.cabeceio >= 0) {
+      E.cabeceio += dt
+      cabeceio = 0.14 * Math.sin(Math.min(1, E.cabeceio / 0.9) * Math.PI * 2) * wAd  // dois acenos curtos de "é isso"
+      if (E.cabeceio > 0.9) E.cabeceio = -1
+    }
+
     // ---------- cabeça: equilibra o balanço, olha para o quadro em destaque ou para a câmera ----------
     let yaw = -tronco.rotation.y, pitch = 0
     const olharPara = alvo || (E.parado > 1.5 || receber ? camera : null)
@@ -438,11 +475,12 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
       cabeca.getWorldPosition(tmp)
       const dx = olharPara.x - tmp.x, dz = olharPara.z - tmp.z
       yaw += THREE.MathUtils.clamp(angDif(E.rumo, Math.atan2(dx, dz)), -1.1, 1.1)
-      pitch = THREE.MathUtils.clamp(-Math.atan2(olharPara.y - tmp.y, Math.hypot(dx, dz)), -0.35, 0.2)
+      // diante de um trabalho ele ergue mais o rosto (o quadro fica acima dele)
+      pitch = THREE.MathUtils.clamp(-Math.atan2(olharPara.y - tmp.y, Math.hypot(dx, dz)), -0.35 - 0.22 * wAd, 0.2)
     }
     E.olharYaw += (yaw - E.olharYaw) * Math.min(1, dt * 4)
     E.olharPitch += (pitch - E.olharPitch) * Math.min(1, dt * 4)
-    cabeca.rotation.set(E.olharPitch + 0.03 * anda * Math.sin(2 * E.fase), E.olharYaw, 0)
+    cabeca.rotation.set(E.olharPitch + 0.03 * anda * Math.sin(2 * E.fase) + cabeceio, E.olharYaw, 0)
 
     // ---------- piscar ----------
     E.piscar -= dt
@@ -456,5 +494,9 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   const acenar = () => { if (E.aceno < 0) { E.acenou = true; E.aceno = 0 } }
   /* 27/11: aponta com o braço do lado pedido da TELA quando ele está de frente ('esq' | 'dir'); apontar(null) baixa o braço */
   const apontar = (lado) => { E.apontaAlvo = lado ? 1 : 0; if (lado) E.apontaK = lado === 'dir' ? 0 : 1 }
-  return { raiz, atualizar, altura, acenar, apontar }
+  /* 01/12: mostra o trabalho com o braço do lado pedido DO CORPO dele ('esq' | 'dir'), erguido para a frente; mostrar(null) baixa */
+  const mostrar = (lado) => { E.mostraAlvo = lado ? 1 : 0; if (lado) E.mostraK = lado === 'esq' ? 0 : 1 }
+  /* 01/12: liga e desliga a postura de quem está parado olhando um trabalho */
+  const admirar = (sim) => { E.admiraAlvo = sim ? 1 : 0 }
+  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar }
 }

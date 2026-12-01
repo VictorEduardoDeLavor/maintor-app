@@ -353,9 +353,13 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   await p.evaluate(() => { const el = document.getElementById('obra-bendita'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top) }); await p.waitForTimeout(2500);
   const g = await p.evaluate(() => ({ z: window.__guia?.position.z, malhas: (() => { let n = 0; window.__guia?.traverse((o) => { if (o.isMesh) n++ }); return n })(), escala: window.__guia?.scale.x, comp: !!window.__companheiro?.visivel(), compEl: document.querySelector('.companheiro.on canvas') ? document.querySelector('.companheiro').getBoundingClientRect().toJSON() : null }));
   ok(z0 !== null && g.z < z0 - 1, `boneco anda pelo corredor com a rolagem (z ${z0?.toFixed(1)} → ${g.z?.toFixed(1)})`);
-  // 26/11: depois da abertura o boneco do corredor sai e quem acompanha é o companheiro, num canto fixo da tela
-  ok(g.malhas > 30 && g.malhas <= 60 && g.escala < 0.05, `boneco montado (${g.malhas} peças) e fora do corredor depois da abertura (escala ${g.escala?.toFixed(2)})`);
-  ok(g.comp && g.compEl && g.compEl.height >= 200 && g.compEl.left < 1440 && g.compEl.right > 0 && g.compEl.top >= 60 && g.compEl.bottom <= 900, `companheiro visível na tela durante o passeio (${Math.round(g.compEl?.height)} px de altura)`);
+  // 01/12: o boneco fica NO CORREDOR o passeio inteiro, maior que na abertura; o companheiro (figura num canto da tela)
+  // só entra quando ele sai de cena: com um título em leitura (o passeio em detalhe está em aceite-passeio.mjs)
+  ok(g.malhas > 30 && g.malhas <= 60 && g.escala > 1.1, `boneco montado (${g.malhas} peças) e no corredor durante o passeio (escala ${g.escala?.toFixed(2)})`);
+  ok(!g.comp, 'com o boneco no corredor, o companheiro não aparece (não há dois Victor na tela)');
+  await p.evaluate(() => { const el = document.querySelector('#problemas .ala-cabeca'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.25) }); await p.waitForTimeout(3500);
+  const t2 = await p.evaluate(() => ({ escala: window.__guia?.scale.x, comp: !!window.__companheiro?.visivel(), compEl: document.querySelector('.companheiro.on canvas') ? document.querySelector('.companheiro').getBoundingClientRect().toJSON() : null }));
+  ok(t2.escala < 0.05 && t2.comp && t2.compEl && t2.compEl.height >= 200 && t2.compEl.left < 1440 && t2.compEl.right > 0 && t2.compEl.top >= 60 && t2.compEl.bottom <= 900, `com um título em leitura o boneco sai do corredor e o companheiro assume (${Math.round(t2.compEl?.height)} px de altura)`);
   ok(erros.length === 0, `boneco sem erro de JavaScript (${erros.join(' | ')})`);
   const dist = new URL('../dist/', import.meta.url);
   const nomes = []; const andar = (u) => { for (const n of readdirSync(u, { withFileTypes: true })) { if (n.isDirectory()) andar(new URL(n.name + '/', u)); else nomes.push(n.name) } }; andar(dist);

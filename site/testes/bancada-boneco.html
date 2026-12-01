@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>pose</title>
+<!-- BANCADA DO BONECO (01/12/2026): cinco vistas do mesmo instante (frente, 3/4, perfil, 3/4 de costas, costas), para
+     ajustar pose, gesto e acabamento sem abrir o corredor. Fica fora do build (pasta testes/).
+     Uso: `npx vite --port 5199` na pasta site/ e abra /testes/bancada-boneco.html?gesto=admirar&t=3&olha=1
+       gesto = (vazio) | apontar | mostrar | admirar      lado = esq | dir      t = segundos simulados
+       v = velocidade da passada (m/s; 1.2 = andando)     olha = 1 (o rosto procura um ponto à frente e acima)
+     O título da página vira "pronto" quando o quadro foi desenhado (para captura automática). -->
+<style>html,body{margin:0;background:#0d2626}canvas{display:block}</style>
+<script type="module">
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { criarBoneco } from '/src/Boneco.js'
+const q = new URLSearchParams(location.search)
+const W = 1500, H = 620
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.append(r.domElement)
+r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping
+const cena = new THREE.Scene(); cena.background = new THREE.Color(0x143535)
+cena.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(r), 0.04).texture
+cena.add(new THREE.HemisphereLight(0xfff1dc, 0x16302e, 0.9)); const l = new THREE.DirectionalLight(0xffe2bd, 2.2); l.position.set(1.4, 2.6, 2.4); cena.add(l)
+// cinco vistas do mesmo instante: frente, 3/4, perfil, 3/4 de costas, costas
+const bonecos = [0, 0.8, Math.PI / 2, Math.PI - 0.7, Math.PI].map((giro, i) => { const b = criarBoneco({ altura: 1 }); const g = new THREE.Group(); g.add(b.raiz); g.position.x = (i - 2) * 1.15; g.rotation.y = giro; cena.add(g); return b })
+const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 50); cam.position.set(0, 0.62, 7.2); cam.lookAt(0, 0.55, 0)
+const gesto = q.get('gesto') || '', seg = parseFloat(q.get('t') || '3'), v = parseFloat(q.get('v') || '0')
+const alvo = new THREE.Vector3(0, 1.9, 2.4)
+let t = 0
+for (let i = 0; i < Math.round(seg * 60); i++) {
+  t += 1 / 60
+  for (const b of bonecos) {
+    if (gesto === 'mostrar') b.mostrar?.(q.get('lado') || 'dir')
+    if (gesto === 'admirar') b.admirar?.(true)
+    if (gesto === 'apontar') b.apontar(q.get('lado') || 'dir')
+    // o alvo do olhar fica à frente e acima de cada boneco, no espaço dele
+    const a = alvo.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), b.raiz.parent.rotation.y).add(b.raiz.parent.position)
+    b.atualizar(1 / 60, { v, tangente: new THREE.Vector3(0, 0, 1), camera: null, alvo: q.get('olha') ? a : null, encarar: null, t })
+    b.raiz.rotation.y = 0
+  }
+}
+r.render(cena, cam); document.title = 'pronto'
+</script>
