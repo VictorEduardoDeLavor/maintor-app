@@ -945,6 +945,11 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     const aoMover = (e) => { mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = (e.clientY / window.innerHeight) * 2 - 1 }
     if (temMouse) window.addEventListener('pointermove', aoMover, { passive: true })
     window.addEventListener('resize', medir)
+    // 02/12: no celular a tela do 3D muda de tamanho quando as barras do navegador entram e saem, e nem sempre a janela
+    // avisa (resize): a imagem ficava esticada até a próxima rolagem. O observador mede de novo quando o canvas muda.
+    let roEm = 0
+    const roHost = new ResizeObserver(() => { cancelAnimationFrame(roEm); roEm = requestAnimationFrame(() => { if (vivo && (host.clientWidth !== renderer.domElement.width / renderer.getPixelRatio() || host.clientHeight !== renderer.domElement.height / renderer.getPixelRatio())) medir() }) })
+    roHost.observe(host)
     const ro = new ResizeObserver(() => medir()); ro.observe(document.querySelector('main#conteudo'))
     medir()
     // fontes e imagens mudam a altura das seções depois do primeiro quadro: mede de novo
@@ -1214,7 +1219,12 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         /* O balão é colocado pela TELA: acha a cabeça do boneco em px e ocupa o espaço livre ao lado dela —
            no computador, acima e à direita (até a borda); no celular, à esquerda, entre os botões da abertura e a
            base da tela. Se não couber um balão legível (tela muito baixa), ele não aparece: o botão em HTML basta. */
-        const vw = window.innerWidth, vh = window.innerHeight, hB = guia.altura
+        /* 02/12: as contas usam o tamanho da TELA DO 3D (o canvas), não o da janela. No Chrome do iPhone o canvas pode
+           ser mais alto que a parte visível (a barra de baixo fica por cima dele): medindo pela janela, o balão saía
+           ~10% maior e a ponta esquerda passava da borda — "Oi! Eu sou o Victor" aparecia cortado (print do Victor,
+           02/12). O limite de baixo continua sendo o fim da parte visível. */
+        const vw = host.clientWidth || window.innerWidth, vh = host.clientHeight || window.innerHeight, hB = guia.altura
+        const visivelAte = Math.min(vh, window.visualViewport?.height || window.innerHeight)
         const d = Math.max(0.5, cabB.copy(guiaPos).sub(cam.position).dot(fwd))
         const mpp = (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / vh // metros por px, na profundidade do boneco
         cabB.copy(guiaPos); cabB.y = hB * 0.8; cabB.project(cam)
@@ -1228,7 +1238,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           cx = hx + meiaLarg * 0.4 - largPx * 0.084 + largPx / 2
           cy = Math.max(topoUtil + 12 + altPx / 2, hy - cabeca - altPx / 2)
         } else {
-          const topo = ctasBase + 12, base = vh - 10
+          const topo = ctasBase + 12, base = visivelAte - 10
           largPx = Math.min(RECEBE.balaoCel, hx - meiaLarg - 6 - 12, (base - topo) * BAL.w / BAL.h)
           const altPx = largPx * BAL.h / BAL.w
           cx = hx - meiaLarg - 6 - largPx / 2
@@ -1408,6 +1418,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       document.removeEventListener('visibilitychange', aoVis)
       acab.dispose(); pmrem.dispose(); renderer.dispose(); host.innerHTML = ''
       for (const o of obras) soltarVideo(o)
+      roHost.disconnect(); cancelAnimationFrame(roEm)
       document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado; delete window.__guiaEmCena; delete window.__passeio
       window.dispatchEvent(new CustomEvent('flow:obra-foco', { detail: null }))
       obras.forEach((o) => o.el.classList.remove('em-foco'))

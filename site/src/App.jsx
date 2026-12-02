@@ -918,7 +918,7 @@ export default function App() {
                   <span className="micro">Quem atende</span>
                   {quemAtende.nome && <p className="quem-nome"><b>{quemAtende.nome}</b>{quemAtende.papel ? <span> · {quemAtende.papel}</span> : null}</p>}
                   {quemAtende.texto && <p className="quem-texto">{quemAtende.texto}</p>}
-                  {quemAtende.linkedin && <a className="link-mostarda" href={quemAtende.linkedin} target="_blank" rel="noopener">Ver o LinkedIn{quemAtende.nome ? ` de ${quemAtende.nome.split(' ')[0]}` : ''} ↗</a>}
+                  {quemAtende.linkedin && <a className="link-mostarda" href={quemAtende.linkedin} target="_blank" rel="noopener">Ver meu perfil no LinkedIn ↗</a>}
                 </div>
               </aside>
             )}
@@ -1044,6 +1044,7 @@ export default function App() {
             <a href={WHATS} target="_blank" rel="noopener">(11) 94661-0634</a>
             {' · '}
             <a href="https://instagram.com/maintorflow" target="_blank" rel="noopener">@maintorflow</a>
+            {quemAtende.linkedin && <>{' · '}<a href={quemAtende.linkedin} target="_blank" rel="noopener">LinkedIn</a></>}
           </div>
           <div>MAINTOR TECNOLOGIA LTDA · CNPJ 66.511.174/0001-27 · São Paulo/SP · <a href="/privacidade/">Privacidade</a></div>
         </div>

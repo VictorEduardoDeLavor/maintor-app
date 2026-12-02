@@ -51,4 +51,12 @@ export const telas = []
      linkedin  endereço completo do perfil (https://www.linkedin.com/in/…)
    Ao preencher o linkedin, acrescente o mesmo endereço em "sameAs" no JSON-LD do index.html.
    ---------------------------------------------------------------- */
-export const quemAtende = { nome: '', papel: '', texto: '', foto: '', linkedin: '' }
+// 02/12: preenchido com o perfil do Victor no LinkedIn (prints e endereço enviados por ele). `papel` é o cargo atual
+// de lá; `texto` são as duas primeiras frases do "Sobre", na palavra dele; a foto é a do perfil.
+export const quemAtende = {
+  nome: 'Victor Eduardo',
+  papel: 'Fundador da Maintor Flow · sistemas sob medida e automação',
+  texto: 'Sou engenheiro de produção formado pela USP, com 10 anos entre indústria e consultoria. Junto as duas pontas: entendo o processo no chão da operação e construo o sistema que faz ele rodar.',
+  foto: '/midia/quem/victor.webp',
+  linkedin: 'https://www.linkedin.com/in/victor-eduardo-557733124',
+}
