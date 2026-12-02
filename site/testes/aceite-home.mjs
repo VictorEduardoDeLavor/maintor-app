@@ -361,8 +361,11 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(g.malhas > 30 && g.malhas <= 60 && g.escala > 1.1, `boneco montado (${g.malhas} peças) e no corredor durante o passeio (escala ${g.escala?.toFixed(2)})`);
   ok(!g.comp, 'com o boneco no corredor, o companheiro não aparece (não há dois Victor na tela)');
   await p.evaluate(() => { const el = document.querySelector('#problemas .ala-cabeca'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.25) }); await p.waitForTimeout(3500);
-  const t2 = await p.evaluate(() => ({ escala: window.__guia?.scale.x, comp: !!window.__companheiro?.visivel(), compEl: document.querySelector('.companheiro.on canvas') ? document.querySelector('.companheiro').getBoundingClientRect().toJSON() : null }));
-  ok(t2.escala < 0.05 && t2.comp && t2.compEl && t2.compEl.height >= 200 && t2.compEl.left < 1440 && t2.compEl.right > 0 && t2.compEl.top >= 60 && t2.compEl.bottom <= 900, `com um título em leitura o boneco sai do corredor e o companheiro assume (${Math.round(t2.compEl?.height)} px de altura)`);
+  // 02/12 (pedido do Victor: "ele não deve sair da tela do começo ao fim"): com um título em leitura, no computador, o
+  // boneco CONTINUA no corredor (na faixa livre da direita) e a fala daquela parte aparece num balão ao lado dele; o
+  // companheiro não entra. O passeio em detalhe, inclusive o celular, está em aceite-passeio.mjs.
+  const t2 = await p.evaluate(() => ({ escala: window.__guia?.scale.x, comp: !!window.__companheiro?.visivel(), tela: window.__guiaTela?.() || null }));
+  ok(t2.escala > 1.1 && !t2.comp && t2.tela && t2.tela.y1 - t2.tela.y0 >= 180 && t2.tela.x > 720 && t2.tela.x < 1440 && t2.tela.y0 >= 60 && t2.tela.y1 <= 904, `com um título em leitura o boneco continua em cena, na metade direita (${Math.round((t2.tela?.y1 ?? 0) - (t2.tela?.y0 ?? 0))} px de altura, x ${Math.round(t2.tela?.x ?? -1)})`);
   ok(erros.length === 0, `boneco sem erro de JavaScript (${erros.join(' | ')})`);
   const dist = new URL('../dist/', import.meta.url);
   const nomes = []; const andar = (u) => { for (const n of readdirSync(u, { withFileTypes: true })) { if (n.isDirectory()) andar(new URL(n.name + '/', u)); else nomes.push(n.name) } }; andar(dist);

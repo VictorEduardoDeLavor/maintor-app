@@ -4,8 +4,10 @@
 //   1. toda obra com `anim` em src/obras.js tem os dois vídeos servidos (computador e celular), em mp4, com duração
 //   2. com a obra em leitura o quadro mostra o vídeo, e o tempo do vídeo ACOMPANHA a rolagem: avança quando a pessoa
 //      desce e VOLTA quando ela sobe; parou de rolar, o vídeo para
-//   3. no grupo "Site com gestão" o vídeo ocupa a primeira parte da leitura e depois o quadro passa para a faixa com as
-//      telas de gestão, já na posição em que elas começam (não volta para o começo do site)
+//   3. (02/12 — pedido do Victor: "ser mais lento no scroll e ter uma animação: o personagem virando o quadro e
+//      mostrando o que foi construído por trás do site") no grupo "Site com gestão" a frente do quadro toca o vídeo do
+//      site; passado o trecho do site o quadro VIRA (meia-volta, com o boneco empurrando) e o verso mostra as telas de
+//      gestão, que PARAM uma a uma — a primeira é o título "Por trás do site"; rolando de volta, o quadro desvira
 //   4. no celular o vídeo servido é o de 640 px
 //   5. com economia de dados ligada (saveData) nenhum vídeo é baixado e o quadro rola a faixa em imagem, como antes
 //   6. no máximo dois vídeos carregados ao mesmo tempo; sem erro de JavaScript
@@ -24,15 +26,15 @@ const b = await chromium.launch(PW ? { args } : { executablePath: 'C:/Users/vict
 const comAnim = ALAS.flatMap((a) => a.obras).filter((o) => o.anim)
 
 const estado = (p, id) => p.evaluate((i) => {
-  const o = window.__expoSonda().obras.find((x) => x.el.id === 'obra-' + i), a = o.anim, mapa = o.tela?.material.map
-  return { estado: a?.estado, ativo: !!a?.ativo, naFaixa: !!a?.naFaixa, t: a?.video?.currentTime ?? -1, dur: a?.video?.duration || 0, pausado: a?.video ? a.video.paused : null, src: a?.video?.currentSrc?.split('/').pop() || '', noQuadro: mapa ? (mapa === a?.tex ? 'video' : mapa === o.rol?.tex ? 'faixa' : 'foto') : 'nada', frac: o.rol?.frac ?? 0, carregados: window.__expoSonda().obras.filter((x) => x.anim?.video).length }
+  const s = window.__expoSonda(), o = s.obras.find((x) => x.el.id === 'obra-' + i), a = o.anim, mapa = o.tela?.material.map
+  return { giro: o.giro ?? 0, noVerso: !!o.noVerso, vFrac: o.vFrac ?? 0, temVerso: !!o.verso, classe: o.el.classList.contains('no-verso'), altVh: +(o.alt / innerHeight).toFixed(2), virando: !!s.guia && window.__passeio?.().virando, estado: a?.estado, ativo: !!a?.ativo, naFaixa: !!a?.naFaixa, t: a?.video?.currentTime ?? -1, dur: a?.video?.duration || 0, pausado: a?.video ? a.video.paused : null, src: a?.video?.currentSrc?.split('/').pop() || '', noQuadro: mapa ? (mapa === a?.tex ? 'video' : mapa === o.rol?.tex ? 'faixa' : 'foto') : 'nada', frac: o.rol?.frac ?? 0, carregados: window.__expoSonda().obras.filter((x) => x.anim?.video).length }
 }, id)
 // rola até uma fração do trecho da obra e espera o tempo do vídeo (ou a posição da faixa) parar de mudar
 const ir = async (p, id, fracao) => {
   const y = await p.evaluate(([i, f]) => { const r = document.getElementById('obra-' + i).getBoundingClientRect(); return scrollY + r.top + r.height * f - innerHeight / 2 }, [id, fracao])
   await p.evaluate((v) => window.scrollTo(0, v), y)
   let ant = null, igual = 0
-  for (const fim = Date.now() + LIMITE; Date.now() < fim;) { await p.waitForTimeout(1500); const e = await estado(p, id); const chave = `${e.estado}|${e.noQuadro}|${e.t.toFixed(1)}|${e.frac.toFixed(2)}`; if (chave === ant && e.estado !== 'carregando') { if (++igual >= 2) return e } else { igual = 0; ant = chave } }
+  for (const fim = Date.now() + LIMITE; Date.now() < fim;) { await p.waitForTimeout(1500); const e = await estado(p, id); const chave = `${e.estado}|${e.noQuadro}|${e.t.toFixed(1)}|${e.frac.toFixed(2)}|${e.giro.toFixed(2)}|${e.vFrac.toFixed(2)}`; if (chave === ant && e.estado !== 'carregando') { if (++igual >= 2) return e } else { igual = 0; ant = chave } }
   return estado(p, id)
 }
 const abrir = async (cfg, antes) => {
@@ -66,14 +68,41 @@ const abrir = async (cfg, antes) => {
   ok(volta.t < f.t - 1 && volta.t < m.t, `voke: subindo, o vídeo volta (${f.t.toFixed(1)} → ${volta.t.toFixed(1)} s)`)
   const t1 = volta.t; await p.waitForTimeout(2500); const parado = await estado(p, 'voke')
   ok(parado.pausado && Math.abs(parado.t - t1) < 0.1, `voke: parou de rolar, o vídeo para (${t1.toFixed(2)} → ${parado.t.toFixed(2)} s, pausado: ${parado.pausado})`)
-  // Matuura: vídeo, depois as telas de gestão
-  const g1 = await ir(p, 'matuura', 0.33), g2 = await ir(p, 'matuura', 0.6), g3 = await ir(p, 'matuura', 0.7)
-  const salto = ALAS[0].obras.find((o) => o.id === 'matuura').anim.salto[0]
-  ok(g1.noQuadro === 'video' && g1.t > 0.3, `matuura: a leitura começa pelo vídeo do site (${g1.t.toFixed(1)} s)`)
-  ok(g2.noQuadro === 'faixa' && g2.naFaixa && g2.frac >= salto - 0.01, `matuura: depois o quadro passa para as telas de gestão, do ponto em que elas começam (posição ${g2.frac.toFixed(2)}, começo ${salto})`)
-  ok(g3.frac > g2.frac + 0.05, `matuura: as telas de gestão seguem com a rolagem (${g2.frac.toFixed(2)} → ${g3.frac.toFixed(2)})`)
-  const g4 = await ir(p, 'matuura', 0.33)
-  ok(g4.noQuadro === 'video', 'matuura: subindo de volta, o quadro retorna ao vídeo do site')
+  // Matuura: o site na frente, a virada, e as telas de gestão no verso, uma por vez
+  // (as posições abaixo são da LEITURA do quadro, de 0 a 1 — a obra que vira é mais alta na página)
+  const irK = async (id, k) => {
+    const y = await p.evaluate(([i, k]) => { const o = window.__expoSonda().obras.find((x) => x.el.id === 'obra-' + i), j = o.jan; return o.topo + (j.k0 + (j.k1 - j.k0) * k) * o.alt - innerHeight / 2 }, [id, k])
+    await p.evaluate((v) => window.scrollTo(0, v), y)
+    let ant = null, igual = 0, e
+    for (const fim = Date.now() + LIMITE; Date.now() < fim;) { await p.waitForTimeout(1500); e = await estado(p, id); const chave = `${e.noQuadro}|${e.t.toFixed(1)}|${e.giro.toFixed(2)}|${e.vFrac.toFixed(3)}`; if (chave === ant && e.estado !== 'carregando') { if (++igual >= 2) return e } else { igual = 0; ant = chave } }
+    return e
+  }
+  const par = ALAS[0].obras.find((o) => o.id === 'matuura').anim.paradas[0]
+  const g1 = await irK('matuura', 0.08), g1b = await irK('matuura', 0.2)
+  ok(g1.noQuadro === 'video' && g1.giro === 0 && g1b.t > g1.t + 1, `matuura: a leitura começa pela frente, com o vídeo do site acompanhando a rolagem (${g1.t.toFixed(1)} → ${g1b.t.toFixed(1)} s)`)
+  ok(g1.altVh > 2.5, `matuura: a obra que vira tem mais rolagem que as outras (${g1.altVh} alturas de tela; as outras, 1,9)`)
+  // a virada: passa do limite e acompanha o giro
+  await p.evaluate(() => { const o = window.__expoSonda().obras.find((x) => x.el.id === 'obra-matuura'), j = o.jan; window.scrollTo(0, o.topo + (j.k0 + (j.k1 - j.k0) * 0.4) * o.alt - innerHeight / 2) })
+  let meio = null, empurrou = false
+  for (const fim = Date.now() + LIMITE * 2; Date.now() < fim;) { await p.waitForTimeout(700); const e = await estado(p, 'matuura'); if (e.giro > 0.1 && e.giro < 0.9) { meio = meio || e; if (e.virando) empurrou = true } if (e.giro >= 1) break }
+  const g2 = await irK('matuura', 0.4)
+  ok(!!meio, `matuura: o quadro passa por posições intermediárias — é um giro, não uma troca seca (${meio ? meio.giro.toFixed(2) : 'não visto'})`)
+  ok(empurrou, 'matuura: enquanto o quadro gira, o boneco faz o gesto de virar')
+  ok(g2.giro === 1 && g2.noVerso && g2.temVerso && g2.classe, 'matuura: o quadro termina de costas, com o verso à mostra, e a legenda acende o bloco "Por trás do site"')
+  ok(Math.abs(g2.vFrac - par[0]) < 0.01, `matuura: o verso abre no título "Por trás do site" (posição ${g2.vFrac.toFixed(3)}, esperado ${par[0]})`)
+  // as paradas: no meio de um trecho a tela está PARADA numa das posições; no fim, na última
+  // as mesmas contas do ECO (Exposicao.jsx): site 0,7 + virada 0,32 + 0,3 por parada; em cada parada a tela SEGURA a
+  // primeira metade do trecho e desliza na segunda. kDe(x) = a posição da leitura em que o verso está na parada x
+  const ECO = { site: 0.7, vira: 0.32, parada: 0.3, segura: 0.5 }
+  const Rk = ECO.site + ECO.vira + ECO.parada * (par.length - ECO.segura), Gk = (ECO.site + ECO.vira) / Rk
+  const kDe = (x) => Gk + (x / (par.length - ECO.segura)) * (1 - Gk)
+  const g3 = await irK('matuura', kDe(2.12)), g3b = await irK('matuura', kDe(2.4)), g3c = await irK('matuura', kDe(2.78)), g4f = await irK('matuura', 1)
+  ok(Math.abs(g3.vFrac - par[2]) < 0.012 && Math.abs(g3b.vFrac - par[2]) < 0.012, `matuura: a tela de gestão PARA no quadro enquanto a rolagem segue (${g3.vFrac.toFixed(3)} e ${g3b.vFrac.toFixed(3)}; parada ${par[2]})`)
+  ok(g3c.vFrac > par[2] + 0.03 && g3c.vFrac < par[3] - 0.03, `matuura: e depois desliza para a tela seguinte (${g3c.vFrac.toFixed(3)}, entre ${par[2]} e ${par[3]})`)
+  ok(Math.abs(g4f.vFrac - par[par.length - 1]) < 0.012, `matuura: no fim da leitura o verso está na última tela (${g4f.vFrac.toFixed(3)})`)
+  // de volta
+  const g4 = await irK('matuura', 0.15)
+  ok(g4.giro === 0 && !g4.noVerso && g4.noQuadro === 'video' && !g4.classe, 'matuura: rolando de volta, o quadro desvira e a frente retoma o vídeo do site')
   ok(g4.carregados <= 2 && new Set(videos).size <= 4, `no máximo dois vídeos carregados por vez (${g4.carregados} agora; pedidos: ${[...new Set(videos)].join(', ')})`)
   ok(videos.every((v) => /v960/.test(v)), 'computador: só o vídeo de 960 px é pedido')
   ok(erros.length === 0, `computador sem erro de JavaScript (${erros.join(' | ')})`)

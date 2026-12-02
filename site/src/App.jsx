@@ -704,7 +704,8 @@ export default function App() {
                     )}
                     <article className={`obra${i % 2 ? ' obra-dir' : ''}`} id={`obra-${o.id}`} data-img={o.img} data-img-hd={imagemHD(o.img)} data-w={o.w} data-lado={i % 2 ? 1 : -1}
                       data-rolagem={o.rolagem?.base} data-rolagem-modo={o.rolagem?.modo} data-rolagem-n={o.rolagem?.n}
-                      data-anim={o.anim?.base} data-anim-parte={o.anim?.parte} data-anim-salto={o.anim?.salto?.join(',')}>
+                      data-anim={o.anim?.base} data-anim-parte={o.anim?.parte} data-anim-salto={o.anim?.salto?.join(',')}
+                      data-anim-paradas={o.anim?.paradas?.map((l) => l.join(',')).join('|')} style={o.anim?.paradas ? { '--paradas': o.anim.paradas[0].length } : undefined}>
                       {/* endereços antigos desta parada (obras que foram reunidas nela): continuam chegando aqui */}
                       {o.alias?.map((id) => <span key={id} id={id} className="ancora-antiga" aria-hidden="true" />)}
                       <div className="wrap">

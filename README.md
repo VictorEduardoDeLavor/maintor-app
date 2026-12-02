@@ -69,8 +69,52 @@ cliente? Regrave: `node testes/gravar-animacoes.mjs --so=matuura` (precisa do
 `ffmpeg`). Onde o vídeo não toca, ou com economia de dados ligada, o quadro
 mostra a faixa em imagem de antes (`testes/capturar-rolagem.mjs`).
 
+## O quadro que vira (projetos "Site com gestão")
+
+Em Matuura, TRDD e Besten a leitura do quadro tem três tempos: o site na frente
+(o vídeo, junto com a rolagem), a **virada** (o quadro dá meia-volta, com o
+boneco empurrando a borda) e o **verso**, onde as telas de gestão param uma a
+uma. Tudo fica em `site/src/Exposicao.jsx`, no bloco `ECO`: quanto de rolagem
+cada tempo ocupa (`site`, `vira`, `parada`, em alturas de tela) e a duração do
+giro (`dur`). A altura da obra na página acompanha essas contas em
+`site/src/styles.css` (`.obra[data-anim-paradas]`): mexeu num, mexa no outro.
+As posições em que o verso para saem de `testes/montar-ecossistema.mjs`
+(`PARADAS` em `site/src/ecossistema.js`, arquivo gerado).
+
+## O personagem fica em cena do começo ao fim
+
+Não há mais revezamento entre duas figuras a cada troca de assunto:
+
+- **Computador (janela de 1100 px ou mais):** o boneco do corredor fica em cena
+  o passeio inteiro. Com um título em leitura ele anda pela faixa livre da
+  direita, e `Companheiro.jsx` desenha só o balão de fala, ancorado nele
+  (`window.__guiaTela`).
+- **Celular:** o boneco do corredor recebe na abertura e passa a vez uma única
+  vez; dali em diante o companheiro fica fixo no canto de baixo, à direita,
+  sempre do mesmo tamanho. Ele pode passar por cima do fim de uma linha de
+  texto (como um botão de conversa); o toque atravessa quando há um botão ou
+  campo embaixo dele.
+
+## A luz da galeria
+
+A claridade do corredor está num lugar só: `LUZ`, no alto de
+`site/src/Exposicao.jsx` (exposição, luz ambiente, névoa, piso, teto), com os
+valores antigos anotados no comentário. O quanto o fundo acalma atrás de um
+título fica em `LER`, no mesmo arquivo. Texto solto sobre a cena precisa de
+contraste de 4,5:1: clareou o `LER`, confira os rótulos pequenos em mostarda.
+
 ## Armadilhas já pagas (não repetir)
 
+- **A tela do quadro e o alfa.** A tela de cada quadro escreve alfa 0 no buffer
+  para o passe final entregar a cor exata do site (sem filtro de tom). No modo
+  leve (nível 0, sem passe final) esse alfa ia direto para a tela do navegador:
+  o quadro ficava "transparente" e o fundo verde da página somava por cima do
+  site mostrado — tudo esverdeado e sem contraste. Hoje a máscara só liga quando
+  existe passe final (`MASCARA`, em `site/src/acabamento.js`). Qualquer material
+  novo que use `marcarTela` herda a regra.
+- **Vídeo sem cor declarada.** Um `.mp4` sem matriz, primárias e curva
+  declaradas deixa cada navegador adivinhar a cor. O `gravar-animacoes.mjs`
+  grava em BT.709 com tudo declarado.
 - O `manualChunks` como objeto arrastava o React para o chunk do three.js e
   ~958KB entravam no caminho crítico. Hoje é função: `vendor` (React/GSAP) e
   `three` (3D, carregado só quando o canvas monta).

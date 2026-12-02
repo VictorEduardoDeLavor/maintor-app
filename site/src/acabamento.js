@@ -50,24 +50,35 @@ const FinalShader = {
       vec3 cena = flowAces(t.rgb);
       vec3 print = clamp(t.rgb, 0.0, 1.0);
       // alfa 0 = tela de um quadro: cor exata, sem tom
-      vec3 c = mix(print, cena, clamp(t.a, 0.0, 1.0));
-      vec2 d = vUv - 0.5; float v = 1.0 - vinheta * smoothstep(0.25, 0.85, dot(d, d) * 2.2);
+      float m = clamp(t.a, 0.0, 1.0);
+      vec3 c = mix(print, cena, m);
+      // 02/12: a vinheta e o grão também ficam FORA da tela do quadro (a vinheta escurecia até 20% os cantos de um
+      // quadro perto da borda; o site mostrado perdia o branco)
+      vec2 d = vUv - 0.5; float v = 1.0 - vinheta * m * smoothstep(0.25, 0.85, dot(d, d) * 2.2);
       // um fio de grão para quebrar faixas no degradê escuro
       float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-      gl_FragColor = vec4(paraSRGB(c * v) + g / 255.0, 1.0);
+      gl_FragColor = vec4(paraSRGB(c * v) + m * g / 255.0, 1.0);
     }`,
 }
 
-// a tela do quadro marca a si mesma com alfa 0 (máscara para o passe final)
+/* a tela do quadro marca a si mesma com alfa 0 (máscara para o passe final).
+   02/12 — O VÉU DE COR (print do Victor: "sobreposição de cor… as telas dos sites com cores diferentes e sem vida"):
+   no nível 0 (aparelho que não aguentou o pós-processo) a cena é desenhada DIRETO na tela, sem o passe final — e o
+   alfa 0 da máscara ia para a própria tela do navegador. Ali, alfa 0 quer dizer "transparente": o fundo verde da
+   página somava por cima do site mostrado (preto virava verde-petróleo, tudo perdia contraste). Medido: preto no
+   quadro saía (22, 53, 53). Agora a máscara é um valor ligado só enquanto existe passe final para lê-la; desenhando
+   direto, a tela escreve alfa 1 como qualquer outro objeto. */
+const MASCARA = { value: 0 }
 export function marcarTela(mat) {
   mat.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = 0.0;')
+    s.uniforms.flowMascara = MASCARA
+    s.fragmentShader = 'uniform float flowMascara;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.a = flowMascara;')
   }
-  mat.customProgramCacheKey = () => 'tela-mascara'
+  mat.customProgramCacheKey = () => 'tela-mascara-2'
   return mat
 }
 
-export function criarAcabamento(renderer, cena, cam, { celular }) {
+export function criarAcabamento(renderer, cena, cam, { celular, exposicao = 1.05 }) {
   const busca = new URLSearchParams(location.search).get('qualidade')
   const travado = busca === 'alta' ? 2 : busca === 'media' ? 1 : busca === 'baixa' ? 0 : null
   let nivel = travado ?? (celular ? 1 : 2)
@@ -86,6 +97,7 @@ export function criarAcabamento(renderer, cena, cam, { celular }) {
   gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 })
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 })
   const final = new ShaderPass(FinalShader)
+  final.uniforms.exposicao.value = exposicao // 02/12: a mesma exposição do render direto (nível 0)
   const bokeh = new BokehPass(cena, cam, { focus: 5, aperture: 0, maxblur: 0.008 })
   composer.addPass(render); composer.addPass(gtao); composer.addPass(final); composer.addPass(bokeh)
 
@@ -124,8 +136,10 @@ export function criarAcabamento(renderer, cena, cam, { celular }) {
       medir(dt)
       if (nivel === 0) {
         // render direto: o tom do three, e a tela continua fora dele (toneMapped:false no material)
+        MASCARA.value = 1 // sem passe final não há quem leia a máscara: alfa 0 aqui deixaria a página vazar pelo quadro
         renderer.setRenderTarget(null); renderer.render(cena, cam); return
       }
+      MASCARA.value = 0
       if (bokeh.enabled) {
         bokeh.uniforms.focus.value = focoDist
         bokeh.uniforms.aperture.value = 0.0042 * focoAlvo

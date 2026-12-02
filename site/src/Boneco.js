@@ -350,7 +350,7 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   }
 
   // ---------- estado da animação ----------
-  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1, mostra: 0, mostraAlvo: 0, mostraK: 1, admira: 0, admiraAlvo: 0, cabecear: 3, cabeceio: -1 }
+  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1, mostra: 0, mostraAlvo: 0, mostraK: 1, vira: 0, viraAlvo: 0, viraK: 1, viraFase: 0, admira: 0, admiraAlvo: 0, cabecear: 3, cabeceio: -1 }
   const tmp = new THREE.Vector3()
   const ABRE = 0.34                                    // braços em "A" (16°) em repouso
 
@@ -444,6 +444,20 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
       ombros[k].rotation.z += (k === 0 ? -1 : 1) * 0.12 * w                  // fecha um pouco: o braço aponta para a frente, não para fora
       cotovelos[k].rotation.x *= 1 - w
     }
+    // ---------- virar (02/12): empurra a borda do quadro para ele girar — o braço do lado do quadro sobe dobrado,
+    //            estende e varre de dentro para fora, o tronco acompanha o empurrão e volta ----------
+    E.vira += (E.viraAlvo - E.vira) * Math.min(1, dt * 9)
+    const virando = E.vira > 0.01 && E.aceno < 0
+    if (virando) {
+      const k = E.viraK, w = E.vira * (1 - anda), sK = k === 0 ? -1 : 1
+      const emp = Math.sin(Math.min(1, E.viraFase * 1.5) * Math.PI * 0.5)        // 0 → 1 na primeira parte do giro: o empurrão
+      const solta = suave(0.72, 1, E.viraFase)                                   // no fim, o braço acompanha e abre
+      ombros[k].rotation.x += -(1.45 + 0.55 * emp) * w
+      ombros[k].rotation.z += sK * (0.4 - 0.85 * emp - 0.25 * solta) * w
+      cotovelos[k].rotation.x = cotovelos[k].rotation.x * (1 - w) - 1.0 * (1 - emp) * w
+      tronco.rotation.y += -sK * 0.3 * (emp - 0.25) * w
+      tronco.rotation.x += 0.13 * Math.sin(emp * Math.PI) * w
+    }
     // ---------- admirar (01/12): parado diante de um trabalho — mãos juntas à frente do corpo, o peso troca de perna
     //            devagar, o tronco recua um pouco (quem olha para cima) e, de vez em quando, um aceno de cabeça ----------
     E.admira += (E.admiraAlvo - E.admira) * Math.min(1, dt * 3)
@@ -451,7 +465,7 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
     const wAd = E.admira * (1 - anda)
     if (wAd > 0.01) {
       for (let k = 0; k < 2; k++) {
-        if (mostrando && k === E.mostraK) continue                           // o braço que mostra fica livre
+        if ((mostrando && k === E.mostraK) || (virando && k === E.viraK)) continue // o braço que mostra (ou que vira o quadro) fica livre
         ombros[k].rotation.x += -0.12 * wAd
         ombros[k].rotation.z += (k === 0 ? -1 : 1) * 0.5 * wAd
         cotovelos[k].rotation.x += -1.25 * wAd
@@ -498,5 +512,8 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   const mostrar = (lado) => { E.mostraAlvo = lado ? 1 : 0; if (lado) E.mostraK = lado === 'esq' ? 0 : 1 }
   /* 01/12: liga e desliga a postura de quem está parado olhando um trabalho */
   const admirar = (sim) => { E.admiraAlvo = sim ? 1 : 0 }
-  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar }
+  /* 02/12: vira o quadro com o braço do lado pedido DO CORPO dele ('esq' | 'dir'); fase 0 → 1 acompanha o giro do
+     quadro; virar(null) baixa o braço */
+  const virar = (lado, fase = 0) => { E.viraAlvo = lado ? 1 : 0; if (lado) { E.viraK = lado === 'esq' ? 0 : 1; E.viraFase = fase } }
+  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar, virar }
 }

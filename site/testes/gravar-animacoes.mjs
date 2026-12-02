@@ -123,7 +123,10 @@ for (const s of SITES) {
   await ctx.close()
   const entrada = ['-framerate', String(FPS), '-i', path.join(pasta, 'q%04d.jpg')]
   for (const [suf, w, h, crf] of [['v960', 960, 600, 27], ['v640', 640, 400, 29]]) {
-    ff([...entrada, '-vf', `scale=${w}:${h}:flags=lanczos`, '-an', '-g', String(FPS / 2), '-keyint_min', String(FPS / 2), '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', path.join(SAIDA, `${s.id}-anim-${suf}.mp4`)])
+    /* 02/12: a cor vai DECLARADA no arquivo (matriz, primárias, curva e faixa: BT.709, faixa de TV). Sem isso cada
+       navegador adivinha — e um palpite errado deixa o vídeo do quadro com o preto acinzentado ou o vermelho puxado
+       para o laranja, diferente da foto do mesmo site. */
+    ff([...entrada, '-vf', `scale=${w}:${h}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-an', '-g', String(FPS / 2), '-keyint_min', String(FPS / 2), '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', path.join(SAIDA, `${s.id}-anim-${suf}.mp4`)])
   }
   const kb = (n) => Math.round(statSync(path.join(SAIDA, n)).size / 1024)
   console.log(`${s.id}: ${quadros} quadros (${(quadros / FPS).toFixed(1)} s, até ${ate} px de ${altura}) · ${kb(`${s.id}-anim-v960.mp4`)} KB (computador) e ${kb(`${s.id}-anim-v640.mp4`)} KB (celular) · relógio ${atraso > 1.08 ? 'ATRASOU ' + Math.round((atraso - 1) * 100) + '%' : 'em dia'} · quadros em ${pasta}`)

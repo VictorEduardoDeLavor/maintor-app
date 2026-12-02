@@ -47,7 +47,7 @@
      + necessidade (01/12, só no grupo "Site com gestão"): o que o cliente precisava resolver — a frase que abre o bloco
    ================================================================ */
 
-import { SALTOS } from './ecossistema.js'
+import { SALTOS, PARADAS } from './ecossistema.js'
 
 const P = '/midia/portfolio/'
 const F = '/midia/fotos/'
@@ -63,7 +63,7 @@ const tela = (nome, modo = 'pagina', n = 0) => ({ img: ROL + nome + '-720.webp',
      · parte   quanto da leitura é do vídeo (1 = a leitura inteira). No grupo "Site com gestão" o vídeo ocupa a primeira
                metade e a faixa segue dali com as telas de gestão (salto = onde elas começam na faixa: src/ecossistema.js)
    A faixa em imagem continua existindo: é o que aparece se o vídeo não puder tocar (economia de dados, falha de rede). */
-const anim = (id, parte = 1) => ({ anim: { base: ROL + id + '-anim', parte, salto: SALTOS[id] || null } })
+const anim = (id, parte = 1) => ({ anim: { base: ROL + id + '-anim', parte, salto: SALTOS[id] || null, paradas: PARADAS[id] || null } })
 /* 01/12 (pedido do Victor: Matuura, TRDD e Besten "não foram simples sites, foram um ecossistema criado a partir da
    necessidade do cliente"): nos projetos do grupo "Site com gestão" a faixa que rola no quadro tem o começo do site e,
    em seguida, as telas de gestão do próprio projeto, cada uma com a sua legenda. São as imagens <id>-ecossistema-*,

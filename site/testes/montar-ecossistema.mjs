@@ -41,7 +41,7 @@ const b = await chromium.launch(PW ? {} : { executablePath: 'C:/Users/victo/AppD
 const p = await b.newPage({ viewport: { width: 1000, height: 800 } })
 await p.goto(`http://localhost:${PORTA}/`)
 
-const saltos = {}
+const saltos = {}, paradas = {}
 for (const o of obras) {
   const dados = {
     titulo: o.titulo, rotulo: o.gestao.rotulo, n: o.gestao.itens.length, nota: o.gestao.nota || '',
@@ -107,12 +107,16 @@ for (const o of obras) {
         y += TELA
       })
       // salto = a posição da faixa (0 = topo, 1 = fim) em que "Por trás do site" encosta no alto do quadro
-      res[suf] = { url: c.toDataURL('image/webp', 0.86), altSite, gestao, salto: altSite / (H - TELA) }
+      // paradas = as posições (0 a 1) em que o quadro PARA quando mostra o verso: o título "Por trás do site" e, depois,
+      // cada tela de gestão com a legenda no alto (02/12: o verso passa de tela em tela, segurando cada uma)
+      const paradas = [altSite, ...telas.map((_, i) => altSite + FAIXA + i * (LEG + TELA))].map((y) => Math.min(1, y / (H - TELA)))
+      res[suf] = { url: c.toDataURL('image/webp', 0.86), altSite, gestao, salto: altSite / (H - TELA), paradas }
     }
     return res
   }, dados)
   for (const suf of ['720', '1280']) copyFileSync(path.join(PUB, 'midia', 'rolagem', `${o.id}-home-${suf}.webp`), path.join(PUB, 'midia', 'rolagem', `${o.id}-ecossistema-${suf}.webp`))
   saltos[o.id] = [Number(saida.r960.salto.toFixed(4)), Number(saida.r640.salto.toFixed(4))]
+  paradas[o.id] = [saida.r960.paradas.map((v) => Number(v.toFixed(4))), saida.r640.paradas.map((v) => Number(v.toFixed(4)))]
   for (const suf of ['r960', 'r640']) {
     const arq = path.join(PUB, 'midia', 'rolagem', `${o.id}-ecossistema-${suf}.webp`)
     writeFileSync(arq, Buffer.from(saida[suf].url.split(',')[1], 'base64'))
@@ -125,5 +129,8 @@ writeFileSync(path.resolve(AQUI, '..', 'src', 'ecossistema.js'), `// GERADO por 
 // Para cada projeto do grupo "Site com gestão": a posição (0 a 1) da faixa que rola em que começam as telas de gestão,
 // na faixa do computador (r960) e na do celular (r640).
 export const SALTOS = ${JSON.stringify(saltos, null, 2)}
+// 02/12 — as paradas do VERSO do quadro (0 a 1), na faixa do computador e na do celular: a primeira é o título
+// "Por trás do site"; as seguintes, cada tela de gestão com a sua legenda no alto.
+export const PARADAS = ${JSON.stringify(paradas)}
 `)
 await b.close(); servidor.close()

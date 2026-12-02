@@ -15,7 +15,15 @@
    abre o balão com o convite para o WhatsApp.
    Nunca fica em cima de texto nem de peça 3D: 4× por segundo confere o que há embaixo dele (e do balão) — texto do
    site pelo DOM, portas/esculturas/quadro em leitura por window.__expoOcupado (Exposicao.jsx) — e troca de lugar.
-   Tem canvas próprio: o corredor não muda. Só monta com a exposição 3D pronta (html.expo-pronta). */
+   Tem canvas próprio: o corredor não muda. Só monta com a exposição 3D pronta (html.expo-pronta).
+   02/12 (pedido do Victor: "o personagem está se perdendo no fluxo de troca de informações; ele não deve sair da tela
+   do começo ao fim") — acabou o revezamento a cada troca de assunto:
+     · CELULAR     ele fica FIXO no canto de baixo, à direita, do começo ao fim do passeio, sempre do mesmo tamanho —
+                   como um botão de conversa. Não procura mais outro canto nem se esconde na borda quando há texto
+                   embaixo (era aí que ele "sumia"): passa por cima do fim da linha, que rola em seguida.
+     · COMPUTADOR  (janela larga) quem fica em cena o tempo todo é o boneco do corredor (Exposicao.jsx); daqui sai só
+                   o BALÃO de fala de cada parte, ancorado na cabeça dele (window.__guiaTela). Em janela estreita vale
+                   o comportamento antigo, descrito acima. */
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -113,7 +121,7 @@ export default function Companheiro({ whats }) {
     const lugar = (nome) => {
       const vw = window.innerWidth, vh = window.innerHeight
       const palco = nome.startsWith('palco'), borda = nome === 'borda'
-      const H = borda ? (celular ? 84 : 120) : palco ? THREE.MathUtils.clamp(vh * (celular ? 0.3 : 0.46), celular ? 200 : 300, celular ? 270 : 480) : (celular ? 128 : 220)
+      const H = borda ? (celular ? 84 : 120) : palco ? THREE.MathUtils.clamp(vh * (celular ? 0.3 : 0.46), celular ? 200 : 300, celular ? 270 : 480) : (celular ? 136 : 220)
       const W = H * PROP, fw = H * FIG.larg
       const mg = celular ? 8 : 18
       let cx, topo
@@ -221,7 +229,9 @@ export default function Companheiro({ whats }) {
       if (fala && fala !== ultimaFala && agora > falaClique) { falaEl.textContent = fala; ultimaFala = fala } // mede o balão com o texto certo
       // o lugar atual vale enquanto estiver livre e não houver lugar livre de classe melhor (não fica pulando)
       let escolhido = null
-      for (const nome of ordem) {
+      // 02/12: no celular o lugar é um só, sempre (o balão da parte aparece quando couber sem cobrir texto)
+      if (celular) { const L = lugar('baixo-dir'); escolhido = { L, pb: fala ? posBalao(L) : null } }
+      else for (const nome of ordem) {
         if (nome === 'borda') { if (!escolhido) escolhido = { L: borda(), pb: null }; break }
         const L = lugar(nome)
         if (escolhido && L.classe > escolhido.L.classe) break
@@ -239,7 +249,11 @@ export default function Companheiro({ whats }) {
         if (fala !== falaAuto) { falaAuto = fala; apontarAte = agora + 2800 }
         mostrarBalao(fala, e.pb, false)
       } else { falaAuto = null; esconderBalao() }
-      toque.style.pointerEvents = e.L.classe === 2 ? 'none' : 'auto'; balao.style.pointerEvents = ''
+      /* 02/12: fixo no canto, no celular, ele às vezes fica por cima de um botão ou campo do site — aí o toque passa
+         direto para o que está embaixo (ele não rouba o toque de nada que o visitante possa usar) */
+      let passa = e.L.classe === 2
+      if (celular && !passa) { const f = e.L.fig, a = document.elementFromPoint((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2); passa = !!a?.closest('a,button,input,textarea,select,label,summary,[role=button]') }
+      toque.style.pointerEvents = passa ? 'none' : 'auto'; balao.style.pointerEvents = ''
     }
 
     // ---------- interações ----------
@@ -248,6 +262,31 @@ export default function Companheiro({ whats }) {
     if (mouseFino) window.addEventListener('pointermove', aoMover, { passive: true })
     const aoTocar = () => { b.acenar(); falaClique = performance.now() + 7000; proxConferir = 0; proxCheio = 0 }
     toque.addEventListener('click', aoTocar)
+    // 02/12: quando o quadro vira para mostrar as ferramentas de gestão (Exposicao.jsx, ECO), ele ergue o braço: "olha só"
+    const aoVirar = () => { if (visivel && !reduzido) b.acenar() }
+    window.addEventListener('flow:virar', aoVirar)
+
+    /* 02/12 — computador: o balão de fala de cada parte, ancorado no boneco DO CORREDOR (que agora fica em cena também
+       com um título em leitura). Confere 4× por segundo onde o balão cabe sem cobrir texto nem peça 3D; entre uma
+       conferência e outra o balão acompanha a cabeça dele. */
+    let ancOn = false, ancProx = 0, ancPos = null, ancRef = null
+    const ancorar = (agora, y, vh) => {
+      const cl = raizDoc.classList
+      const g = !visivel && y > vh * COMPANHEIRO_DE && cl.contains('lendo') && !cl.contains('obra-em-foco') && !cl.contains('menu-aberto') ? window.__guiaTela?.() : null
+      if (!g) { if (ancOn) { ancOn = false; ancPos = null; falaAuto = null; esconderBalao() } return }
+      if (agora >= ancProx) {
+        ancProx = agora + 250
+        const fala = falaDaTela()
+        if (fala && fala !== ultimaFala) { falaEl.textContent = fala; ultimaFala = fala } // mede o balão com o texto certo
+        balao.style.pointerEvents = 'none'
+        ocupado = window.__expoOcupado?.() || []
+        const p = fala ? posBalao({ cx: g.x, fig: { x0: g.x - g.larg / 2, y0: g.y0, x1: g.x + g.larg / 2, y1: g.y1 } }) : null
+        balao.style.pointerEvents = ''
+        ancPos = p; ancRef = p ? { x: g.x, y: g.y0, fala } : null
+      }
+      if (ancPos && ancRef) { mostrarBalao(ancRef.fala, { ...ancPos, x: ancPos.x + (g.x - ancRef.x), y: ancPos.y + (g.y0 - ancRef.y), cx: g.x }, false); ancOn = true }
+      else if (ancOn) { ancOn = false; esconderBalao() }
+    }
 
     let ultimoY = window.scrollY, vel = 0, raf = 0, t = 0, ant = performance.now(), acenoEm = 1.2, vivo = true
     const quadro = (agora) => {
@@ -265,6 +304,7 @@ export default function Companheiro({ whats }) {
         visivel = deveVer
         el.classList.toggle('on', visivel)
       }
+      if (!celular) ancorar(agora, y, vh)
       if (!visivel) { ultimoY = y; return }
       // 4× por segundo (pelo relógio real): o lugar continua livre? a fala mudou?
       // (com a página parada e nada mudando, 1× por segundo basta)
@@ -309,7 +349,7 @@ export default function Companheiro({ whats }) {
 
     return () => {
       vivo = false; cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', vis)
-      window.removeEventListener('pointermove', aoMover); toque.removeEventListener('click', aoTocar)
+      window.removeEventListener('pointermove', aoMover); toque.removeEventListener('click', aoTocar); window.removeEventListener('flow:virar', aoVirar)
       amb.texture.dispose(); pmrem.dispose(); renderer.dispose(); cv.remove(); el.classList.remove('on'); balao.classList.remove('on')
     }
   }, [pronto])

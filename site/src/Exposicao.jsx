@@ -34,6 +34,16 @@ import { criarBoneco } from './Boneco.js'
    ================================================================ */
 
 const COR = { abismo: 0x0d2626, petroleo: 0x1f4747, mostarda: 0xd4a574, creme: 0xfaf7f2, bege: 0xe6ddd0 }
+/* 02/12 — GALERIA MAIS CLARA (pedido do Victor: "preciso que deixe nosso ambiente do site mais claro, ele está muito
+   escuro"). As cores da marca não mudam; o que muda é a LUZ sobre elas:
+     · mais luz ambiente, de teto e de reflexo, e a exposição da câmera um ponto acima;
+     · a névoa é mais rala e esmaece para o petróleo-profundo (#143535), não para o quase-preto: o fundo do corredor
+       continua aparecendo;
+     · piso de madeira menos tingido e teto petróleo no lugar do quase-preto;
+     · o modo LER (título em leitura) ainda acalma o fundo, mas não o apaga (ver LER, mais abaixo).
+   Para voltar ao que era: exposicao 1.05, hemi 0.55, sol 0.5, spotA 60, spotB 42, env 0.42, nevoa 0.028,
+   corNevoa COR.abismo, piso 0x2c2925, teto 0x0a1c1c. */
+const LUZ = { exposicao: 1.32, hemi: 1.35, sol: 1.05, spotA: 82, spotB: 60, env: 0.9, nevoa: 0.017, corNevoa: 0x143535, piso: 0x5c544a, teto: 0x17393a, tetoLuz: 2.3 }
 const PASSO = 34
 const LARG = 11.5
 const ALT = 7.5
@@ -95,19 +105,19 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     // 06/11: o celular também ganha antialias e a densidade real da tela (até 2x) — o 1,5x deixava tudo borrado
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setClearColor(COR.abismo, 1)
+    renderer.setClearColor(LUZ.corNevoa, 1)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMappingExposure = LUZ.exposicao
     renderer.shadowMap.enabled = !celular
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     host.appendChild(renderer.domElement)
 
     const cena = new THREE.Scene()
-    cena.fog = new THREE.FogExp2(COR.abismo, 0.028)
+    cena.fog = new THREE.FogExp2(LUZ.corNevoa, LUZ.nevoa)
     const pmrem = new THREE.PMREMGenerator(renderer)
     cena.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture
-    cena.environmentIntensity = 0.35
+    cena.environmentIntensity = 0.35 * LUZ.env / 0.42
     // 09/11: o reflexo passa a ser de uma galeria de verdade (foto 360° CC0, Poly Haven) — o latão e o vidro
     // refletem luz quente em vez do estúdio cinza genérico. Até ela chegar, fica o estúdio.
     /* 30/11: no celular o reflexo vem da versão de 512 px (374 KB na rede, contra 1,4 MB da de 1k) e o taco, das
@@ -129,7 +139,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     /* 11/11: o alcance era 160 m num corredor de ~290 m. O que ficava além não era desenhado e, no lugar, aparecia
        a cor de fundo SEM névoa: um retângulo claro no ponto de fuga, atrás do texto em quase todas as telas. */
     const cam = new THREE.PerspectiveCamera(52, 1, 0.1, 340)
-    const acab = criarAcabamento(renderer, cena, cam, { celular })
+    const acab = criarAcabamento(renderer, cena, cam, { celular, exposicao: LUZ.exposicao })
 
     const secoes = [...document.querySelectorAll('main#conteudo > section.cena')]
     const nomes = secoes.map((s) => s.id)
@@ -161,7 +171,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
         }
         const gr = g.createLinearGradient(0, 0, 0, H)
-        gr.addColorStop(0, 'rgba(0,0,0,.28)'); gr.addColorStop(0.25, 'rgba(0,0,0,0)'); gr.addColorStop(0.8, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)')
+        gr.addColorStop(0, 'rgba(0,0,0,.16)'); gr.addColorStop(0.25, 'rgba(0,0,0,0)'); gr.addColorStop(0.8, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.12)') // 02/12: sombra de teto e de rodapé mais leve
         g.fillStyle = gr; g.fillRect(0, 0, W, H)
         g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, 3, H); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(3, 0, 2, H)
         const yR = H * (1 - 1.05 / ALT)
@@ -182,16 +192,16 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     })
     // o chão: UV = 3 m; o taco da foto cobre ~2 m → repete 1,5. Tingido para madeira escura (não briga com os quadros)
     const matChao = new THREE.MeshPhysicalMaterial({
-      color: 0x2c2925, map: texMaterial(celular ? '/midia/texturas/taco-cor-1k.webp' : '/midia/texturas/taco-cor-2k.webp', 1.5, 1.5, true),
+      color: LUZ.piso, map: texMaterial(celular ? '/midia/texturas/taco-cor-1k.webp' : '/midia/texturas/taco-cor-2k.webp', 1.5, 1.5, true),
       normalMap: texMaterial(celular ? '/midia/texturas/taco-normal-1k.webp' : '/midia/texturas/taco-normal-2k.webp', 1.5, 1.5), normalScale: new THREE.Vector2(0.7, 0.7),
       roughnessMap: texMaterial('/midia/texturas/taco-rugosidade-1k.webp', 1.5, 1.5), roughness: 1.7, metalness: 0, envMapIntensity: 0.24, specularIntensity: 0.3,
     })
-    const matTeto = new THREE.MeshStandardMaterial({ color: 0x0a1c1c, roughness: 1 })
+    const matTeto = new THREE.MeshStandardMaterial({ color: LUZ.teto, roughness: 1 })
     const matLatao = new THREE.MeshStandardMaterial({ color: COR.mostarda, roughness: 0.3, metalness: 0.9 })
     // rodapés e quinas das divisórias: somem no modo LER (11/11). Só escurecer não basta — metal polido visto de
     // raspão reflete o foco do boneco mesmo preto (um risco claro atrás dos rótulos pequenos); por isso esmaecem
     const matLataoArq = matLatao.clone(); matLataoArq.transparent = true
-    const matLuzTeto = new THREE.MeshStandardMaterial({ color: COR.bege, emissive: COR.bege, emissiveIntensity: 1.6, roughness: 1 })
+    const matLuzTeto = new THREE.MeshStandardMaterial({ color: COR.bege, emissive: COR.bege, emissiveIntensity: LUZ.tetoLuz, roughness: 1 })
     const matFio = new THREE.MeshStandardMaterial({ color: COR.mostarda, emissive: COR.mostarda, emissiveIntensity: 1.4, roughness: 0.6 })
     const matVidro = new THREE.MeshPhysicalMaterial({ color: COR.creme, roughness: 0.08, transmission: 0.85, thickness: 0.6, ior: 1.45, transparent: true, opacity: 0.9 })
     const matCreme = new THREE.MeshPhysicalMaterial({ color: COR.creme, emissive: COR.creme, emissiveIntensity: 0.14, roughness: 0.35, metalness: 0.05, clearcoat: 0.6 })
@@ -263,7 +273,19 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     guia.raiz.scale.setScalar(0.001); cena.add(guia.raiz)
     if (navigator.webdriver) window.__guia = guia.raiz // só para a bateria de aceite (robôs): conferir que ele anda
     window.__guiaEmCena = () => 1 - bonecoSome // 0..1: quanto do boneco do corredor está em cena (o companheiro só entra quando ele sai)
-    if (navigator.webdriver) window.__passeio = () => ({ emCena: 1 - bonecoSome, escala: guia.raiz.scale.x, vendo: vendoObra, lugar: verK, parede: paredePeso, altura: guia.altura }) // só para os aceites
+    /* 02/12: onde o boneco do corredor está NA TELA (px) — o Companheiro.jsx ancora nele o balão de fala de cada parte.
+       null quando ele não está em cena (ou está atrás da câmera). */
+    const telaG = new THREE.Vector3()
+    window.__guiaTela = () => {
+      if (bonecoSome > 0.5 || modo === 'sala') return null
+      const vw = host.clientWidth || window.innerWidth, vh = host.clientHeight || window.innerHeight, alt = guia.altura * guia.raiz.scale.x
+      telaG.copy(guia.raiz.position).project(cam); if (telaG.z > 1) return null
+      const x = (telaG.x + 1) / 2 * vw, y1 = (1 - telaG.y) / 2 * vh
+      telaG.copy(guia.raiz.position); telaG.y += alt; telaG.project(cam)
+      const y0 = (1 - telaG.y) / 2 * vh, h = y1 - y0
+      return h > 30 ? { x, y0, y1, larg: h * 0.5 } : null
+    }
+    if (navigator.webdriver) window.__passeio = () => ({ emCena: 1 - bonecoSome, escala: guia.raiz.scale.x, vendo: vendoObra, lugar: verK, parede: paredePeso, altura: guia.altura, virando: virandoAgora }) // só para os aceites
     /* 27/11: o que o 3D ocupa na tela agora (portas de pé, esculturas das alas, quadro em leitura), em retângulos de px.
        O companheiro (Companheiro.jsx) consulta isto 4× por segundo para não parar em cima de uma peça. */
     const cxO = new THREE.Box3(), vO = new THREE.Vector3()
@@ -299,16 +321,16 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
          · sai de cena só enquanto um título é lido (quem fala ali é o companheiro, em primeiro plano) e, no
            celular, com a legenda de uma obra aberta (ela cobre o chão onde ele estaria).
        PASSEIO.frente = metros à frente da câmera; .escala = tamanho no passeio (1 = o da abertura no computador). */
-    const PASSEIO = { frente: 4.7, escala: 1.28, recuo: 0.55, meiaLarg: 0.33, lados: [0.42, 0.12, -0.2, -0.5, -0.85] }
+    const PASSEIO = { frente: 4.7, escala: 1.28, recuo: 0.55, meiaLarg: 0.33, lados: [0.42, 0.12, -0.2, -0.5, -0.85], palco: 0.3 } // palco: quanto ele cresce com um título em leitura (02/12)
     const fioCompr = fioCurva.getLength()
     const verPos = new THREE.Vector3(), verAlvo = new THREE.Vector3(), verTmp = new THREE.Vector3()
     let verObra = null, verK = 0, verEm = 0, verPeso = 0, chegouEm = -1, mostrarAte = 0, escPasseio = 1, paredePeso = 0, vendoObra = null
-    let guiaComecou = false
+    let guiaComecou = false, virandoAgora = false
 
-    const hemi = new THREE.HemisphereLight(0xdfe9e6, 0x061515, 0.55); cena.add(hemi)
-    const sol = new THREE.DirectionalLight(0xfff3e4, 0.5); cena.add(sol); cena.add(sol.target)
-    const spotA = new THREE.SpotLight(0xfff1dc, 60, 26, Math.PI / 5, 0.5, 1.6)
-    const spotB = new THREE.SpotLight(0xfff1dc, 42, 26, Math.PI / 5, 0.6, 1.6)
+    const hemi = new THREE.HemisphereLight(0xe9f1ee, 0x2e4c49, LUZ.hemi); cena.add(hemi) // 02/12: o chão devolve petróleo, não preto
+    const sol = new THREE.DirectionalLight(0xfff3e4, LUZ.sol); cena.add(sol); cena.add(sol.target)
+    const spotA = new THREE.SpotLight(0xfff1dc, LUZ.spotA, 26, Math.PI / 5, 0.5, 1.6)
+    const spotB = new THREE.SpotLight(0xfff1dc, LUZ.spotB, 26, Math.PI / 5, 0.6, 1.6)
     spotA.castShadow = !celular; spotA.shadow.mapSize.set(1024, 1024); spotA.shadow.bias = -0.0005; spotA.shadow.radius = 4
     for (const s of [spotA, spotB]) { cena.add(s); cena.add(s.target) }
     const luzPortico = new THREE.SpotLight(0xfff1dc, 140, 30, Math.PI / 6, 0.5, 1.4)
@@ -325,7 +347,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
        ângulos (frações da altura da tela), então valem de 664 a 844 px de altura. */
     const ABRE = { inclina: 0.235, nevoa: 0.03, logoD: 10, logoY: 6.19, logoLarg: 3.5, letD: 8, letY: 6.06, letLarg: 2.95, letAlt: 0.46, bonecoFrente: 0.8, bonecoLado: 0.6, bonecoProf: 6 }
     const p0 = caminho.getPointAt(0), dir0 = caminho.getPointAt(0.012).sub(p0).setY(0).normalize()
-    const INT = { hemi: 0.55, sol: 0.5, spotA: 60, spotB: 42, portico: retratoIni ? 55 : 140, fio: 1.4, env: 0.42 } // portico: ver posicionarLockup
+    const INT = { hemi: LUZ.hemi, sol: LUZ.sol, spotA: LUZ.spotA, spotB: LUZ.spotB, portico: retratoIni ? 55 : 140, fio: 1.4, env: LUZ.env } // portico: ver posicionarLockup
     let luzBaixa = false // as luzes estão rebaixadas pelo modo LER (ver aplicarLer)
     // a abertura começa no escuro: a luz da galeria (foto 360°) acende junto com as outras
     if (intro) cena.environmentIntensity = 0.04
@@ -459,13 +481,82 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       hd: celular && !el.dataset.rolagem ? el.dataset.imgHd : null, tela: null,
       rol: el.dataset.rolagem ? { base: el.dataset.rolagem, modo: el.dataset.rolagemModo || 'pagina', n: parseInt(el.dataset.rolagemN || '0', 10), tex: null, carregando: false, falhou: false, t: 0, frac: 0, janela: 1 } : null,
       // 01/12: o vídeo do site descendo com as animações (ver `anim` em obras.js e o bloco VÍDEO, mais abaixo)
-      anim: el.dataset.anim ? { base: el.dataset.anim, parte: parseFloat(el.dataset.animParte || '1'), salto: (el.dataset.animSalto || '').split(',').map(Number)[celular ? 1 : 0] || 0, estado: 'nada', video: null, tex: null, ativo: false, t: 0, naFaixa: false } : null, grupo: new THREE.Group(), parede: { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }, topo: 0, alt: 1, f: 0, fs: 0, ws: 0, foco: false, ps: 1,
+      anim: el.dataset.anim ? { base: el.dataset.anim, parte: parseFloat(el.dataset.animParte || '1'), salto: (el.dataset.animSalto || '').split(',').map(Number)[celular ? 1 : 0] || 0, estado: 'nada', video: null, tex: null, ativo: false, t: 0, naFaixa: false,
+        paradas: el.dataset.animParadas ? (el.dataset.animParadas.split('|')[celular ? 1 : 0] || '').split(',').map(Number).filter((v) => v > 0) : null } : null,
+      // 02/12: o quadro que VIRA (ver ECO): giro 0 = o site à mostra, 1 = o verso, com as ferramentas de gestão
+      giro: 0, noVerso: false, verso: null, versoMalha: null, vFrac: 0, viraMarca: false, jan: null,
+      grupo: new THREE.Group(), parede: { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }, topo: 0, alt: 1, f: 0, fs: 0, ws: 0, foco: false, ps: 1,
     }))
     /* 12/11 — TELAS QUE ROLAM. Quadros com data-rolagem mostram o site (ou o sistema) andando: na parede, a primeira
        tela; perto, baixa a faixa alta (testes/capturar-rolagem.mjs); em leitura, a faixa corre dentro do quadro —
        "pagina" desce devagar, com pausa no topo e no fim; "telas" passa de uma tela para a outra. Longe, a faixa é
        descartada e volta a primeira tela (um celular não aguenta todas na memória). */
     const ROL = { vel: 0.22, pausaTopo: 1.8, pausaFim: 1.6, volta: 1.4, segura: 2.6, desliza: 0.8 }
+    for (const o of obras) o.eco = !!(o.rol && o.anim?.paradas && o.anim.paradas.length > 1)
+    /* 02/12 — O QUADRO VIRA (pedido do Victor: "nas trocas das telas, quando formos mostrar as ferramentas que
+       construímos por trás, precisamos ser mais lentos no scroll e ter uma animação na tela — pode ser o nosso
+       personagem virando o quadro e mostrando o que foi construído por trás do site").
+       Nos projetos "Site com gestão" a leitura do quadro tem três tempos, e a página dá a cada um o seu trecho de
+       rolagem (styles.css: a obra fica mais alta conforme o número de telas de gestão):
+         1. SITE    — a frente do quadro: a gravação do site descendo, junto com a rolagem;
+         2. VIRADA  — o boneco empurra a borda e o quadro GIRA no eixo (meia-volta): atrás dele está o que a empresa
+                      usa por dentro. A virada é uma animação com tempo próprio (ECO.dur), disparada pela rolagem —
+                      rolar depressa não a atropela; rolar de volta desvira;
+         3. VERSO   — as ferramentas de gestão, uma tela por vez: cada uma PARA no quadro (ECO.segura da parada) e só
+                      então desliza para a seguinte.
+       site / vira / parada = quanto de rolagem cada tempo ocupa, em alturas de tela. */
+    const ECO = { site: 0.7, vira: 0.32, parada: 0.3, dur: 1.15, segura: 0.5 }
+    const eixoY = new THREE.Vector3(0, 1, 0), giroQ = new THREE.Quaternion()
+    const criarVerso = (o) => {
+      const r = o.rol, tv = r.tex.clone(); tv.needsUpdate = true
+      o.vFrac = o.anim.paradas[0]; tv.offset.set(0, (1 - r.janela) * (1 - o.vFrac))
+      if (!o.versoMalha) {
+        // a mesma tela da frente (cor exata, sem névoa), de costas, rente ao fundo da moldura
+        o.versoMalha = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), marcarTela(new THREE.MeshBasicMaterial({ map: tv, toneMapped: false, fog: false })))
+        o.versoMalha.rotation.y = Math.PI; o.versoMalha.position.z = -0.0915; o.grupo.add(o.versoMalha)
+      } else { o.versoMalha.material.map = tv; o.versoMalha.material.needsUpdate = true; o.versoMalha.visible = true }
+      o.verso = o.versoMalha
+    }
+    const soltarVerso = (o) => {
+      if (!o.verso) return
+      o.verso.material.map?.dispose(); o.verso.material.map = null; o.verso.visible = false; o.verso = null
+    }
+    const viraPara = (o, verso) => {
+      if (o.noVerso === verso) return
+      o.noVerso = verso; o.viraMarca = true; if (o.anim) o.anim.naFaixa = verso
+      o.el.classList.toggle('no-verso', verso)
+      window.dispatchEvent(new CustomEvent('flow:virar', { detail: { id: o.el.id, verso } }))
+    }
+    const rolarEco = (o, f, dt, k) => {
+      const r = o.rol, a = o.anim, par = a.paradas, m = par.length
+      const R = ECO.site + ECO.vira + ECO.parada * (m - ECO.segura), V = ECO.site / R, G = (ECO.site + ECO.vira) / R
+      // 1. a frente: o vídeo do site (ou, sem vídeo, o trecho do site na faixa em imagem), na posição da leitura
+      const kS = Math.min(1, k / V), mat = o.tela.material
+      if (podeVideo && a.estado === 'pronto') {
+        a.ativo = true
+        if (mat.map !== a.tex) { mat.map = a.tex; mat.needsUpdate = true }
+        const v = a.video, alvoT = kS * Math.max(0, (v.duration || 0) - 0.08)
+        a.t += (alvoT - a.t) * Math.min(1, dt * 6)
+        if (!v.seeking && Math.abs(v.currentTime - a.t) > 0.03) v.currentTime = a.t
+      } else if (r.tex) {
+        if (mat.map !== r.tex) { mat.map = r.tex; mat.needsUpdate = true }
+        r.frac += (kS * a.salto - r.frac) * Math.min(1, dt * 6)
+        r.tex.offset.y = (1 - r.janela) * (1 - r.frac)
+      }
+      // 2. a virada: a faixa em imagem chegou → existe verso. Vai quando a leitura entra no trecho da virada com o
+      //    quadro em posição; volta quando a leitura recua (com folga: não fica indo e voltando no limite)
+      if (r.tex && !o.verso) criarVerso(o)
+      const lim = V + (G - V) * 0.25
+      if (!o.noVerso) { if (o.verso && k > lim && f > 0.6) viraPara(o, true) }
+      else if (k < lim - (G - V) * 0.2 || f < 0.45 || !o.verso) viraPara(o, false)
+      // 3. o verso: de parada em parada — segura a tela, depois desliza para a próxima
+      if (o.verso) {
+        const x = Math.max(0, (k - G) / (1 - G)) * (m - ECO.segura), i = Math.min(m - 1, Math.floor(x))
+        const alvoF = i >= m - 1 ? par[m - 1] : par[i] + (par[i + 1] - par[i]) * easeInOut(THREE.MathUtils.clamp((x - i - ECO.segura) / (1 - ECO.segura), 0, 1))
+        o.vFrac += (alvoF - o.vFrac) * Math.min(1, dt * 5)
+        o.verso.material.map.offset.y = (1 - r.janela) * (1 - o.vFrac)
+      }
+    }
     const linhaDoTempo = (r, t) => {
       if (r.modo === 'telas' && r.n > 1) {
         const ciclo = r.n * ROL.segura + (r.n - 1) * ROL.desliza + ROL.volta
@@ -551,6 +642,16 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           r.tex = tx; r.frac = 0; if (!o.anim?.ativo) { o.tela.material.map = tx; o.tela.material.needsUpdate = true }
         }).catch(() => { r.carregando = false; r.falhou = true })
       }
+      if (o.eco) {
+        // longe, a faixa (e o verso com ela) é descartada como nas outras obras; o quadro volta à primeira tela
+        if (r.tex && f <= 0.001 && o.ws < 0.01 && o.giro <= 0 && (dz > 18 || obras.some((x) => x !== o && x.rol?.tex))) {
+          soltarVerso(o); if (o.tela.material.map === r.tex) { o.tela.material.map = o.tex0; o.tela.material.needsUpdate = true }
+          r.tex.dispose(); r.tex = null; return
+        }
+        const j = o.jan, k = j ? THREE.MathUtils.clamp(((o.p ?? 0) - j.k0) / (j.k1 - j.k0), 0, 1) : 0
+        if (o.tela) rolarEco(o, f, dt, k)
+        return
+      }
       const k = suave(0.25, 0.72, o.p ?? 0) // 0..1: a posição de quem lê dentro do trecho desta obra
       if (a && a.estado === 'pronto') {
         a.ativo = true // chegou, assume: vindo de cima ou de baixo, o tempo do vídeo é sempre a posição da leitura
@@ -600,7 +701,8 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         const passe = new THREE.Mesh(new THREE.BoxGeometry(o.w + 0.08, h + 0.08, 0.06), new THREE.MeshStandardMaterial({ color: 0x0b1f1f, roughness: 0.9 }))
         passe.position.z = -0.02
         // a tela mostra a cor EXATA do print: sem luz da cena e sem o filtro de tom (ACES lavava o contraste)
-        const tela = new THREE.Mesh(new THREE.PlaneGeometry(o.w, h), marcarTela(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })))
+        // 02/12: e sem a névoa do corredor (a 7 m, no celular, ela punha ~4% de verde por cima do site mostrado)
+        const tela = new THREE.Mesh(new THREE.PlaneGeometry(o.w, h), marcarTela(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false })))
         o.tela = tela
         tela.position.z = 0.012
         const placa = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.02), matLatao)
@@ -779,7 +881,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       const p = new THREE.Mesh(uvEscala(new THREE.PlaneGeometry(w, SH), w / 2.4, 1), matParede); p.position.set(x, SH / 2, z); p.rotation.y = ry; salaG.add(p)
     }
     const FW = 6.4, FH = 4.0
-    const fotoSala = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }))
+    const fotoSala = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), marcarTela(new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false }))) // 02/12: cor exata, como a tela dos quadros
     fotoSala.position.set(1.2, 2.75, -SD / 2 + 0.08); salaG.add(fotoSala)
     const moldS = new THREE.Mesh(new THREE.BoxGeometry(FW + 0.22, FH + 0.22, 0.1), matLatao); moldS.position.set(1.2, 2.75, -SD / 2 + 0.02); salaG.add(moldS)
     const placaSala = placaCanvas(1400, 260, (g, c, dados) => {
@@ -865,7 +967,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     const LONGE = 150 // além disso a névoa já apagou tudo: não se desenha
     const LONGE_PECA = 75 // as peças das alas (uma é de vidro: custa um passe a mais da cena inteira enquanto visível)
     const yDoc = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y } // sem as transformações das animações de entrada
-    const LER = { nevoa: 0.035, luz: 1, fio: 0.985, cena: 0.82, latao: 0.75, lataoArq: 1, bonecoPc: 0.34, fora: 1.55, parede: 0.7, piso: 0.85, abrePcLado: 0.21, abrePcFrente: -1.5 }
+    /* 02/12: o modo LER baixa a luz atrás do texto, mas a galeria continua visível (antes o corredor ficava quase preto:
+       cena 0.82, parede 0.7, piso 0.85, luz 1, nevoa 0.035, latao 0.75). */
+    const LER = { nevoa: 0.014, luz: 0.6, fio: 0.9, cena: 0.46, latao: 0.6, lataoArq: 1, bonecoPc: 0.36, fora: 1.55, parede: 0.32, piso: 0.56, abrePcLado: 0.21, abrePcFrente: -1.5 }
     // 15/11 — a recepção: largura máxima do balão de fala na tela (px) no computador e no celular; abaixo do mínimo ele não aparece
     const RECEBE = { balaoPc: 400, balaoCel: 290, minimo: 190 }
     const alaDe = (y) => {
@@ -882,6 +986,10 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       centros = secoes.map((s) => { const r = s.getBoundingClientRect(); return sy + r.top + r.height / 2 })
       for (const o of obras) {
         const r = o.el.getBoundingClientRect(); o.topo = sy + r.top; o.alt = Math.max(r.height, 1)
+        /* 02/12: as obras que viram são mais altas na página (mais rolagem para o site, a virada e cada tela de gestão).
+           Chegar e sair do quadro continua custando a mesma rolagem das outras (as frações abaixo são as de uma obra
+           de 190 alturas de tela, convertidas): o que cresce é só o miolo, a leitura. */
+        if (o.eco) { const u = window.innerHeight / o.alt; o.jan = { a: 0.42 * u, b: 1 - 0.5 * u, c: 1 - 0.23 * u, k0: 0.47 * u, k1: 1 - 0.55 * u, w0: -0.85 * u, w1: -0.28 * u, w2: 0.57 * u } }
         caminho.getPointAt(uDe(alaDe(o.topo + o.alt / 2)), tmp)
         o.parede.pos.set(-o.lado * (LARG / 2 - 0.2), 2.6, tmp.z - 3.4)
         o.parede.quat.setFromEuler(new THREE.Euler(0, (o.lado < 0 ? -Math.PI / 2 : Math.PI / 2) - o.lado * 0.25, 0))
@@ -968,21 +1076,21 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
        12/11 (Fase 5): virou função porque a SALA de cada porta usa os mesmos materiais: lá dentro ela é chamada
        com (0, 0) — sem isso a sala ficava presa no LER do momento em que se entrou pela lista (escura e enevoada). */
     const aplicarLer = (l, a) => {
-      cena.fog.density = 0.028 + ABRE.nevoa * a + LER.nevoa * l
-      matLuzTeto.emissiveIntensity = 1.6 * (1 - LER.luz * l); matHalo.opacity = 1 - 0.97 * l
-      matLuzTeto.color.setHex(COR.bege).multiplyScalar(1 - 0.98 * l)
+      cena.fog.density = LUZ.nevoa + ABRE.nevoa * a + LER.nevoa * l
+      matLuzTeto.emissiveIntensity = LUZ.tetoLuz * (1 - LER.luz * l); matHalo.opacity = 1 - 0.97 * LER.luz * l
+      matLuzTeto.color.setHex(COR.bege).multiplyScalar(1 - 0.98 * LER.luz * l)
       // o latão (rodapés, quinas das divisórias) também apaga: riscos brilhantes atrás de rótulos pequenos
       matLatao.color.setHex(COR.mostarda).multiplyScalar(1 - LER.latao * l); matLatao.envMapIntensity = 1 - LER.latao * l
       matLataoArq.opacity = 1 - LER.lataoArq * l
       matParede.color.setScalar(1 - LER.parede * l) // a parede tem um friso pintado a 1 m do chão: escurece junto
       // o piso de taco tem desenho miúdo: escurece junto, para não vibrar atrás das letras; as partículas somem
-      matChao.color.setHex(0x2c2925).multiplyScalar(1 - LER.piso * l)
+      matChao.color.setHex(LUZ.piso).multiplyScalar(1 - LER.piso * l)
       po.material.opacity = 0.55 * (1 - l)
       if (introAcabou && (l > 0.001 || luzBaixa)) {
         const k = 1 - LER.cena * l
         matFio.emissiveIntensity = INT.fio * (1 - LER.fio * l); matFio.color.setHex(COR.mostarda).multiplyScalar(1 - 0.85 * l)
         hemi.intensity = INT.hemi * k; sol.intensity = INT.sol * k; spotA.intensity = INT.spotA * k; spotB.intensity = INT.spotB * k; luzPortico.intensity = INT.portico * k
-        cena.environmentIntensity = INT.env * (1 - 0.85 * l) // o reflexo da galeria no verniz do piso também desenha o taco
+        cena.environmentIntensity = INT.env * (1 - 0.5 * l) // o reflexo da galeria no verniz do piso também desenha o taco
         luzBaixa = l > 0.001
       }
     }
@@ -1053,11 +1161,12 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         // no quadro desce junto com a rolagem nesse trecho (ver rolar). Sai antes do fim da obra: o título seguinte entra
         // com o fundo calmo (aceite-limpeza). As outras seguem como antes.
         o.p = p
-        const fAlvo = (p < -0.9 || p > 1.5 ? 0 : o.rol ? suave(0, 0.22, p) * (1 - suave(0.74, 0.88, p)) : suave(-0.1, 0.38, p) * (1 - suave(0.56, 0.84, p))) * (1 - suave(0.05, 0.4, ler))
+        const jn = o.eco ? o.jan : null
+        const fAlvo = (p < -0.9 || p > 1.5 ? 0 : jn ? suave(0, jn.a, p) * (1 - suave(jn.b, jn.c, p)) : o.rol ? suave(0, 0.22, p) * (1 - suave(0.74, 0.88, p)) : suave(-0.1, 0.38, p) * (1 - suave(0.56, 0.84, p))) * (1 - suave(0.05, 0.4, ler))
         o.fs += (fAlvo - o.fs) * Math.min(1, dt * 6)
         if (Math.abs(fAlvo - o.fs) < 0.0005) o.fs = fAlvo
         // o olhar para o próximo começa quando o anterior volta para a parede (os dois gestos se encadeiam)
-        const wAlvo = (p < -1 || p > 1 ? 0 : suave(-0.45, -0.15, p) * (1 - suave(0, 0.3, p))) * (1 - ler) * (1 - fPortas) // (Fase 3: nem enquanto as portas estão de pé)
+        const wAlvo = (p < -1 || p > 1 ? 0 : jn ? suave(jn.w0, jn.w1, p) * (1 - suave(0, jn.w2, p)) : suave(-0.45, -0.15, p) * (1 - suave(0, 0.3, p))) * (1 - ler) * (1 - fPortas) // (Fase 3: nem enquanto as portas estão de pé)
         o.ws += (wAlvo - o.ws) * Math.min(1, dt * 4)
         if (o.ws > olharPeso) { olharPeso = o.ws; olharObra = o }
       }
@@ -1077,7 +1186,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       abre = abre < 0 ? abreAlvo : abre + (abreAlvo - abre) * Math.min(1, dt * 5)
       if (Math.abs(abreAlvo - abre) < 0.0005) abre = abreAlvo
       // no celular o olhar também sobe enquanto se lê uma cabeça: o chão (e o boneco) descem para a faixa de baixo
-      const sobe = retrato ? Math.max(abre, ler) : 0
+      // 02/12: com um título em leitura o olhar sobe só um pouco — não há mais boneco do corredor para abrir espaço embaixo,
+      // e olhando para o teto a metade de cima da tela ficava preta
+      const sobe = retrato ? Math.max(abre, ler * 0.3) : 0
       if (sobe > 0) { dirOlhar.y += ABRE.inclina * sobe; dirOlhar.normalize() }
       aplicarLer(ler, abre)
 
@@ -1192,20 +1303,34 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       guiaDelta.subVectors(cam.position, guiaPos).setY(0).setLength(1.1)
       luzGuia.position.copy(guiaPos).add(guiaDelta).setY(1.5)
       // no computador, em modo LER, o foco dele fica do lado de fora (direita): a luz não cai na coluna do texto
-      if (!retrato && ler > 0.001) luzGuia.position.addScaledVector(right, 1.0 * ler)
+      // (02/12: na janela larga ele está na faixa da direita, longe do texto — a luz fica quase de frente para ele)
+      if (!retrato && ler > 0.001) luzGuia.position.addScaledVector(right, (window.innerWidth >= 1100 ? 0.25 : 1.0) * ler)
       // no celular ele some de cena enquanto o painel de opções está aberto (abre na faixa dele) e quando sai pela direita
       bonecoSome += ((foraCel ? 1 : 0) - bonecoSome) * Math.min(1, dt * 7)
       /* 26/11: o boneco do corredor recebe na abertura e sai quando o passeio começa — dali em diante quem acompanha é
          o companheiro, num canto fixo da tela (Companheiro.jsx, entra a partir de 26% da primeira tela) */
       /* 01/12: ele não sai mais quando o passeio começa. Sai enquanto um título está em leitura (depois da abertura):
          ali o companheiro assume, grande, com a fala daquela parte. */
-      const saiCorredor = suave(0.3, 0.65, ler) * suave(0.25, 0.4, pTopo)
+      /* 02/12 (pedido do Victor: "o personagem está se perdendo no fluxo de troca de informações; ele não deve sair da
+         tela do começo ao fim"). Havia duas figuras se revezando a cada troca de assunto — a do corredor encolhia e
+         sumia, a de primeiro plano aparecia em outro ponto, de outro tamanho. Agora há UMA por tipo de tela:
+           computador (janela larga) · o boneco do corredor fica em cena o passeio inteiro: com um título em leitura
+                       ele anda pela faixa livre da direita, maior, e a fala daquela parte aparece ao lado dele
+                       (Companheiro.jsx só desenha o balão, ancorado nele — window.__guiaTela);
+           celular     · o boneco do corredor recebe na abertura e passa a vez UMA vez, quando o passeio começa: dali
+                       em diante o companheiro fica fixo no canto de baixo, do começo ao fim (não há chão livre no
+                       celular: a legenda de cada trabalho cobre onde o boneco do corredor estaria).
+         Numa janela estreita de computador (menos de 1100 px) o texto chega à faixa da direita: vale a regra antiga,
+         em que o companheiro assume enquanto um título é lido. */
+      const largo = !retrato && window.innerWidth >= 1100
+      const saiCorredor = retrato ? suave(0.12, 0.3, pTopo) : largo ? 0 : suave(0.3, 0.65, ler) * suave(0.25, 0.4, pTopo)
       bonecoSome = Math.max(bonecoSome, saiCorredor)
-      escPasseio = 1 + (PASSEIO.escala - 1) * noPasseio
+      // diante de um quadro ele fica um pouco menor (e o quadro, um palmo mais alto): a cabeça dele cobria um terço da altura do site mostrado
+      escPasseio = (1 + (PASSEIO.escala - 1) * noPasseio) * (largo ? 1 + PASSEIO.palco * ler * suave(0.25, 0.4, pTopo) : 1) * (1 - 0.12 * verPeso)
       // 26/11: no celular ele recebe maior (o logo saiu e deixou espaço); volta ao tamanho do passeio quando a rolagem começa
       guia.raiz.scale.setScalar(Math.max(0.001, suave(0, 1, entrada.v) * (1 - bonecoSome) * Math.max(escPasseio, 1 + 0.32 * (retrato ? abre : 0))))
       // no modo LER o foco dele fecha: ilumina o boneco e o chão em volta, sem acender a parede atrás dos rótulos
-      luzGuia.intensity = 5.5 * (1 - bonecoSome) * (1 - 0.3 * ler); luzGuia.distance = 7 - (retrato ? 3.5 : 4.2) * ler
+      luzGuia.intensity = 5.5 * (1 - bonecoSome) * (largo ? 1 + 0.9 * ler : 1 - 0.3 * ler); luzGuia.distance = 7 - (retrato ? 3.5 : largo ? 2.4 : 4.2) * ler
       /* 15/11 — a recepção: na abertura (antes de a rolagem começar) o boneco fica de frente para quem chega, acena
          quando aparece e de novo a cada ~9 s, e o balão de fala fica ao lado da cabeça dele — à direita no computador
          (o texto da abertura ocupa a esquerda), à esquerda no celular (ele fica no canto direito). */
@@ -1265,9 +1390,15 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         if (chegouEm < 0 && (naParede ? paredePeso : verPeso) > 0.92) { chegouEm = t; mostrarAte = t + 3.2 }
         if (chegouEm >= 0 && t > mostrarAte + 7) mostrarAte = t + 2.4
       } else chegouEm = -1
+      /* 02/12: é ele quem vira o quadro — enquanto o quadro gira, o braço do lado do quadro empurra a borda; quando o
+         verso assenta (ou a frente volta), ele mostra com o braço o que apareceu */
+      const girando = vendo && !naParede && verObra.eco && verObra.giro > 0.002 && verObra.giro < 0.998
+      if (vendo && !naParede && verObra.viraMarca) { verObra.viraMarca = false; mostrarAte = t + ECO.dur + 3.4 }
+      virandoAgora = !!girando
+      guia.virar(girando ? (verObra.lado < 0 ? 'dir' : 'esq') : null, girando ? (verObra.noVerso ? verObra.giro : 1 - verObra.giro) : 0)
       guia.admirar(!!vendo && chegouEm >= 0)
-      guia.mostrar(vendo && chegouEm >= 0 && t < mostrarAte ? (obraVista.lado < 0 ? 'dir' : 'esq') : null)
-      guia.atualizar(dt, { v: vGuia, tangente: guiaRumo, camera: cam.position, alvo: vendo ? verAlvo : olharObra && olharPeso > 0.05 ? olharObra.grupo.position : null, t, receber: recebe > 0.5, encarar: vendo ? verAlvo : null })
+      guia.mostrar(vendo && !girando && chegouEm >= 0 && t < mostrarAte ? (obraVista.lado < 0 ? 'dir' : 'esq') : null)
+      guia.atualizar(dt, { v: vGuia, tangente: guiaRumo, camera: cam.position, alvo: vendo ? verAlvo : olharObra && olharPeso > 0.05 ? olharObra.grupo.position : null, t, receber: recebe > 0.5 || (largo && ler > 0.5), encarar: vendo ? verAlvo : null })
 
       let maior = 0, maiorObra = null, atual = olharPeso > 0.05 ? olharObra : null, maiorLuz = olharPeso
       const dist = retrato ? 7.2 : 4.6
@@ -1302,10 +1433,11 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
             const velha = o.tela.material.map; o.tela.material.map = t2; o.tela.material.needsUpdate = true; velha?.dispose()
           })
         }
-        if (f <= 0.001) { if (o.f) { o.grupo.position.copy(o.parede.pos); o.grupo.quaternion.copy(o.parede.quat); o.f = 0 } o.grupo.scale.setScalar(pe); continue }
+        if (f <= 0.001) { if (o.f) { o.grupo.position.copy(o.parede.pos); o.grupo.quaternion.copy(o.parede.quat); o.f = 0 } if (o.giro) { o.giro = 0; if (o.noVerso) viraPara(o, false) } o.grupo.scale.setScalar(pe); continue }
         o.f = f
         const e = easeInOut(f)
-        alvoPos.copy(cam.position).addScaledVector(fwd, dist).addScaledVector(right, retrato ? 0 : -o.lado * 1.75).addScaledVector(up, (retrato ? 0.85 : 0.05) + Math.sin(t * 1.1) * 0.04)
+        // 02/12: o deslocamento lateral acompanha a largura da tela (era 1,75 m fixo: em 16:10 a borda do quadro saía da tela)
+        alvoPos.copy(cam.position).addScaledVector(fwd, dist).addScaledVector(right, retrato ? 0 : -o.lado * Math.min(1.75, largVisivel * 0.235)).addScaledVector(up, (retrato ? 0.85 : 0.17) + Math.sin(t * 1.1) * 0.04)
         // a curva: da parede, primeiro para o meio do corredor (e um pouco para cima), depois para a frente de quem anda
         ctrl.copy(o.parede.pos); ctrl.x += o.lado * 2.8; ctrl.y += 0.45
         const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e
@@ -1313,7 +1445,14 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         // vira de frente um pouco antes de chegar, com um leve balanço de quem foi tirado da parede
         o.grupo.quaternion.slerpQuaternions(o.parede.quat, cam.quaternion, suave(0, 0.85, e))
         balanco.setFromAxisAngle(eixoZ, Math.sin(Math.PI * e) * 0.07 * o.lado); o.grupo.quaternion.multiply(balanco)
-        let escAlvo = Math.min(1, (largVisivel * (retrato ? 0.9 : 0.5)) / o.w)
+        /* 02/12: a virada. A borda do lado do boneco (o lado de dentro da tela) vai para o fundo, a outra vem para a
+           frente — é ele quem empurra. No meio do giro o quadro encolhe um pouco: de lado ele chega mais perto de
+           quem olha, e sem isso a borda passava da tela. */
+        const gAlvo = o.noVerso ? 1 : 0
+        if (o.giro !== gAlvo) o.giro = THREE.MathUtils.clamp(o.giro + Math.sign(gAlvo - o.giro) * dt / ECO.dur, 0, 1)
+        const gE = easeInOut(o.giro)
+        if (gE > 0.0005) { giroQ.setFromAxisAngle(eixoY, (retrato ? 1 : o.lado) * Math.PI * gE); o.grupo.quaternion.multiply(giroQ) }
+        let escAlvo = Math.min(1, (largVisivel * (retrato ? 0.9 : 0.48)) / o.w)
         // 12/11: no computador, um quadro em pé (o app do Caminho 2) também cabe na altura — os deitados não mudam
         if (!retrato && o.h) escAlvo = Math.min(escAlvo, (2 * dist * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 0.74) / (o.h + 0.5))
         /* 12/11 (Fase 5): no celular o quadro em leitura cabe INTEIRO entre o cabeçalho e o topo da legenda (antes
@@ -1335,7 +1474,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
             o.grupo.position.set(0, 0, 0).addScaledVector(o.parede.pos, a).addScaledVector(ctrl, b).addScaledVector(alvoPos, c)
           }
         }
-        o.grupo.scale.setScalar((1 + (escAlvo - 1) * e) * pe)
+        o.grupo.scale.setScalar((1 + (escAlvo - 1) * e) * pe * (1 - 0.12 * Math.sin(Math.PI * gE)))
         if (f > maior) { maior = f; maiorObra = o }
         if (f > maiorLuz) { maiorLuz = f; atual = o }
       }
@@ -1419,7 +1558,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       acab.dispose(); pmrem.dispose(); renderer.dispose(); host.innerHTML = ''
       for (const o of obras) soltarVideo(o)
       roHost.disconnect(); cancelAnimationFrame(roEm)
-      document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado; delete window.__guiaEmCena; delete window.__passeio
+      document.documentElement.classList.remove('obra-em-foco', 'lendo'); delete window.__expoOcupado; delete window.__guiaEmCena; delete window.__guiaTela; delete window.__passeio
       window.dispatchEvent(new CustomEvent('flow:obra-foco', { detail: null }))
       obras.forEach((o) => o.el.classList.remove('em-foco'))
       if (pularRef) pularRef.current = null

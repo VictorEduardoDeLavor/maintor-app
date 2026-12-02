@@ -3,10 +3,14 @@
 //   1. computador, andando entre dois trabalhos: está em cena, inteiro na tela, com pelo menos 180 px de altura
 //   2. computador, com um trabalho em leitura: parado ao pé do quadro, virado para ele (olhando o trabalho), dentro da
 //      tela e FORA da legenda (a legenda é HTML e passaria por cima dele); o companheiro não aparece
-//   3. com um título em leitura: ele sai do corredor e o companheiro assume, com a fala daquela parte
-//   4. celular, entre dois trabalhos: a câmera vira para o quadro na parede e ele está lá, na tela, olhando para cima
-//   5. celular, com a legenda de um trabalho aberta: sai do corredor (a legenda cobre o chão) e o companheiro aparece
-//   6. em nenhum momento os dois aparecem juntos; sem erro de JavaScript
+// 02/12 (pedido do Victor: "o personagem está se perdendo no fluxo de troca de informações; ele não deve sair da tela
+// do começo ao fim") — acabou o revezamento entre as duas figuras a cada troca de assunto:
+//   3. computador, com um título em leitura: ele CONTINUA no corredor, inteiro na tela, na faixa livre da direita,
+//      e a fala daquela parte aparece num balão ao lado dele; o companheiro não aparece
+//   4. celular: depois da abertura o companheiro fica FIXO no canto de baixo, à direita — entre dois trabalhos, com a
+//      legenda de um trabalho aberta e com um título em leitura: sempre visível, no mesmo canto, do mesmo tamanho,
+//      nunca escondido na borda; o boneco do corredor não volta
+//   5. em nenhum momento os dois aparecem juntos; sem erro de JavaScript
 // Uso (na pasta site/, depois de `npm run build`, com o dist servido em :4175): node testes/aceite-passeio.mjs
 // Em outra máquina: PRERENDER_PLAYWRIGHT=file:///caminho/do/playwright/index.mjs (o mesmo nome do prerender.mjs).
 const PW = process.env.PRERENDER_PLAYWRIGHT
@@ -28,6 +32,7 @@ const LER = () => {
     ...ps, pe, cab, meia, altPx: Math.abs(pe.y - cab.y),
     foco: foco?.id || null, leg: leg ? { l: leg.left, r: leg.right, t: leg.top, b: leg.bottom } : null,
     comp: !!window.__companheiro?.visivel(), balao: !!window.__companheiro?.balao(), cls: document.documentElement.className,
+    compLugar: window.__companheiro?.lugar() || null, compCaixa: (() => { const r = document.querySelector('.companheiro.on')?.getBoundingClientRect(); return r ? { l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), b: Math.round(r.bottom) } : null })(),
   }
 }
 const rolar = async (p, expr) => {
@@ -69,11 +74,19 @@ const ver = async (p) => { const d = await p.evaluate(LER); if (d.emCena > 0.5 &
     ok(d.altPx >= 180 && d.cab.y > 60, `${id}: com ${Math.round(d.altPx)} px de altura, cabeça abaixo do cabeçalho`)
     ok(!d.comp, `${id}: o companheiro não aparece junto`)
   }
-  // 3. título em leitura
+  // 3. título em leitura: ele fica, na faixa da direita, e fala daquela parte
+  for (const sel of ['#problemas .ala-cabeca', '#perguntas > .wrap']) {
+    await rolar(p, titulo(sel))
+    await p.waitForFunction(() => document.documentElement.classList.contains('lendo'), null, { timeout: 90000 }).catch(() => {})
+    await p.waitForTimeout(ESPERA)
+    d = await ver(p)
+    ok(d.emCena > 0.9 && !d.comp, `computador, título em leitura (${sel}): ele continua no corredor e o companheiro não entra (em cena ${d.emCena.toFixed(2)})`)
+    ok(d.altPx >= 180 && d.cab.y > 60 && d.pe.y <= 900 + 4 && d.pe.x - d.meia > 1440 * 0.5 && d.pe.x + d.meia < 1440, `computador, título em leitura (${sel}): inteiro na tela, na metade livre da direita, com ${Math.round(d.altPx)} px (x ${Math.round(d.pe.x)}, da cabeça ${Math.round(d.cab.y)} aos pés ${Math.round(d.pe.y)})`)
+  }
   await rolar(p, titulo('#problemas .ala-cabeca'))
+  await p.waitForFunction(() => window.__companheiro?.balao(), null, { timeout: 90000 }).catch(() => {})
   d = await ver(p)
-  ok(d.emCena < 0.1 && d.comp, `computador, título em leitura: ele sai do corredor e o companheiro assume (em cena ${d.emCena.toFixed(2)})`)
-  ok(d.balao, 'computador, título em leitura: o companheiro fala daquela parte (balão)')
+  ok(d.balao && d.emCena > 0.9, 'computador, título em leitura: a fala daquela parte aparece num balão ao lado dele')
   ok(erros.length === 0, `computador sem erro de JavaScript (${erros.join(' | ')})`)
   await c.close()
 }
@@ -81,16 +94,18 @@ const ver = async (p) => { const d = await p.evaluate(LER); if (d.emCena > 0.5 &
 /* ---------- celular ---------- */
 {
   const { c, p, erros } = await abrir({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-  // 4. entre dois trabalhos: a câmera olha para o próximo quadro, na parede, e ele está lá
-  await rolar(p, fimDe('obra-matuura', 0.96))
-  let d = await ver(p)
-  ok(d.emCena > 0.9 && !d.comp, `celular, entre dois trabalhos: o boneco está no corredor (em cena ${d.emCena.toFixed(2)})`)
-  ok(d.pe.x - d.meia > 0 && d.pe.x + d.meia < 390 && d.cab.y > 60 && d.pe.y < 844, `celular, entre dois trabalhos: inteiro na tela estreita (x ${Math.round(d.pe.x)}, da cabeça ${Math.round(d.cab.y)} aos pés ${Math.round(d.pe.y)})`)
-  ok(d.parede > 0.6 && d.altPx >= 90, `celular: foi até o quadro na parede e olha para ele (${Math.round(d.altPx)} px de altura)`)
-  // 5. legenda aberta
-  await rolar(p, leitura('obra-trdd')); await p.waitForTimeout(ESPERA * 0.6)
-  d = await ver(p)
-  ok(d.foco === 'obra-trdd' && d.emCena < 0.1 && d.comp, `celular, legenda aberta: ele sai do corredor e o companheiro aparece (em cena ${d.emCena.toFixed(2)})`)
+  // 4. o companheiro fixo no canto, do começo ao fim
+  const paradas = [['entre dois trabalhos', fimDe('obra-matuura', 0.985)], ['legenda aberta', leitura('obra-trdd')], ['título em leitura', titulo('#problemas .ala-cabeca')], ['perguntas', titulo('#perguntas > .wrap')], ['contato', titulo('#contato > .wrap')]]
+  const caixas = []
+  for (const [nome, onde] of paradas) {
+    await rolar(p, onde); await p.waitForTimeout(ESPERA * 0.6)
+    const d = await ver(p)
+    ok(d.emCena < 0.1 && d.comp && d.compLugar === 'baixo-dir', `celular, ${nome}: o companheiro está em cena, no canto de baixo à direita (lugar ${d.compLugar}; corredor ${d.emCena.toFixed(2)})`)
+    if (d.compCaixa) caixas.push(d.compCaixa)
+  }
+  // a caixa de desenho tem folga dos lados (o braço que acena); a FIGURA ocupa 44% da altura da caixa, no centro dela
+  const fig = (k) => ({ x0: (k.l + k.r) / 2 - k.h * 0.22, x1: (k.l + k.r) / 2 + k.h * 0.22 })
+  ok(caixas.length === paradas.length && caixas.every((k) => k.h === caixas[0].h && Math.abs(k.l - caixas[0].l) <= 1 && fig(k).x1 <= 390 && fig(k).x0 >= 390 - 110 && k.b <= 844), `celular: sempre do mesmo tamanho e no mesmo canto, inteiro na tela (figura de ${Math.round(fig(caixas[0] || { l: 0, r: 0, h: 0 }).x0)} a ${Math.round(fig(caixas[0] || { l: 0, r: 0, h: 0 }).x1)} px, ${caixas[0]?.h} px de altura, nas ${caixas.length} paradas)`)
   ok(erros.length === 0, `celular sem erro de JavaScript (${erros.join(' | ')})`)
   await c.close()
 }
