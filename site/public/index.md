@@ -39,8 +39,10 @@ Na página, o Victor (em boneco 3D) recebe o visitante e convida para o tour.
 
 ## Ala 01 · Trabalhos no ar — Alguns projetos no ar. Um deles parece com o seu.
 
-9 projetos no ar e 36 ferramentas de gestão feitas sob medida para quem usa:
-abra uma loja, navegue por um site ou veja o painel que fica por trás. Os projetos estão
+Estes são alguns dos projetos que a Maintor Flow deixou abertos para visita
+(uma seleção, não a lista completa). Só nesta seleção são 36 ferramentas de
+gestão feitas sob medida para quem usa: abra uma loja, navegue por um site ou
+veja o painel que fica por trás. Os projetos estão
 organizados pelo tipo: site com gestão, lojas, sites, sistemas e
 aplicativos. Em cada projeto, o bloco "Por trás" mostra a estrutura de gestão
 que a empresa usa no dia a dia e que o visitante não vê.

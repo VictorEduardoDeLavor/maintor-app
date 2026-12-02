@@ -114,6 +114,10 @@ const BOTAO = '.modo-troca button'
   await p.goto(BASE + '/', { waitUntil: 'networkidle' })
   ok((await c.cookies()).length === 0, 'o site não grava cookie (o que a página de privacidade afirma)')
   const home = await p.evaluate(() => ({ rodape: !!document.querySelector('footer a[href="/privacidade/"]'), form: !!document.querySelector('.form-obs a[href="/privacidade/"]') }))
+  // "quem atende" (src/dados.js): só aparece preenchido — vazio, não deixa bloco nem link morto na página
+  const { quemAtende } = await import('../src/dados.js')
+  const quem = await p.evaluate(() => ({ bloco: !!document.querySelector('.quem-atende'), link: document.querySelector('.quem-atende a')?.href || '' }))
+  ok(quemAtende.texto || quemAtende.linkedin ? quem.bloco && (!quemAtende.linkedin || quem.link === quemAtende.linkedin) : !quem.bloco, `quem atende: ${quem.bloco ? 'no ar, com o LinkedIn cadastrado' : 'ainda sem dados, o bloco não aparece'}`)
   ok(home.rodape && home.form, 'home: rodapé e nota do formulário apontam para a privacidade')
   const semLink = []
   for (const rota of Object.keys(TRILHAS)) { const html = await (await p.request.get(BASE + rota)).text(); if (!/<footer[\s\S]*href="\/privacidade\/"/.test(html)) semLink.push(rota) }

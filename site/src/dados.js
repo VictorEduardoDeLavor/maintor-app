@@ -38,3 +38,17 @@ export const depoimentos = []
    Como capturar: ver marca/guia-capturar-telas.md na área maintor-flow.
    ---------------------------------------------------------------- */
 export const telas = []
+
+/* QUEM ATENDE (02/12) ------------------------------------------
+   O Victor de verdade, logo abaixo do formulário de contato: a abertura promete "quem constrói é quem atende", e o
+   visitante só via o boneco. Pedido do Victor: incluir o acesso ao LinkedIn dele e um trecho tirado de lá.
+   ⚠️ Mesma regra dos depoimentos: nada inventado. O bloco NÃO aparece enquanto `texto` e `linkedin` estiverem
+   vazios. Só entra o que o Victor escreveu (o "Sobre" do LinkedIn, por exemplo) e o endereço do perfil dele.
+     nome      como ele assina (ex.: 'Victor Eduardo')
+     papel     uma linha (ex.: 'Fundador da Maintor · desenvolvimento e atendimento')
+     texto     duas ou três frases, na palavra dele
+     foto      opcional: '/midia/quem/victor.webp' (retrato quadrado, 320 px ou mais)
+     linkedin  endereço completo do perfil (https://www.linkedin.com/in/…)
+   Ao preencher o linkedin, acrescente o mesmo endereço em "sameAs" no JSON-LD do index.html.
+   ---------------------------------------------------------------- */
+export const quemAtende = { nome: '', papel: '', texto: '', foto: '', linkedin: '' }

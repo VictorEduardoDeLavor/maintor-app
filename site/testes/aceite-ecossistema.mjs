@@ -24,6 +24,9 @@ const obras = ALAS[0].obras, eco = obras.filter((o) => o.grupo === 'gestao'), lo
 // 1. ordem e frase do grupo (direto da fonte: é o que a página desenha)
 ok(JSON.stringify(obras.slice(0, 3).map((o) => o.id)) === JSON.stringify(['matuura', 'trdd', 'besten']), `Matuura, TRDD e Besten abrem o tour (${obras.slice(0, 3).map((o) => o.id).join(', ')})`)
 ok(/só um site/.test(GRUPOS.gestao.lead) && /ecossistema/.test(GRUPOS.gestao.lead), 'a frase do grupo diz que nenhum é só um site: é um ecossistema')
+// 02/12 (regra do Victor): o site mostra só ALGUNS projetos — a frase da Ala 01 não conta projetos, só as ferramentas à vista
+ok(/alguns dos projetos/.test(ALAS[0].lead) && !/\d+\s+projetos/.test(ALAS[0].lead), `a Ala 01 diz que é uma seleção e não conta quantos projetos existem ("${ALAS[0].lead.slice(0, 60)}…")`)
+ok(new RegExp(`${obras.reduce((n, o) => n + (o.gestao?.itens.length || 0), 0)} ferramentas`).test(ALAS[0].lead), 'o número de ferramentas da frase é a soma das que estão na seleção')
 ok(eco.every((o) => o.gestao?.necessidade && o.gestao.itens.length >= 6 && o.gestao.telas.length >= 3), `os três têm a necessidade, as ferramentas e as telas (${eco.map((o) => `${o.id}: ${o.gestao.itens.length}`).join(', ')})`)
 
 for (const [nome, dsf] of [['tela comum', 1], ['alta densidade', 2]]) {

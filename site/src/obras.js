@@ -442,14 +442,13 @@ export const ALAS = [
    tour, é só tirar o `fora`. */
 for (const a of ALAS) a.obras = a.obras.filter((o) => !o.fora)
 
-/* 01/12 (recomendação aceita pelo Victor): os números do que está no ar abrem a Ala 01. São CONTADOS aqui — os
-   projetos da seleção e as ferramentas de gestão listadas em cada um (campo gestao.itens) —, então mudam sozinhos
-   quando um projeto entra ou sai e nunca dizem mais do que o site mostra. */
-export const NUMEROS = (() => {
-  const obras = ALAS.find((a) => a.id === 'trabalhos').obras
-  return { projetos: obras.length, ferramentas: obras.reduce((n, o) => n + (o.gestao?.itens.length || 0), 0) }
-})()
-ALAS.find((a) => a.id === 'trabalhos').lead = `${NUMEROS.projetos} projetos no ar e ${NUMEROS.ferramentas} ferramentas de gestão feitas sob medida para quem usa. Abra uma loja, navegue por um site ou veja o painel que fica por trás.`
+/* 01/12 → 02/12: a frase que abre a Ala 01.
+   Regra do Victor (02/12): o site mostra SÓ ALGUNS dos projetos, e ninguém precisa saber quantos existem ao todo —
+   então a frase não conta projetos. Diz que é uma seleção e conta só as ferramentas de gestão que estão à vista
+   nela (campo gestao.itens de cada obra): é um número do que o visitante pode abrir aqui, não um total da empresa.
+   Ele é CONTADO, não escrito à mão: muda sozinho quando um projeto entra ou sai da seleção. */
+export const NUMEROS = { ferramentas: ALAS.find((a) => a.id === 'trabalhos').obras.reduce((n, o) => n + (o.gestao?.itens.length || 0), 0) }
+ALAS.find((a) => a.id === 'trabalhos').lead = `Estes são alguns dos projetos que deixamos abertos para visita. Só nesta seleção são ${NUMEROS.ferramentas} ferramentas de gestão feitas sob medida para quem usa: abra uma loja, navegue por um site ou veja o painel que fica por trás.`
 
 export const PORTAS = ALAS.find((a) => a.id === 'problemas').obras.map((o) => ({
   ...o,

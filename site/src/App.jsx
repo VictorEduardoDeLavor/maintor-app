@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { blipHover, alternarAmbiente, modularPorScroll } from './audio.js'
 import { CarrosselDepoimentos, CarrosselTelas } from './Carrosseis.jsx'
-import { depoimentos, telas } from './dados.js'
+import { depoimentos, telas, quemAtende } from './dados.js'
 
 // three.js só baixa quando a abertura vai rodar — não pesa a home de quem já viu
 const ABERTURA_CHAVE = 'flow.abertura' // o mesmo nome no index.html
@@ -910,6 +910,18 @@ export default function App() {
                 <a href="/privacidade/">O que o site guarda</a>.
               </p>
             </form>
+            {/* 02/12: quem atende — o Victor de verdade, com o LinkedIn dele (src/dados.js; vazio = não aparece) */}
+            {(quemAtende.texto || quemAtende.linkedin) && (
+              <aside className="quem-atende" aria-label="Quem atende" data-reveal>
+                {quemAtende.foto && <img src={quemAtende.foto} alt={quemAtende.nome ? `Foto de ${quemAtende.nome}` : ''} width="96" height="96" loading="lazy" decoding="async" />}
+                <div>
+                  <span className="micro">Quem atende</span>
+                  {quemAtende.nome && <p className="quem-nome"><b>{quemAtende.nome}</b>{quemAtende.papel ? <span> · {quemAtende.papel}</span> : null}</p>}
+                  {quemAtende.texto && <p className="quem-texto">{quemAtende.texto}</p>}
+                  {quemAtende.linkedin && <a className="link-mostarda" href={quemAtende.linkedin} target="_blank" rel="noopener">Ver o LinkedIn{quemAtende.nome ? ` de ${quemAtende.nome.split(' ')[0]}` : ''} ↗</a>}
+                </div>
+              </aside>
+            )}
           </div>
         </section>
       </main>

@@ -820,6 +820,15 @@ a.dica-scroll:hover, a.dica-scroll:focus-visible { color: var(--creme); opacity:
 .form-obs { font-size: 13px; color: var(--cinza-claro); }
 .form-obs a { color: var(--creme); text-decoration-color: rgba(212, 165, 116, .5); text-underline-offset: 3px; }
 .form-obs a:hover { color: var(--mostarda); }
+/* 02/12: quem atende — cartão discreto sob o formulário (foto opcional, duas ou três frases e o LinkedIn) */
+.quem-atende { display: flex; gap: var(--s3); align-items: flex-start; max-width: 560px; margin-top: var(--s4); padding-top: var(--s3); border-top: var(--hairline); }
+.quem-atende img { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(212, 165, 116, .5); }
+.quem-atende .micro { color: var(--mostarda); display: block; margin-bottom: 6px; }
+.quem-atende p { margin: 0; }
+.quem-nome { color: var(--creme); font-size: 15.5px; }
+.quem-nome span { color: var(--cinza-claro); }
+.quem-texto { margin-top: 6px !important; color: var(--cinza-claro); font-size: 14.5px; line-height: 1.55; }
+.quem-atende .link-mostarda { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 
 /* ================================================================
    CARROSSÉIS — depoimentos e telas dos sistemas
