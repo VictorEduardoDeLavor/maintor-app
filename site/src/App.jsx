@@ -390,6 +390,8 @@ export default function App() {
     const lenis = lenisRef.current
     lenis?.stop()
     document.body.style.overflow = 'hidden'
+    // 03/12: a classe que o cabeçalho (fundo) e o personagem do celular (sai de cena) esperavam — nunca era ligada
+    document.documentElement.classList.add('menu-aberto')
     const painel = painelMenuRef.current
     const focaveis = painel?.querySelectorAll('a[href], button') || []
     // aberto por um grupo do cabeçalho: o painel rola até esse grupo e o foco vai para o primeiro link dele
@@ -410,6 +412,7 @@ export default function App() {
       document.removeEventListener('keydown', aoTeclar)
       lenis?.start()
       document.body.style.overflow = ''
+      document.documentElement.classList.remove('menu-aberto')
       botaoMenuRef.current?.focus()
     }
   }, [menuAberto, menuGrupo])
@@ -574,9 +577,21 @@ export default function App() {
         id="menu-secoes"
         className={`menu-painel mega${menuAberto ? ' aberto' : ''}`}
         ref={painelMenuRef}
+        /* 03/12 (print do Victor: "o menu não dá para mexer"): com o menu aberto o Lenis fica parado, e parado ele
+           cancela todo toque e toda volta da roda — inclusive aqui dentro. Esta marca devolve a rolagem nativa ao painel. */
+        data-lenis-prevent
         hidden={!menuAberto}
         onClick={(e) => { if (e.target === e.currentTarget || e.target.closest('a')) setMenuAberto(false) }}
       >
+        {/* 03/12 (Victor: "depois que alterei para lista, não consigo voltar para o mundo 3D"): a troca fica no topo do
+            menu, à vista assim que ele abre — antes só existia dentro da Ala 01 */}
+        {(expor || emLista) && (
+          <p className="menu-modo modo-troca">
+            {emLista
+              ? <button type="button" className="link-mostarda" onClick={() => trocarModo(false)}>Você está vendo em lista. Voltar ao tour 3D →</button>
+              : <button type="button" className="link-mostarda" onClick={() => trocarModo(true)}>Ver tudo em lista, sem o tour 3D →</button>}
+          </p>
+        )}
         <nav aria-label="Tudo o que existe no site" className="mega-grupos">
           {MENU.map((g) => (
             <section key={g.id} className={`mega-grupo${menuGrupo === g.id ? ' em-destaque' : ''}`} aria-labelledby={`mega-${g.id}`}>
@@ -648,6 +663,7 @@ export default function App() {
             </div>
             <div className="entrada-base">
               {expor && <p className="dica-scroll" aria-hidden="true">Ou role para caminhar pela exposição</p>}
+              {emLista && <p className="modo-troca modo-troca-entrada"><button type="button" className="link-mostarda" onClick={() => trocarModo(false)}>Você está vendo em lista. Voltar ao tour 3D →</button></p>}
             </div>
           </div>
         </section>
@@ -978,6 +994,7 @@ export default function App() {
 
       {/* player dos vídeos de clientes: só monta o <video> depois do clique; toca porque a pessoa pediu */}
       <dialog
+        data-lenis-prevent
         className="video-dialogo"
         ref={videoDialogoRef}
         aria-label={video ? `Vídeo: ${video.titulo}` : 'Vídeo'}
@@ -998,6 +1015,7 @@ export default function App() {
 
       {/* "Por trás": a estrutura de gestão de cada projeto. Só abre com o clique; as telas carregam aqui dentro */}
       <dialog
+        data-lenis-prevent
         className="gestao-dialogo"
         ref={gestaoDialogoRef}
         aria-label={gestao ? `Por trás do projeto ${gestao.titulo}` : 'Por trás do projeto'}

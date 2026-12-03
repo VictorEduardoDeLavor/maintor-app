@@ -296,6 +296,12 @@ header .navrow {
 .mega-colunas li a span { font-size: 12.5px; line-height: 1.3; color: var(--cinza-claro); }
 .mega-colunas li a:hover b, .mega-colunas li a:focus-visible b { color: var(--mostarda); }
 .menu-painel.mega .menu-pe { width: min(1240px, 100%); margin: 0 auto; }
+/* 03/12: a troca entre lista e tour 3D, no topo do menu */
+.menu-modo { width: min(1240px, 100%); margin: 0 auto; font-size: 14px; }
+.menu-modo .link-mostarda { min-height: 44px; text-align: left; }
+.modo-troca-entrada { margin-top: var(--s3); font-size: 14px; }
+/* com o menu aberto o cabeçalho ganha fundo: os itens do painel rolam por baixo dele sem passar atrás do logo */
+html.menu-aberto header { background: rgba(9, 27, 27, .97); }
 @media (min-width: 821px) {
   .mega-grupo { grid-template-columns: 230px 1fr; gap: 28px; }
   .mega-colunas { grid-template-columns: repeat(4, minmax(0, 1fr)); }

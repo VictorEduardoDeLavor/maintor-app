@@ -18,7 +18,7 @@ const R = []; let falhas = 0
 const ok = (c, m) => { R.push((c ? 'OK  ' : 'FALHA ') + m); if (!c) falhas++ }
 const b = await chromium.launch(PW ? { args: ['--ignore-gpu-blocklist'] } : { executablePath: 'C:/Users/victo/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe', args: ['--ignore-gpu-blocklist', '--use-angle=d3d11'] })
 const DO_3D = /Exposicao-|\/three-|galeria-(1k|512)\.hdr|taco-/ // o que só o tour baixa
-const BOTAO = '.modo-troca button'
+const BOTAO = '#trabalhos .modo-troca button' // 03/12: a troca também está no menu e na abertura (lista); esta é a da Ala 01
 
 /* ---------- 1. modo lista ---------- */
 {
