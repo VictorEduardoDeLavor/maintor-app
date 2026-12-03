@@ -492,7 +492,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
        "pagina" desce devagar, com pausa no topo e no fim; "telas" passa de uma tela para a outra. Longe, a faixa é
        descartada e volta a primeira tela (um celular não aguenta todas na memória). */
     const ROL = { vel: 0.22, pausaTopo: 1.8, pausaFim: 1.6, volta: 1.4, segura: 2.6, desliza: 0.8 }
-    for (const o of obras) o.eco = !!(o.rol && o.anim?.paradas && o.anim.paradas.length > 1)
+    for (const o of obras) { o.eco = !!(o.rol && o.anim?.paradas && o.anim.paradas.length > 1); o.longa = !!(o.rol && !o.eco && o.el.closest('#trabalhos')) }
     /* 02/12 — O QUADRO VIRA (pedido do Victor: "nas trocas das telas, quando formos mostrar as ferramentas que
        construímos por trás, precisamos ser mais lentos no scroll e ter uma animação na tela — pode ser o nosso
        personagem virando o quadro e mostrando o que foi construído por trás do site").
@@ -505,7 +505,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
          3. VERSO   — as ferramentas de gestão, uma tela por vez: cada uma PARA no quadro (ECO.segura da parada) e só
                       então desliza para a seguinte.
        site / vira / parada = quanto de rolagem cada tempo ocupa, em alturas de tela. */
-    const ECO = { site: 0.7, vira: 0.32, parada: 0.3, dur: 1.15, segura: 0.5 }
+    /* 03/12 (pedido do Victor: "a Hero da Matuura está passando muito rápido"): o site ganha 1,8 alturas de tela de
+       rolagem (era 0,7 — o vídeo inteiro passava em menos de uma tela), a virada 0,4 e cada tela de gestão 0,45. */
+    const ECO = { site: 1.8, vira: 0.4, parada: 0.45, dur: 1.15, segura: 0.5 }
     const eixoY = new THREE.Vector3(0, 1, 0), giroQ = new THREE.Quaternion()
     const criarVerso = (o) => {
       const r = o.rol, tv = r.tex.clone(); tv.needsUpdate = true
@@ -596,11 +598,20 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       const v = document.createElement('video')
       v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '')
+      /* 03/12 (o "tudo preto" no quadro): onde há requestVideoFrameCallback (Chrome, Safari), a VideoTexture do three só
+         manda um quadro à placa de vídeo quando o vídeo APRESENTA um quadro novo. Parado no instante 0, isso nunca
+         acontecia: a tela trocava a foto por uma textura ainda vazia — preta — até a rolagem forçar uma busca. Agora o
+         vídeo é posicionado de propósito e só assume o quadro depois que esse primeiro quadro chegou (até lá fica a foto). */
+      const pronto = () => {
+        if (!vivo || a.video !== v || a.estado === 'pronto') return
+        if (!a.tex) { a.tex = new THREE.VideoTexture(v); a.tex.colorSpace = THREE.SRGBColorSpace; a.tex.anisotropy = maxAniso; a.tex.generateMipmaps = true; a.tex.minFilter = THREE.LinearMipmapLinearFilter }
+        a.tex.needsUpdate = true; a.t = 0; a.estado = 'pronto'
+      }
       v.addEventListener('loadeddata', () => {
         if (!vivo || a.video !== v) return
-        const tx = new THREE.VideoTexture(v)
-        tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = maxAniso; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter
-        a.tex = tx; a.t = 0; a.estado = 'pronto'
+        v.addEventListener('seeked', pronto, { once: true })
+        try { v.currentTime = 0.001 } catch { pronto() }
+        setTimeout(() => { if (v.readyState >= 2) pronto() }, 2500) // sem 'seeked' (raro): o quadro atual já serve
       }, { once: true })
       v.addEventListener('error', () => { if (a.video === v) { a.estado = 'falhou'; a.video = null } }, { once: true })
       // posicionado (não tocando), o vídeo só entrega quadro novo quando termina de se posicionar
@@ -652,7 +663,8 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         if (o.tela) rolarEco(o, f, dt, k)
         return
       }
-      const k = suave(0.25, 0.72, o.p ?? 0) // 0..1: a posição de quem lê dentro do trecho desta obra
+      // 0..1: a posição de quem lê dentro do trecho desta obra (03/12: nas obras longas, pela janela de leitura — ver medir)
+      const k = o.jan ? THREE.MathUtils.clamp(((o.p ?? 0) - o.jan.k0) / (o.jan.k1 - o.jan.k0), 0, 1) : suave(0.25, 0.72, o.p ?? 0)
       if (a && a.estado === 'pronto') {
         a.ativo = true // chegou, assume: vindo de cima ou de baixo, o tempo do vídeo é sempre a posição da leitura
         if (a.ativo) {
@@ -989,7 +1001,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         /* 02/12: as obras que viram são mais altas na página (mais rolagem para o site, a virada e cada tela de gestão).
            Chegar e sair do quadro continua custando a mesma rolagem das outras (as frações abaixo são as de uma obra
            de 190 alturas de tela, convertidas): o que cresce é só o miolo, a leitura. */
-        if (o.eco) { const u = window.innerHeight / o.alt; o.jan = { a: 0.42 * u, b: 1 - 0.5 * u, c: 1 - 0.23 * u, k0: 0.47 * u, k1: 1 - 0.55 * u, w0: -0.85 * u, w1: -0.28 * u, w2: 0.57 * u } }
+        /* 03/12: e também as outras obras da Ala 01 com tela que rola (styles.css: 280 alturas de tela) — o vídeo do
+           site tem o dobro de rolagem para passar */
+        if (o.eco || o.longa) { const u = window.innerHeight / o.alt; o.jan = { a: 0.42 * u, b: 1 - 0.5 * u, c: 1 - 0.23 * u, k0: 0.47 * u, k1: 1 - 0.55 * u, w0: -0.85 * u, w1: -0.28 * u, w2: 0.57 * u } }
         caminho.getPointAt(uDe(alaDe(o.topo + o.alt / 2)), tmp)
         o.parede.pos.set(-o.lado * (LARG / 2 - 0.2), 2.6, tmp.z - 3.4)
         o.parede.quat.setFromEuler(new THREE.Euler(0, (o.lado < 0 ? -Math.PI / 2 : Math.PI / 2) - o.lado * 0.25, 0))
@@ -1161,7 +1175,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         // no quadro desce junto com a rolagem nesse trecho (ver rolar). Sai antes do fim da obra: o título seguinte entra
         // com o fundo calmo (aceite-limpeza). As outras seguem como antes.
         o.p = p
-        const jn = o.eco ? o.jan : null
+        const jn = o.jan
         const fAlvo = (p < -0.9 || p > 1.5 ? 0 : jn ? suave(0, jn.a, p) * (1 - suave(jn.b, jn.c, p)) : o.rol ? suave(0, 0.22, p) * (1 - suave(0.74, 0.88, p)) : suave(-0.1, 0.38, p) * (1 - suave(0.56, 0.84, p))) * (1 - suave(0.05, 0.4, ler))
         o.fs += (fAlvo - o.fs) * Math.min(1, dt * 6)
         if (Math.abs(fAlvo - o.fs) < 0.0005) o.fs = fAlvo

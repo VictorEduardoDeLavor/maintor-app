@@ -9,7 +9,14 @@
 // requestAnimationFrame, temporizadores, animações e transições de CSS e vídeos da página, todos a 10% da velocidade) e a
 // página desce devagar na mesma proporção. Cada quadro do vídeo é uma captura de tela; como o tempo da página está dez
 // vezes mais lento, há meio segundo real para cada quadro e nenhuma animação é perdida. O vídeo final toca em
-// velocidade normal: 20 quadros por segundo, a página descendo a 420 px por segundo.
+// velocidade normal: 20 quadros por segundo, a página descendo a 240 px por segundo.
+//
+// 03/12 (pedido do Victor: "a Hero da Matuura está passando muito rápido"; "na TRDD aparece tudo preto primeiro"): a
+// 420 px/s a página descia mais depressa do que as animações de entrada dos sites — na TRDD as seções escuras entravam
+// no quadro antes do conteúdo aparecer (2 a 3 s de tela quase preta) e a primeira dobra passava em 1 s. Agora:
+//   · a primeira dobra (a Hero) fica PARADA por SEGURA_TOPO segundos no começo do vídeo;
+//   · a descida começa devagar (RAMPA) e segue a 240 px/s — cada seção chega com tempo de animar;
+//   · no fim, a última tela fica parada por SEGURA_FIM segundos.
 //
 // Regras da casa aplicadas antes e durante a gravação (as mesmas do capturar-rolagem.mjs): aviso de cookies recusado e
 // escondido; o nome da plataforma dos apps e de endereços provisórios escondido do texto visível; preço dos produtos
@@ -46,7 +53,8 @@ const SITES = [
   { id: 'cmms', url: 'https://maintor.com.br/', ate: 3600, semPreco: true },
 ].filter((s) => !arg('so') || arg('so').split(',').includes(s.id))
 
-const VW = 1280, VH = 800, FPS = 20, VELOCIDADE = 420, LENTO = 0.1
+const VW = 1280, VH = 800, FPS = 20, VELOCIDADE = 240, LENTO = 0.1
+const SEGURA_TOPO = 1.6, RAMPA = 0.8, SEGURA_FIM = 0.8 // segundos de vídeo
 const ASSENTAR = 2600 // ms em velocidade normal antes de gravar: a entrada da primeira tela termina (o vídeo começa igual à foto do quadro)
 
 /* a câmera lenta: entra antes de qualquer script da página; window.__lento(v) muda a velocidade sem salto no relógio */
@@ -103,7 +111,11 @@ for (const s of SITES) {
   await p.evaluate(LIMPAR, !!s.semPreco)
   await p.waitForTimeout(ASSENTAR)
   const altura = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight)
-  const ate = Math.min(s.ate, altura), quadros = Math.ceil((ate / VELOCIDADE) * FPS) + 1
+  const ate = Math.min(s.ate, altura)
+  // posição da página no instante t do vídeo: parada no topo, arranque suave (aceleração constante), velocidade de cruzeiro
+  const yEm = (t) => { const u = t - SEGURA_TOPO; if (u <= 0) return 0; return Math.min(ate, u < RAMPA ? VELOCIDADE * u * u / (2 * RAMPA) : VELOCIDADE * (u - RAMPA / 2)) }
+  const descida = SEGURA_TOPO + RAMPA / 2 + ate / VELOCIDADE
+  const quadros = Math.ceil((descida + SEGURA_FIM) * FPS) + 1
   // câmera lenta: o relógio da página e as animações de CSS
   const cdp = await ctx.newCDPSession(p)
   await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: LENTO })
@@ -111,7 +123,7 @@ for (const s of SITES) {
   const passoReal = 1000 / (FPS * LENTO) // ms reais entre dois quadros
   const t0 = Date.now()
   for (let i = 0; i < quadros; i++) {
-    const y = Math.min(ate, Math.round((i * VELOCIDADE) / FPS))
+    const y = Math.round(yEm(i / FPS))
     await p.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y)
     // o quadro é tirado no FIM do intervalo dele: a página teve o tempo todo para animar até ali
     const falta = t0 + (i + 1) * passoReal - Date.now() - 90

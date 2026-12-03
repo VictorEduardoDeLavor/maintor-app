@@ -205,7 +205,10 @@ export default function App() {
     let lenis = null
     if (!reduzido) {
       // toque já rola nativo por padrão no Lenis (syncTouch off) — mobile intacto
-      lenis = new Lenis({ lerp: 0.09 })
+      /* 03/12 (pedido do Victor: "a rolagem está muito rápida, preciso de mais suavidade"): cada volta da roda do
+         mouse anda menos (wheelMultiplier 0,8) e a página chega devagar ao destino (lerp 0,07; era 0,09). O toque
+         do celular continua nativo — a inércia do próprio aparelho. */
+      lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.8 })
       lenisRef.current = lenis
       // durante a abertura a página não rola por baixo (volta no fimAbertura)
       if (document.documentElement.classList.contains('com-abertura')) lenis.stop()

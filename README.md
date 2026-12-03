@@ -64,7 +64,11 @@ que rola (site + telas de gestão). Mudou uma tela ou uma legenda? Rode
 ## As animações de rolagem dentro dos quadros
 
 Os quadros dos sites tocam um vídeo do site descendo, gravado com as animações
-de verdade, e o vídeo anda junto com a rolagem de quem visita. Mudou um site de
+de verdade, e o vídeo anda junto com a rolagem de quem visita. A gravação desce
+a 240 px/s, segura a primeira dobra (a Hero) 1,6 s no começo e arranca devagar:
+mais rápido que isso, as seções entram no quadro antes de as animações de
+entrada do site terminarem (na TRDD saía tela preta). Na página, cada obra com
+vídeo da Ala 01 tem 280 alturas de tela de rolagem (`styles.css`). Mudou um site de
 cliente? Regrave: `node testes/gravar-animacoes.mjs --so=matuura` (precisa do
 `ffmpeg`). Onde o vídeo não toca, ou com economia de dados ligada, o quadro
 mostra a faixa em imagem de antes (`testes/capturar-rolagem.mjs`).
@@ -112,6 +116,10 @@ contraste de 4,5:1: clareou o `LER`, confira os rótulos pequenos em mostarda.
   site mostrado — tudo esverdeado e sem contraste. Hoje a máscara só liga quando
   existe passe final (`MASCARA`, em `site/src/acabamento.js`). Qualquer material
   novo que use `marcarTela` herda a regra.
+- **Textura de vídeo vazia.** Onde há `requestVideoFrameCallback`, a
+  `VideoTexture` do three só envia um quadro à placa de vídeo quando o vídeo
+  apresenta um quadro novo; parado no instante 0, nunca envia e o quadro fica
+  preto. O vídeo só assume a tela depois de uma busca proposital (`seeked`).
 - **Vídeo sem cor declarada.** Um `.mp4` sem matriz, primárias e curva
   declaradas deixa cada navegador adivinhar a cor. O `gravar-animacoes.mjs`
   grava em BT.709 com tudo declarado.

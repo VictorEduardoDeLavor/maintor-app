@@ -78,24 +78,25 @@ const abrir = async (cfg, antes) => {
     return e
   }
   const par = ALAS[0].obras.find((o) => o.id === 'matuura').anim.paradas[0]
-  const g1 = await irK('matuura', 0.08), g1b = await irK('matuura', 0.2)
+  // as mesmas contas do ECO (Exposicao.jsx): site 1,8 + virada 0,4 + 0,45 por parada (alturas de tela); em cada parada a
+  // tela SEGURA a primeira metade do trecho e desliza na segunda. kDe(x) = a posição da leitura em que o verso está na
+  // parada x; kVira = logo depois do ponto em que o quadro vira
+  const ECO = { site: 1.8, vira: 0.4, parada: 0.45, segura: 0.5 }
+  const Rk = ECO.site + ECO.vira + ECO.parada * (par.length - ECO.segura), Gk = (ECO.site + ECO.vira) / Rk, Vk = ECO.site / Rk
+  const kDe = (x) => Gk + (x / (par.length - ECO.segura)) * (1 - Gk), kVira = Gk + 0.01
+  const g1 = await irK('matuura', Vk * 0.15), g1b = await irK('matuura', Vk * 0.6)
   ok(g1.noQuadro === 'video' && g1.giro === 0 && g1b.t > g1.t + 1, `matuura: a leitura começa pela frente, com o vídeo do site acompanhando a rolagem (${g1.t.toFixed(1)} → ${g1b.t.toFixed(1)} s)`)
-  ok(g1.altVh > 2.5, `matuura: a obra que vira tem mais rolagem que as outras (${g1.altVh} alturas de tela; as outras, 1,9)`)
+  ok(g1.altVh > 4.5, `matuura: a obra que vira tem rolagem para o site, a virada e cada tela de gestão (${g1.altVh} alturas de tela)`)
   // a virada: passa do limite e acompanha o giro
-  await p.evaluate(() => { const o = window.__expoSonda().obras.find((x) => x.el.id === 'obra-matuura'), j = o.jan; window.scrollTo(0, o.topo + (j.k0 + (j.k1 - j.k0) * 0.4) * o.alt - innerHeight / 2) })
+  await p.evaluate((k) => { const o = window.__expoSonda().obras.find((x) => x.el.id === 'obra-matuura'), j = o.jan; window.scrollTo(0, o.topo + (j.k0 + (j.k1 - j.k0) * k) * o.alt - innerHeight / 2) }, kVira)
   let meio = null, empurrou = false
   for (const fim = Date.now() + LIMITE * 2; Date.now() < fim;) { await p.waitForTimeout(700); const e = await estado(p, 'matuura'); if (e.giro > 0.1 && e.giro < 0.9) { meio = meio || e; if (e.virando) empurrou = true } if (e.giro >= 1) break }
-  const g2 = await irK('matuura', 0.4)
+  const g2 = await irK('matuura', kVira)
   ok(!!meio, `matuura: o quadro passa por posições intermediárias — é um giro, não uma troca seca (${meio ? meio.giro.toFixed(2) : 'não visto'})`)
   ok(empurrou, 'matuura: enquanto o quadro gira, o boneco faz o gesto de virar')
   ok(g2.giro === 1 && g2.noVerso && g2.temVerso && g2.classe, 'matuura: o quadro termina de costas, com o verso à mostra, e a legenda acende o bloco "Por trás do site"')
   ok(Math.abs(g2.vFrac - par[0]) < 0.01, `matuura: o verso abre no título "Por trás do site" (posição ${g2.vFrac.toFixed(3)}, esperado ${par[0]})`)
   // as paradas: no meio de um trecho a tela está PARADA numa das posições; no fim, na última
-  // as mesmas contas do ECO (Exposicao.jsx): site 0,7 + virada 0,32 + 0,3 por parada; em cada parada a tela SEGURA a
-  // primeira metade do trecho e desliza na segunda. kDe(x) = a posição da leitura em que o verso está na parada x
-  const ECO = { site: 0.7, vira: 0.32, parada: 0.3, segura: 0.5 }
-  const Rk = ECO.site + ECO.vira + ECO.parada * (par.length - ECO.segura), Gk = (ECO.site + ECO.vira) / Rk
-  const kDe = (x) => Gk + (x / (par.length - ECO.segura)) * (1 - Gk)
   const g3 = await irK('matuura', kDe(2.12)), g3b = await irK('matuura', kDe(2.4)), g3c = await irK('matuura', kDe(2.78)), g4f = await irK('matuura', 1)
   ok(Math.abs(g3.vFrac - par[2]) < 0.012 && Math.abs(g3b.vFrac - par[2]) < 0.012, `matuura: a tela de gestão PARA no quadro enquanto a rolagem segue (${g3.vFrac.toFixed(3)} e ${g3b.vFrac.toFixed(3)}; parada ${par[2]})`)
   ok(g3c.vFrac > par[2] + 0.03 && g3c.vFrac < par[3] - 0.03, `matuura: e depois desliza para a tela seguinte (${g3c.vFrac.toFixed(3)}, entre ${par[2]} e ${par[3]})`)
