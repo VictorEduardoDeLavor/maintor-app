@@ -326,7 +326,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     const fioCompr = fioCurva.getLength()
     const verPos = new THREE.Vector3(), verAlvo = new THREE.Vector3(), verTmp = new THREE.Vector3()
     let verObra = null, verK = 0, verEm = 0, verPeso = 0, chegouEm = -1, mostrarAte = 0, escPasseio = 1, paredePeso = 0, vendoObra = null
-    let guiaComecou = false, virandoAgora = false
+    let guiaComecou = false, virandoAgora = false, frenteExtra = 0
 
     const hemi = new THREE.HemisphereLight(0xe9f1ee, 0x2e4c49, LUZ.hemi); cena.add(hemi) // 02/12: o chão devolve petróleo, não preto
     const sol = new THREE.DirectionalLight(0xfff3e4, LUZ.sol); cena.add(sol); cena.add(sol.target)
@@ -493,7 +493,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
        "pagina" desce devagar, com pausa no topo e no fim; "telas" passa de uma tela para a outra. Longe, a faixa é
        descartada e volta a primeira tela (um celular não aguenta todas na memória). */
     const ROL = { vel: 0.22, pausaTopo: 1.8, pausaFim: 1.6, volta: 1.4, segura: 2.6, desliza: 0.8 }
-    for (const o of obras) { o.eco = !!(o.rol && o.anim?.paradas && o.anim.paradas.length > 1); o.longa = !!(o.rol && !o.eco && o.el.closest('#trabalhos')) }
+    for (const o of obras) { o.eco = !!(o.rol && o.anim?.paradas && o.anim.paradas.length > 1); o.longa = !!(o.rol && !o.eco && o.el.closest('.cena-capitulo')) }
     /* 02/12 — O QUADRO VIRA (pedido do Victor: "nas trocas das telas, quando formos mostrar as ferramentas que
        construímos por trás, precisamos ser mais lentos no scroll e ter uma animação na tela — pode ser o nosso
        personagem virando o quadro e mostrando o que foi construído por trás do site").
@@ -872,7 +872,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       const placa = placaCanvas(640, 190, (gc, c, hover = false) => {
         gc.fillStyle = hover ? '#D4A574' : 'rgba(9, 27, 27, 0.95)'; gc.beginPath(); gc.roundRect(4, 4, c.width - 8, c.height - 8, 22); gc.fill()
         gc.fillStyle = hover ? '#0D2626' : '#D4A574'; gc.font = '700 24px Inter'; gc.letterSpacing = '6px'
-        gc.fillText(`PORTA ${String(k + 1).padStart(2, '0')}`, 34, 58); gc.letterSpacing = '0px'
+        gc.fillText(`ALA ${String(k + 1).padStart(2, '0')}`, 34, 58); gc.letterSpacing = '0px' // 03/12: a porta abre a ala (capítulo) dela
         gc.fillStyle = hover ? '#0D2626' : '#FAF7F2'; gc.font = 'italic 58px "DM Serif Display"'
         gc.fillText(pt.placa || pt.curto, 34, 140)
       })
@@ -880,9 +880,8 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       plaq.position.set(0, PH + 0.42, 0.02); plaq.userData.acao = { tipo: 'porta', k }; g.add(plaq); clicaveis.push(plaq)
       const luz = new THREE.Mesh(new THREE.PlaneGeometry(PW, 0.9), new THREE.MeshBasicMaterial({ color: COR.mostarda, transparent: true, opacity: 0.12, toneMapped: false, depthWrite: false }))
       luz.rotation.x = -Math.PI / 2; luz.position.set(0, 0.015, 0.5); g.add(luz)
-      return { g, vao, placa, luz, base: new THREE.Vector3(), hover: 0 }
+      return { g, vao, placa, luz, base: new THREE.Vector3(), hover: 0, capitulo: pt.capitulo, cab: { topo: 0, base: 0 }, viva: false }
     })
-    let saguao = { topo: 0, base: 0 }, saguaoVivo = false
 
     // 4) a SALA de cada tema: um cômodo fora do corredor, para onde se entra pela porta
     const SX = 140
@@ -1022,47 +1021,28 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       renderer.setSize(w, h, false); acab.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix()
       posicionarLockup()
     }
-    // o saguão: as portas formam um arco à frente de quem chega na cabeça da Ala 2.
-    // Recalculado também quando as portas começam a subir (aí o layout da página já assentou).
-    function montarSaguao() {
-      const cab = document.querySelector('#problemas .ala-cabeca')
-      if (cab && portas3d.length) {
-        // 11/11 (Fase 3): o que conta é o BLOCO de texto da cabeça (régua → lista), não a caixa inteira
-        const filhos = [...cab.children], ultimo = filhos[filhos.length - 1]
-        saguao = { topo: yDoc(filhos[0]), base: yDoc(ultimo) + ultimo.offsetHeight }
-        // a fileira fica à frente de onde a câmera está no meio do "palco" das portas (o bloco já saiu por cima)
-        const uS = uDe(alaDe(saguao.base + window.innerHeight * 0.72))
-        const c = new THREE.Vector3()
-        caminho.getPointAt(uS, c)
-        /* 10/11: com sete portas o arco por ângulo batia nas paredes (11,5 m de corredor) e a última
-           sumia atrás da divisória entre as alas. Agora é uma fileira com curva suave, centrada no
-           caminho, à frente da divisória (5–7 m de quem chega), cada porta virada para o visitante;
-           se não couberem em tamanho cheio, as portas encolhem por igual. */
-        // 15/11: no celular a fileira é um pouco mais estreita (3,8 m de meia-largura): sobra folga para centrá-la no olhar
-        const n = portas3d.length, MEIO = cam.aspect < 1 ? 3.8 : 4.2
-        /* 11/11 (Fase 3): com o palco depois do título, quem chega está a ~2 m de uma divisória; a regra antiga
-           puxava a fileira para a frente dela e as portas ficavam a 1,5 m do rosto (uma porta enchia a tela).
-           Agora a fileira fica 10 m à frente — passa da divisória, cabe mais porta na tela do celular e as sete
-           aparecem no computador; se cair em cima de uma divisória, vai para logo depois dela. */
-        let zFila = c.z - 10
-        for (let i = 0; i < N - 1; i++) { const zd = -i * PASSO - 27; if (Math.abs(zd - zFila) < 2) zFila = zd - 2.5 }
-        /* 15/11: a fileira fica centrada para onde a câmera OLHA no palco (um ponto à frente no caminho), não só
-           onde ela está: numa curva o olhar puxa para o lado e as portas apareciam ~70 px deslocadas no celular
-           (uma delas no limite da margem de toque). */
-        const cF = new THREE.Vector3(); caminho.getPointAt(Math.min(uS + FOLGA_OLHAR, 0.999), cF)
-        const dzF = Math.max(0.5, c.z - cF.z)
-        const folga = 5.4 - MEIO // a ponta da fileira fica a pelo menos 35 cm da parede, como antes
-        const cx = THREE.MathUtils.clamp(c.x + (cF.x - c.x) * ((c.z - zFila) / dzF), -folga, folga)
-        const passoX = n > 1 ? (2 * MEIO) / (n - 1) : 0
-        const esc = n > 1 ? Math.min(1, passoX / 1.78) : 1
-        portas3d.forEach((p, k) => {
-          const x = cx + (n > 1 ? -MEIO + k * passoX : 0)
-          const z = zFila + 0.5 * ((x - cx) / MEIO) ** 2
-          p.base.set(x, 0, z); p.esc = esc
-          p.g.position.copy(p.base); p.g.rotation.y = Math.atan2(c.x - x, c.z - z); p.g.scale.setScalar(esc)
-        })
-      }
+    /* 03/12 — UMA PORTA POR CAPÍTULO (aprovado pelo Victor: "virar a abertura de cada capítulo"). Antes as seis portas
+       ficavam juntas num saguão, na Ala 02. Agora a porta de cada necessidade sobe no corredor quando o capítulo dela
+       começa: depois que a cabeça do capítulo (a frase do cliente e o que a gente constrói) foi lida, no palco vazio que
+       vem em seguida (styles.css: .ala-cabeca.saguao), e desce antes de o primeiro quadro do capítulo se soltar.
+       A posição é calculada com o layout final (quando a porta vai subir) — à frente de quem anda, no centro do olhar. */
+    function montarPorta(p) {
+      const cab = document.querySelector(`#${p.capitulo} .ala-cabeca`)
+      if (!cab) return
+      const filhos = [...cab.children], ultimo = filhos[filhos.length - 1]
+      p.cab = { topo: yDoc(filhos[0]), base: yDoc(ultimo) + ultimo.offsetHeight }
+      const uS = uDe(alaDe(p.cab.base + window.innerHeight * 0.72))
+      const c = new THREE.Vector3(); caminho.getPointAt(uS, c)
+      // a 8 m de quem chega; se cair em cima de uma divisória entre alas, vai para logo depois dela
+      let z = c.z - 8
+      for (let i = 0; i < N - 1; i++) { const zd = -i * PASSO - 27; if (Math.abs(zd - z) < 2) z = zd - 2.5 }
+      const cF = new THREE.Vector3(); caminho.getPointAt(Math.min(uS + FOLGA_OLHAR, 0.999), cF)
+      const dzF = Math.max(0.5, c.z - cF.z)
+      const x = THREE.MathUtils.clamp(c.x + (cF.x - c.x) * ((c.z - z) / dzF), -3.4, 3.4)
+      p.base.set(x, 0, z); p.esc = 1.2
+      p.g.position.copy(p.base); p.g.rotation.y = Math.atan2(c.x - x, c.z - z); p.g.scale.setScalar(p.esc)
     }
+    function montarSaguao() { for (const p of portas3d) montarPorta(p) } // (o nome ficou: é chamado ao medir a página)
     const mouse = { x: 0, y: 0, sx: 0, sy: 0 }
     const temMouse = matchMedia('(pointer: fine)').matches
     const aoMover = (e) => { mouse.x = (e.clientX / window.innerWidth) * 2 - 1; mouse.y = (e.clientY / window.innerHeight) * 2 - 1 }
@@ -1217,13 +1197,15 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
          de 30% para 10% da altura da tela —, ficam de pé por ~55% de tela de rolagem (o "palco" delas, sem
          texto por cima) e descem antes de o primeiro quadro da ala se soltar. Antes subiam enquanto a
          cabeça estava na tela, e as placas ficavam atrás do título e dos botões. */
-      const bS = (saguao.base - syTela) / vhTela
-      const fS = suave(0.3, 0.1, bS) * (1 - suave(-0.45, -0.62, bS))
-      fPortas = fS
-      if (fS > 0 && !saguaoVivo) montarSaguao() // as portas vão começar a subir: posiciona com o layout final
-      saguaoVivo = fS > 0
+      // 03/12: cada porta pelo palco do SEU capítulo (antes, uma conta só para o saguão das seis)
+      let fMax = 0
       portas3d.forEach((p, k) => {
-        const fk = suave(0, 1, fS * 1.6 - k * 0.1)
+        const bS = (p.cab.base - syTela) / vhTela
+        const fS = p.cab.base ? suave(0.3, 0.1, bS) * (1 - suave(-0.45, -0.62, bS)) : 0
+        if (fS > 0 && !p.viva) montarPorta(p) // vai começar a subir: posiciona com o layout final
+        p.viva = fS > 0
+        fMax = Math.max(fMax, fS)
+        const fk = suave(0, 1, fS * 1.4)
         p.g.visible = fk > 0.01
         p.g.position.y = (fk - 1) * 3.4
         const alvoH = hoverAcao?.tipo === 'porta' && hoverAcao.k === k ? 1 : 0
@@ -1232,12 +1214,16 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
         p.luz.material.opacity = 0.1 + p.hover * 0.25
         p.g.scale.setScalar((p.esc || 1) * (1 + p.hover * 0.03))
       })
+      fPortas = fMax
 
       // o boneco caminha no fio, à frente da câmera: a velocidade é a da câmera ao longo do fio
       // (negativa = o visitante voltou, ele se vira); olha para o quadro que se soltou da parede
       // 01/12: na abertura ele espera onde sempre esperou (FOLGA_BONECO); no passeio vem para perto (PASSEIO.frente)
       const noPasseio = suave(0.3, 0.9, pTopo)
-      const uG = Math.min(u + FOLGA_BONECO + (PASSEIO.frente / fioCompr - FOLGA_BONECO) * noPasseio, 0.999)
+      /* 03/12: numa curva do fio o ponto a PASSEIO.frente metros fica mais perto da câmera do que no reto, e os pés dele
+         saíam pela borda de baixo da tela (no capítulo "Organizar a operação", longo, isso acontece entre dois quadros).
+         frenteExtra afasta o boneco pelo fio até os pés voltarem para dentro da tela — e devolve quando sobra espaço. */
+      const uG = Math.min(u + FOLGA_BONECO + ((PASSEIO.frente + frenteExtra) / fioCompr - FOLGA_BONECO) * noPasseio, 0.999)
       fioCurva.getPointAt(uG, guiaPos); fioCurva.getTangentAt(uG, guiaTan); guiaPos.y = 0
       /* 11/11 — o boneco nunca fica atrás de texto nem de botão: quando um bloco de leitura ocupa o lugar dele,
          ele muda de faixa (o alvo é uma fração da meia-largura da tela, à direita do fio):
@@ -1315,6 +1301,12 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       if ((verPeso > 0.95 || paredePeso > 0.95) && Math.abs(vGuia) < 0.2) vGuia = 0
       if (deLado) guiaRumo.copy(right).multiplyScalar(Math.sign(vLat)); else guiaRumo.copy(guiaTan)
       guia.raiz.position.copy(guiaPos)
+      // (03/12) os pés na tela? Só andando no fio, no computador — diante de um quadro o lugar dele é outro
+      if (!retrato && verPeso < 0.05 && paredePeso < 0.05) {
+        cabB.copy(guiaPos).project(cam); const yPe = (1 - cabB.y) / 2
+        const alvoX = yPe > 0.95 ? Math.min(3, frenteExtra + 1.2) : yPe < 0.86 ? 0 : frenteExtra
+        frenteExtra += (alvoX - frenteExtra) * Math.min(1, dt * 2)
+      } else frenteExtra += (0 - frenteExtra) * Math.min(1, dt * 2)
       guiaDelta.subVectors(cam.position, guiaPos).setY(0).setLength(1.1)
       luzGuia.position.copy(guiaPos).add(guiaDelta).setY(1.5)
       // no computador, em modo LER, o foco dele fica do lado de fora (direita): a luz não cai na coluna do texto

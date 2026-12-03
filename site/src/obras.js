@@ -100,7 +100,9 @@ export const GRUPOS = {
   apps: { id: 'sistemas-e-aplicativos', alias: 'produtos-maintor', titulo: 'Sistemas e aplicativos', lead: 'Sistemas que a Maintor criou e mantém em operação. É a mesma engenharia que entra no seu projeto.' },
 }
 
-export const ALAS = [
+/* 03/12: as alas de antes (projetos por tipo → portas → marketing) viraram a FONTE dos dados; a home é montada no fim
+   do arquivo, em capítulos (ver CAPÍTULOS). */
+const FONTE = [
   {
     id: 'trabalhos',
     eyebrow: 'Ala 01 · Trabalhos no ar',
@@ -292,7 +294,7 @@ export const ALAS = [
         id: 'cmms', grupo: 'apps', selo: 'Produto da Maintor', titulo: 'Maintor CMMS', categoria: 'Sistema de gestão de manutenção',
         texto: 'Sistema para acompanhar ordens de serviço, programar manutenções preventivas e consultar o histórico das máquinas e o estoque de peças.',
         ...tela('cmms-site'), ...anim('cmms'), w: 5.4,
-        nota: 'Na tela, o site do Maintor CMMS. As telas do sistema estão na porta 05, da Ala 02.',
+        nota: 'Na tela, o site do Maintor CMMS.',
         acao: { href: 'https://maintor.com.br', rotulo: 'Conhecer o sistema', externo: true },
         assunto: 'um sistema de manutenção como o Maintor CMMS',
       },
@@ -436,25 +438,75 @@ export const ALAS = [
   },
 ]
 
-/* As portas da Ala 02 (saguão): os mesmos dados das obras, no formato da sala e do 3D. */
-/* 26/11: a Ala 01 mostra uma SELEÇÃO (pedido do Victor). Quem tem `fora: true` continua aqui, com os dados, mas não
-   entra na home — os links das páginas internas para esses projetos vão para o site deles. Para voltar um projeto ao
-   tour, é só tirar o `fora`. */
-for (const a of ALAS) a.obras = a.obras.filter((o) => !o.fora)
+/* ================================================================
+   03/12/2026 — A HOME EM CAPÍTULOS (pedido do Victor: "em vez de termos destaque direto para os sites dos clientes,
+   eles apareceriam somente no contexto da narrativa, para explicar tudo que fazemos na Maintor").
+   A ordem, aprovada por ele:
+     abertura → "Você conta. A gente constrói." (conversa → proposta → no ar, e o índice dos capítulos)
+     → um capítulo por necessidade, cada um uma ala do corredor:
+         01 Organizar a operação   (o diferencial: Matuura, TRDD e Besten — o quadro vira —, e o Maintor CMMS)
+         02 Vender online          (VOKE WEAR, Bendita)
+         03 Apresentar minha empresa (Studio TechTrainer, Alves & Oliveira)
+         04 Automatizar o atendimento
+         05 Vender com a minha marca (Maintor FIT, SorrIA)
+         06 Atrair novos clientes  (os vídeos feitos para clientes)
+     → como trabalhamos → perguntas → contato.
+   Cada capítulo abre com a FRASE do cliente (o título), o que a gente constrói, a página do serviço e, só então, os
+   projetos no ar como prova. No 3D, a porta daquela necessidade sobe no corredor quando o capítulo começa (antes as seis
+   ficavam juntas num saguão). Os textos são os já aprovados: os das portas e as frases dos grupos de projetos.
+   Os endereços antigos (#site-e-gestao, #lojas-virtuais, #problemas, #obra-p-loja…) continuam chegando ao capítulo certo.
+   ================================================================ */
+for (const a of FONTE) a.obras = a.obras.filter((o) => !o.fora || o.id === 'fit')
+const TODAS = FONTE.flatMap((a) => a.obras)
+const pega = (id, extra) => { const o = TODAS.find((x) => x.id === id); if (!o) throw new Error('obra não encontrada: ' + id); return extra ? { ...o, ...extra } : o }
+const ENTRADA = FONTE.find((a) => a.id === 'problemas')
+const MARKETING = FONTE.find((a) => a.id === 'marketing')
+const doisDig = (n) => String(n).padStart(2, '0')
 
-/* 01/12 → 02/12: a frase que abre a Ala 01.
-   Regra do Victor (02/12): o site mostra SÓ ALGUNS dos projetos, e ninguém precisa saber quantos existem ao todo —
-   então a frase não conta projetos. Diz que é uma seleção e conta só as ferramentas de gestão que estão à vista
-   nela (campo gestao.itens de cada obra): é um número do que o visitante pode abrir aqui, não um total da empresa.
-   Ele é CONTADO, não escrito à mão: muda sozinho quando um projeto entra ou sai da seleção. */
-export const NUMEROS = { ferramentas: ALAS.find((a) => a.id === 'trabalhos').obras.reduce((n, o) => n + (o.gestao?.itens.length || 0), 0) }
-ALAS.find((a) => a.id === 'trabalhos').lead = `Estes são alguns dos projetos que deixamos abertos para visita. Só nesta seleção são ${NUMEROS.ferramentas} ferramentas de gestão feitas sob medida para quem usa: abra uma loja, navegue por um site ou veja o painel que fica por trás.`
+export const CAPITULOS = [
+  { id: 'operacao', porta: 'p-operacao', servico: 'Sistemas sob medida', ponte: GRUPOS.gestao.lead, alias: ['site-e-gestao', 'sistemas'], obras: ['matuura', 'trdd', 'besten', 'cmms'] },
+  { id: 'vender', porta: 'p-loja', servico: 'Lojas virtuais', ponte: GRUPOS.lojas.lead, alias: ['lojas-virtuais', 'projetos-clientes'], obras: ['voke', 'bendita'] },
+  { id: 'empresa', porta: 'p-site', servico: 'Sites', ponte: GRUPOS.sites.lead, alias: ['sites'], obras: ['techtrainer', 'ao'] },
+  { id: 'atendimento', porta: 'p-atend', servico: 'Automação', obras: [] },
+  { id: 'marca', porta: 'p-marca', servico: 'Software próprio', ponte: GRUPOS.apps.lead, alias: ['sistemas-e-aplicativos', 'produtos-maintor'], obras: ['fit', 'sorria'] },
+  { id: 'marketing', porta: 'p-mkt', servico: '3 frentes', ponte: MARKETING.lead, alias: [], obras: ['m-video'] },
+].map((c, k) => {
+  const p = pega(c.porta)
+  // o Maintor FIT entra com as telas do app de um personal de demonstração (as da antiga porta "Minha marca")
+  const obras = c.obras.map((id) => (id === 'fit' ? pega('fit', { fora: false, img: p.img, rolagem: p.rolagem, w: p.w, nota: p.nota }) : pega(id)))
+  return {
+    ...c, num: k + 1, objetivo: p.objetivo, placa: p.placa, frase: p.titulo, texto: p.texto, acao: p.acao, mais: p.mais, assunto: p.assunto, foto: p.foto,
+    alias: [...new Set([...(c.alias || []), 'obra-' + p.id, ...(p.alias || [])])], obras,
+  }
+})
 
-export const PORTAS = ALAS.find((a) => a.id === 'problemas').obras.map((o) => ({
-  ...o,
-  obra: o.id,
-  frase: o.titulo.replace(/[“”]/g, ''),
-  img: `/midia/fotos/${o.foto}-960.webp`,
+/* a frase da abertura dos capítulos. Regra do Victor (02/12): o site mostra SÓ ALGUNS projetos e não conta quantos
+   existem ao todo; conta só as ferramentas de gestão que estão à vista (campo gestao.itens) — muda sozinho. */
+export const NUMEROS = { ferramentas: CAPITULOS.flatMap((c) => c.obras).reduce((n, o) => n + (o.gestao?.itens.length || 0), 0) }
+
+export const ALAS = [
+  {
+    id: 'trabalhos', intro: true, alias: ['problemas'],
+    eyebrow: 'O que fazemos', eyebrowCurto: 'O que fazemos', contagem: `${CAPITULOS.length} caminhos`,
+    titulo: ENTRADA.titulo,
+    lead: `Cada projeto da Maintor começa com uma conversa sobre o que trava o seu dia. A seguir, o que a gente constrói para cada momento, com alguns dos projetos que deixamos abertos para visita: só neles são ${NUMEROS.ferramentas} ferramentas de gestão feitas sob medida para quem usa.`,
+    passos: ENTRADA.passos, outro: ENTRADA.outro,
+    obras: [],
+  },
+  ...CAPITULOS.map((c) => ({
+    id: c.id, num: c.num, capitulo: c, alias: c.alias,
+    eyebrow: `Ala ${doisDig(c.num)} · ${c.objetivo}`, eyebrowCurto: `Ala ${doisDig(c.num)} · ${c.placa}`, contagem: c.servico,
+    titulo: c.frase, lead: c.texto,
+    obras: c.obras,
+  })),
+]
+
+/* As portas: uma por capítulo, no formato da sala e do 3D (a porta sobe no começo do capítulo dela). */
+export const PORTAS = CAPITULOS.map((c) => ({
+  ...pega(c.porta),
+  obra: c.id, capitulo: c.id,
+  frase: c.frase.replace(/[“”]/g, ''),
+  img: `/midia/fotos/${c.foto}-960.webp`,
 }))
 
 /* Mensagem do WhatsApp: a conversa chega dizendo de onde veio e o assunto. */

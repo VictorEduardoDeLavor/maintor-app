@@ -77,7 +77,7 @@ const abrir = async (cfg, antes) => {
     for (const fim = Date.now() + LIMITE; Date.now() < fim;) { await p.waitForTimeout(1500); e = await estado(p, id); const chave = `${e.noQuadro}|${e.t.toFixed(1)}|${e.giro.toFixed(2)}|${e.vFrac.toFixed(3)}`; if (chave === ant && e.estado !== 'carregando') { if (++igual >= 2) return e } else { igual = 0; ant = chave } }
     return e
   }
-  const par = ALAS[0].obras.find((o) => o.id === 'matuura').anim.paradas[0]
+  const par = ALAS.flatMap((a) => a.obras).find((o) => o.id === 'matuura').anim.paradas[0]
   // as mesmas contas do ECO (Exposicao.jsx): site 1,8 + virada 0,4 + 0,45 por parada (alturas de tela); em cada parada a
   // tela SEGURA a primeira metade do trecho e desliza na segunda. kDe(x) = a posição da leitura em que o verso está na
   // parada x; kVira = logo depois do ponto em que o quadro vira

@@ -28,7 +28,6 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { criarBoneco } from './Boneco.js'
-import { GRUPOS } from './obras.js'
 
 // a partir de quanto da primeira tela rolada ele assume (o boneco do corredor sai entre 0,12 e 0,3 — Exposicao.jsx)
 export const COMPANHEIRO_DE = 0.26
@@ -39,12 +38,13 @@ const TEXTO = 'p,h1,h2,h3,h4,h5,li,a,button,label,input,textarea,select,.micro,.
 /* O que ele diz em cada parte (só afirmações que o site já faz naquela parte). A fala é a do bloco de texto que
    está no meio da tela. */
 const FALAS = [
-  ['#trabalhos .ala-cabeca', 'Essa é a Ala 01. Tudo aqui a gente construiu e está no ar.'],
-  [`#${GRUPOS.gestao.id} .grupo-painel`, 'Nenhum desses é só um site. Cada cliente ganhou as ferramentas que precisava: abre o “Por trás” para ver.'],
-  [`#${GRUPOS.lojas.id} .grupo-painel`, 'Loja de verdade: pedido, pagamento e frete rodando. E o painel fica com quem é dono.'],
-  [`#${GRUPOS.sites.id} .grupo-painel`, 'Site bom faz o visitante entender, confiar e chamar.'],
-  [`#${GRUPOS.apps.id} .grupo-painel`, 'Esses sistemas são nossos. A mesma engenharia entra no seu projeto.'],
-  ['#problemas .ala-cabeca', 'Me conta o seu momento: escolhe uma porta que eu te mostro o caminho.'],
+  /* 03/12: uma fala por capítulo (a home ficou em capítulos por necessidade — src/obras.js, CAPÍTULOS) */
+  ['#trabalhos .ala-cabeca', 'Me conta o seu momento: cada capítulo daqui é um jeito de resolver, com projeto no ar para mostrar.'],
+  ['#operacao .ala-cabeca', 'Nenhum desses é só um site. Cada cliente ganhou as ferramentas que precisava: abre o “Por trás” para ver.'],
+  ['#vender .ala-cabeca', 'Loja de verdade: pedido, pagamento e frete rodando. E o painel fica com quem é dono.'],
+  ['#empresa .ala-cabeca', 'Site bom faz o visitante entender, confiar e chamar.'],
+  ['#atendimento .ala-cabeca', 'As perguntas de sempre respondidas sozinhas. Quando precisa, passa para uma pessoa.'],
+  ['#marca .ala-cabeca', 'Esses sistemas são nossos. A mesma engenharia entra no seu projeto.'],
   ['#marketing .ala-cabeca', 'Depois de pronto, precisa aparecer: conteúdo, vídeo e campanha a gente também faz.'],
   ['#como > .wrap', 'Sem mistério: conversa, proposta por escrito e projeto no ar.'],
   ['#perguntas > .wrap', 'Ficou alguma dúvida? As mais comuns estão aqui.'],

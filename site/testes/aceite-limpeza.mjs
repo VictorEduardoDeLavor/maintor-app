@@ -50,23 +50,22 @@ const TELAS = [
 // âncora = primeiro elemento do bloco; leitura/transicao = a que fração da altura da tela fica o topo dele
 const PONTOS = [
   { id: 'abertura', nome: 'Abertura', topo: true },
-  { id: 'ala01', nome: 'Cabeça da Ala 01', ancora: '#trabalhos .regua', secao: 'trabalhos', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
-  // 15/11: a Ala 01 passou a ter três grupos, pelo tipo de projeto
-  { id: 'grupo1', nome: 'Grupo 1 · Site com gestão', ancora: '#site-e-gestao .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
-  { id: 'grupo2', nome: 'Grupo 2 · Lojas virtuais', ancora: '#lojas-virtuais .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
-  { id: 'grupo3', nome: 'Grupo 3 · Sites que geram contato', ancora: '#sites .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
-  { id: 'grupo4', nome: 'Grupo 4 · Sistemas e aplicativos', ancora: '#sistemas-e-aplicativos .grupo-painel', leitura: 0.36, transicao: 0.66, entrada: 0.9 },
-  { id: 'ala02', nome: 'Entrada da Ala 02', ancora: '#problemas .regua', secao: 'problemas', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
-  { id: 'portas', nome: 'Lista das 6 portas', ancora: '#problemas .portas-lista', leitura: 0.2 },
-  { id: 'ala03', nome: 'Cabeça da Ala 03 (Marketing)', ancora: '#marketing .regua', secao: 'marketing', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  // 03/12: a home em capítulos — a abertura "Você conta. A gente constrói." (com o índice) e a cabeça de cada capítulo
+  { id: 'capitulos', nome: 'Abertura dos capítulos', ancora: '#trabalhos .regua', secao: 'trabalhos', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'indice', nome: 'Índice dos 6 capítulos', ancora: '#trabalhos .capitulos-lista', leitura: 0.2 },
+  { id: 'cap01', nome: 'Ala 01 · Organizar a operação', ancora: '#operacao .regua', secao: 'operacao', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'cap02', nome: 'Ala 02 · Vender online', ancora: '#vender .regua', secao: 'vender', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'cap03', nome: 'Ala 03 · Apresentar minha empresa', ancora: '#empresa .regua', secao: 'empresa', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'cap04', nome: 'Ala 04 · Automatizar o atendimento', ancora: '#atendimento .regua', secao: 'atendimento', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'cap05', nome: 'Ala 05 · Vender com a minha marca', ancora: '#marca .regua', secao: 'marca', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
+  { id: 'cap06', nome: 'Ala 06 · Atrair novos clientes', ancora: '#marketing .regua', secao: 'marketing', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'como', nome: 'Como trabalhamos', ancora: '#como .regua', secao: 'como', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'perguntas', nome: 'Perguntas frequentes', ancora: '#perguntas .regua', secao: 'perguntas', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   { id: 'contato', nome: 'Contato', ancora: '#contato .regua', secao: 'contato', leitura: 0.16, transicao: 0.58, entrada: 0.88 },
   // 12/11: obras em leitura (modo VER), uma por trecho — o quadro em foco, a legenda e a barra do guia à vista
   { id: 'obra-voke', nome: 'Obra · VOKE WEAR', ancora: '#obra-voke', centro: true },
   { id: 'obra-cmms', nome: 'Obra · Maintor CMMS', ancora: '#obra-cmms', centro: true },
-  { id: 'obra-p-loja', nome: 'Obra · Porta 01 (Vender online)', ancora: '#obra-p-loja', centro: true },
-  { id: 'obra-p-operacao', nome: 'Obra · Porta 05 (Organizar a operação)', ancora: '#obra-p-operacao', centro: true },
+  { id: 'obra-fit', nome: 'Obra · Maintor FIT', ancora: '#obra-fit', centro: true },
   { id: 'obra-m-video', nome: 'Obra · Conteúdo, tráfego e vídeos', ancora: '#obra-m-video', centro: true },
 ].filter((p) => !arg('pontos') || arg('pontos').split(',').includes(p.id))
 const REFERENCIA = '#obra-voke' // a tela que hoje lê bem: legenda de obra em painel de vidro

@@ -68,10 +68,10 @@ await p.goto(BASE + '/sistemas-sob-medida/', { waitUntil: 'networkidle' });
 ok((await p.locator('a[href="https://maintorfit.com"]').count()) === 1, '/sistemas-sob-medida/ tem o Maintor FIT');
 ok((await p.locator('a[href="/automacao-de-atendimento/"]').count()) >= 1, '/sistemas-sob-medida/ ainda leva à automação');
 
-// home: a obra do sistema para revender leva à página e ao guia
+// home (03/12, em capítulos): o capítulo "Vender com a minha marca" leva à página e ao guia
 await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-const hl = await p.evaluate(() => [...document.querySelectorAll('#obra-p-marca a')].map((a) => a.getAttribute('href')));
-ok(hl.includes('/sistema-para-revender/') && hl.includes('/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/'), `home: obra do sistema para revender com os links (${hl.join(', ')})`);
+const hl = await p.evaluate(() => [...document.querySelectorAll('#marca .capitulo-acoes a')].map((a) => a.getAttribute('href')));
+ok(hl.includes('/sistema-para-revender/') && hl.includes('/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/'), `home: o capítulo do sistema para revender com os links (${hl.join(', ')})`);
 
 // /links/ v3
 await p.goto(BASE + '/links/', { waitUntil: 'networkidle' });

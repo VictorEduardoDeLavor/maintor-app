@@ -75,7 +75,7 @@ const ver = async (p) => { const d = await p.evaluate(LER); if (d.emCena > 0.5 &
     ok(!d.comp, `${id}: o companheiro não aparece junto`)
   }
   // 3. título em leitura: ele fica, na faixa da direita, e fala daquela parte
-  for (const sel of ['#problemas .ala-cabeca', '#perguntas > .wrap']) {
+  for (const sel of ['#atendimento .ala-cabeca', '#perguntas > .wrap']) {
     await rolar(p, titulo(sel))
     await p.waitForFunction(() => document.documentElement.classList.contains('lendo'), null, { timeout: 90000 }).catch(() => {})
     await p.waitForTimeout(ESPERA)
@@ -83,7 +83,7 @@ const ver = async (p) => { const d = await p.evaluate(LER); if (d.emCena > 0.5 &
     ok(d.emCena > 0.9 && !d.comp, `computador, título em leitura (${sel}): ele continua no corredor e o companheiro não entra (em cena ${d.emCena.toFixed(2)})`)
     ok(d.altPx >= 180 && d.cab.y > 60 && d.pe.y <= 900 + 4 && d.pe.x - d.meia > 1440 * 0.5 && d.pe.x + d.meia < 1440, `computador, título em leitura (${sel}): inteiro na tela, na metade livre da direita, com ${Math.round(d.altPx)} px (x ${Math.round(d.pe.x)}, da cabeça ${Math.round(d.cab.y)} aos pés ${Math.round(d.pe.y)})`)
   }
-  await rolar(p, titulo('#problemas .ala-cabeca'))
+  await rolar(p, titulo('#atendimento .ala-cabeca'))
   await p.waitForFunction(() => window.__companheiro?.balao(), null, { timeout: 90000 }).catch(() => {})
   d = await ver(p)
   ok(d.balao && d.emCena > 0.9, 'computador, título em leitura: a fala daquela parte aparece num balão ao lado dele')
@@ -95,7 +95,7 @@ const ver = async (p) => { const d = await p.evaluate(LER); if (d.emCena > 0.5 &
 {
   const { c, p, erros } = await abrir({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   // 4. o companheiro fixo no canto, do começo ao fim
-  const paradas = [['entre dois trabalhos', fimDe('obra-matuura', 0.985)], ['legenda aberta', leitura('obra-trdd')], ['título em leitura', titulo('#problemas .ala-cabeca')], ['perguntas', titulo('#perguntas > .wrap')], ['contato', titulo('#contato > .wrap')]]
+  const paradas = [['entre dois trabalhos', fimDe('obra-matuura', 0.985)], ['legenda aberta', leitura('obra-trdd')], ['título em leitura', titulo('#atendimento .ala-cabeca')], ['perguntas', titulo('#perguntas > .wrap')], ['contato', titulo('#contato > .wrap')]]
   const caixas = []
   for (const [nome, onde] of paradas) {
     await rolar(p, onde); await p.waitForTimeout(ESPERA * 0.6)

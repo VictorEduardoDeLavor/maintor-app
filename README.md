@@ -52,6 +52,23 @@ e tokens de movimento. Nada de valor mágico fora dele.
 seção não renderiza.** Nunca preencher com exemplo ou texto fictício: só
 entra prova real e autorizada.
 
+## A home em capítulos
+
+Desde 03/12 a home conta o que a Maintor faz, uma necessidade por vez, e os
+projetos aparecem só como exemplo dentro de cada capítulo (pedido do Victor:
+nada de destaque direto para os sites dos clientes). A ordem: a abertura, "Você
+conta. A gente constrói." (os três passos e o índice), seis capítulos
+(Organizar a operação, Vender online, Apresentar minha empresa, Automatizar o
+atendimento, Vender com a minha marca, Atrair novos clientes) e, por fim, como
+trabalhamos, perguntas e contato. Tudo sai de `CAPITULOS`, no fim de
+`site/src/obras.js`: o título de cada capítulo é a frase do cliente; depois
+vêm o que a gente constrói, a página do serviço e os projetos no ar. No 3D, a
+porta de cada necessidade sobe no corredor logo depois da cabeça do capítulo
+dela (antes as seis ficavam juntas num saguão). O menu segue os mesmos
+capítulos e não lista clientes pelo nome. Os endereços antigos
+(`#site-e-gestao`, `#lojas-virtuais`, `#problemas`, `#obra-p-loja`…) continuam
+chegando ao capítulo certo.
+
 ## O ecossistema dos projetos "Site com gestão"
 
 Matuura, TRDD e Besten não são só sites: cada um tem as ferramentas de gestão

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { ALAS, GRUPOS, msgWhats, alvoLeitura } from './obras.js'
+import { ALAS, msgWhats, alvoLeitura } from './obras.js'
 
 /* ================================================================
    GUIA DA EXPOSIÇÃO (05/11/2026) — o visitante nunca fica perdido.
@@ -11,23 +11,20 @@ import { ALAS, GRUPOS, msgWhats, alvoLeitura } from './obras.js'
      clicar num ponto vai direto à obra
    · converter na hora: "Quero algo assim" abre o WhatsApp dizendo qual
      obra a pessoa viu (10/11: o assunto de cada obra vem de obras.js)
-   Na Ala 01 o guia mostra o grupo (clientes ou produtos da Maintor), e o
-   mapa separa os dois grupos — a categoria atual fica sempre à vista.
+   03/12: com a home em capítulos, o guia mostra o capítulo ("Ala 01 · Organizar a operação — 2 de 4"); o mapa tem
+   um grupo de pontos por capítulo com projetos.
    Some na entrada, no contato e enquanto a abertura roda.
    ================================================================ */
 
 const WHATS = 'https://wa.me/5511946610634'
 
 export default function Guia({ lenisRef, ativo }) {
-  const obras = useMemo(() => ALAS.flatMap((ala, ia) => ala.obras.map((o, io) => {
-    // dentro de um grupo (Ala 01), a contagem é do grupo: "2 de 3" nos projetos para clientes
-    const doGrupo = o.grupo ? ala.obras.filter((x) => x.grupo === o.grupo) : ala.obras
-    return {
-      ...o, ala: ala.id, ia, io: doGrupo.indexOf(o), nAla: doGrupo.length,
-      nomeAla: o.grupo ? GRUPOS[o.grupo].titulo : ala.eyebrow.replace(/^Ala \d+ · /, ''),
-      curto: o.objetivo || o.titulo.replace(/[“”]/g, ''),
-    }
-  })), [])
+  const ALAS_COM = ALAS.filter((a) => a.obras.length) // a abertura dos capítulos (e um capítulo sem quadro) não entram
+  const obras = useMemo(() => ALAS_COM.flatMap((ala) => ala.obras.map((o, io) => ({
+    ...o, ala: ala.id, num: ala.num, io, nAla: ala.obras.length,
+    nomeAla: ala.eyebrow.replace(/^Ala \d+ · /, ''),
+    curto: o.objetivo || o.titulo.replace(/[“”]/g, ''),
+  }))), [])
   const [atual, setAtual] = useState(-1)
   const [naFaixa, setNaFaixa] = useState(false) // a rolagem está entre a Ala 01 e o processo
   /* 11/11 (limpeza visual): a barra só aparece quando há uma OBRA EM FOCO — nunca na abertura nem nas
@@ -108,26 +105,24 @@ export default function Guia({ lenisRef, ativo }) {
       <button type="button" className="guia-seta" onClick={() => irPara(atual - 1)} disabled={atual === 0} aria-label="Obra anterior" tabIndex={visivel ? 0 : -1}>‹</button>
       <div className="guia-meio">
         <div className="guia-onde" aria-live="polite">
-          <span className="micro">Ala {o.ia + 1} · {o.nomeAla}</span>
+          <span className="micro">Ala {String(o.num).padStart(2, '0')} · {o.nomeAla}</span>
           <b>{o.curto}</b>
           <span className="guia-conta">{o.io + 1} de {o.nAla}</span>
         </div>
         <div className="guia-mapa" role="list">
-          {ALAS.map((ala, ia) => (
+          {ALAS_COM.map((ala, ia) => (
             <span className="guia-ala" role="listitem" key={ala.id}>
               {ala.obras.map((ob, k) => {
                 const i = obras.findIndex((x) => x.id === ob.id)
                 const x = obras[i]
                 return (
                   <Fragment key={ob.id}>
-                    {/* na Ala 01, um traço curto separa clientes de produtos */}
-                    {k > 0 && ob.grupo && ob.grupo !== ala.obras[k - 1].grupo && <i className="guia-grupo" aria-hidden="true" />}
                     <button type="button" className={`guia-ponto${i === atual ? ' atual' : i < atual ? ' visto' : ''}`}
                       onClick={() => irPara(i)} aria-label={`Ir para ${x.curto} (${x.nomeAla})`} tabIndex={visivel ? 0 : -1} />
                   </Fragment>
                 )
               })}
-              {ia < ALAS.length - 1 && <i aria-hidden="true" />}
+              {ia < ALAS_COM.length - 1 && <i aria-hidden="true" />}
             </span>
           ))}
         </div>

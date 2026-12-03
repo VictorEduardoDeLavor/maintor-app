@@ -37,14 +37,16 @@ const BOTAO = '#trabalhos .modo-troca button' // 03/12: a troca também está no
   const lista = await p.evaluate((sel) => ({
     sem3d: document.documentElement.classList.contains('sem-3d'), abertura: document.documentElement.classList.contains('com-abertura'),
     canvas: document.querySelectorAll('canvas').length, hash: location.hash, modo: localStorage.getItem('flow.modo'),
-    obras: document.querySelectorAll('article.obra').length, portas: document.querySelectorAll('.portas-lista button').length,
+    obras: document.querySelectorAll('article.obra').length, portas: document.querySelectorAll('.capitulos-lista a.porta-btn:not(.porta-outro)').length,
     perguntas: document.querySelectorAll('#perguntas details, #perguntas .pergunta').length, form: !!document.querySelector('.form-flow'),
     imagens: [...document.querySelectorAll('article.obra img')].length, botao: document.querySelector(sel)?.textContent || '',
     largura: document.documentElement.scrollWidth, topo: document.getElementById('trabalhos')?.getBoundingClientRect().top,
   }), BOTAO)
   ok(lista.sem3d && !lista.abertura && lista.canvas === 0 && lista.modo === 'lista', `o clique leva à página em lista: sem canvas, sem abertura, escolha guardada (${lista.canvas} canvas)`)
   ok(!baixados.some((u) => DO_3D.test(u)), `em lista nenhum arquivo do tour é baixado (${baixados.filter((u) => DO_3D.test(u)).map((u) => u.split('/').pop()).join(', ') || 'nenhum'})`)
-  ok(lista.obras === 16 && lista.portas === 6 && lista.form && lista.imagens >= 16, `em lista está tudo lá: ${lista.obras} obras com imagem, ${lista.portas} portas, formulário`)
+  // 03/12: a home em capítulos — os projetos da seleção e o índice dos 6 capítulos (as portas viraram capítulos)
+  const nObras = (await import('../src/obras.js')).ALAS.reduce((n, a) => n + a.obras.length, 0)
+  ok(lista.obras === nObras && lista.portas === 6 && lista.form && lista.imagens >= nObras, `em lista está tudo lá: ${lista.obras} obras com imagem (de ${nObras}), o índice com ${lista.portas} capítulos, formulário`)
   ok(lista.hash === '#trabalhos' && Math.abs(lista.topo) < 400, `a pessoa continua nos projetos (${lista.hash}, topo da ala a ${Math.round(lista.topo)} px)`)
   ok(lista.largura <= 390, `em lista não há rolagem lateral (${lista.largura})`)
   ok(/Voltar ao tour 3D/.test(lista.botao), `em lista o botão oferece a volta ("${lista.botao.trim()}")`)

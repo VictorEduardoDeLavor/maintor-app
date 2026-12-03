@@ -9,8 +9,8 @@
 
    Agora: quatro grupos + Contato, iguais em todo lugar. Cada grupo abre
    o mesmo painel, com tudo o que existe no site:
-   · Projetos       o tour — os 12 trabalhos no ar, por tipo, e o case
-   · O que fazemos  cada coisa que a gente constrói, pelo objetivo de quem compra
+   · O que fazemos  (03/12) os capítulos da home, por necessidade, com as páginas de cada serviço
+                    (até 03/12 havia antes um grupo "Projetos", com os clientes pelo nome)
    · Marketing      as três frentes de divulgação
    · Guias          o que ler antes de decidir, e como é trabalhar com a gente
 
@@ -23,66 +23,15 @@
 export const WHATS_NUMERO = '5511946610634'
 
 export const MENU = [
+  /* 03/12 (pedido do Victor: os clientes aparecem só dentro da narrativa, não em destaque): saiu o grupo "Projetos",
+     que listava os clientes pelo nome. "O que fazemos" segue os capítulos da home (src/obras.js, CAPÍTULOS) — cada
+     coluna leva ao capítulo e às páginas do serviço; os projetos aparecem lá, como exemplo. */
   {
-    id: 'projetos', rotulo: 'Projetos', href: '/#trabalhos',
-    titulo: 'O tour pelos projetos no ar',
-    colunas: [
-      {
-        // 25/11: o tour abre com os projetos de site + gestão (Matuura, TRDD, Besten)
-        titulo: 'Site com gestão', href: '/#site-e-gestao',
-        links: [
-          { href: '/#trabalhos', rotulo: 'Começar o tour', nota: 'Os projetos selecionados, um a um' },
-          { href: '/#obra-matuura', rotulo: 'Matuura Seguros', nota: 'Corretora: site, central e área do cliente' },
-          { href: '/#obra-trdd', rotulo: 'TRDD Records', nota: 'Gravadora: site e painel da equipe' },
-          { href: '/#obra-besten', rotulo: 'Besten Consultoria', nota: 'Site e portal interno' },
-        ],
-      },
-      {
-        titulo: 'Lojas virtuais', href: '/#lojas-virtuais',
-        links: [
-          { href: '/casos/voke-wear/', rotulo: 'Case VOKE WEAR', nota: 'A loja por dentro, do pedido à entrega' },
-          { href: '/#obra-voke', rotulo: 'VOKE WEAR', nota: 'Moda fitness' },
-          { href: '/#obra-bendita', rotulo: 'Bendita Acessórios', nota: 'Semijoias' },
-        ],
-      },
-      {
-        titulo: 'Sites que geram contato', href: '/#sites',
-        links: [
-          { href: '/#obra-techtrainer', rotulo: 'Studio TechTrainer', nota: 'Studio de personal, com agendamento' },
-          { href: '/#obra-ao', rotulo: 'Alves & Oliveira', nota: 'Clínica odontológica' },
-        ],
-      },
-      {
-        titulo: 'Sistemas e aplicativos', href: '/#sistemas-e-aplicativos',
-        links: [
-          { href: '/#obra-sorria', rotulo: 'SorrIA', nota: 'Clínicas odontológicas' },
-          { href: '/#obra-cmms', rotulo: 'Maintor CMMS', nota: 'Manutenção' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'fazemos', rotulo: 'O que fazemos', href: '/#problemas',
+    id: 'fazemos', rotulo: 'O que fazemos', href: '/#trabalhos',
     titulo: 'O que a gente constrói',
     colunas: [
       {
-        titulo: 'Para vender', href: '/#obra-p-loja',
-        links: [
-          { href: '/loja-virtual/', rotulo: 'Loja virtual', nota: 'Catálogo, Pix, cartão e frete' },
-          { href: '/loja-no-instagram/', rotulo: 'Loja no Instagram', nota: 'Produtos marcados nos posts' },
-          { href: '/loja-virtual-moda-fitness/', rotulo: 'Loja de moda fitness', nota: 'Para marcas do nicho' },
-        ],
-      },
-      {
-        titulo: 'Para se apresentar e atender', href: '/#obra-p-site',
-        links: [
-          { href: '/sites/', rotulo: 'Site institucional', nota: 'Rápido no celular, com caminho até o contato' },
-          { href: '/site-para-clinica-odontologica/', rotulo: 'Site para clínica odontológica', nota: 'O primeiro atendimento da clínica' },
-          { href: '/automacao-de-atendimento/', rotulo: 'Automação de atendimento', nota: 'WhatsApp e e-mail respondendo' },
-        ],
-      },
-      {
-        titulo: 'Para organizar a operação', href: '/#obra-p-operacao',
+        titulo: 'Organizar a operação', href: '/#operacao',
         links: [
           { href: '/sistemas-sob-medida/', rotulo: 'Sistemas sob medida', nota: 'Manutenção, RH, processos' },
           { href: '/para-consultorias/', rotulo: 'Para consultorias', nota: 'Portal e sistema para os seus clientes' },
@@ -90,7 +39,29 @@ export const MENU = [
         ],
       },
       {
-        titulo: 'Para vender com a sua marca', href: '/#obra-p-marca',
+        titulo: 'Vender online', href: '/#vender',
+        links: [
+          { href: '/loja-virtual/', rotulo: 'Loja virtual', nota: 'Catálogo, Pix, cartão e frete' },
+          { href: '/loja-no-instagram/', rotulo: 'Loja no Instagram', nota: 'Produtos marcados nos posts' },
+          { href: '/loja-virtual-moda-fitness/', rotulo: 'Loja de moda fitness', nota: 'Para marcas do nicho' },
+          { href: '/casos/voke-wear/', rotulo: 'Case: uma loja por dentro', nota: 'Do pedido à entrega' },
+        ],
+      },
+      {
+        titulo: 'Apresentar minha empresa', href: '/#empresa',
+        links: [
+          { href: '/sites/', rotulo: 'Site institucional', nota: 'Rápido no celular, com caminho até o contato' },
+          { href: '/site-para-clinica-odontologica/', rotulo: 'Site para clínica odontológica', nota: 'O primeiro atendimento da clínica' },
+        ],
+      },
+      {
+        titulo: 'Automatizar o atendimento', href: '/#atendimento',
+        links: [
+          { href: '/automacao-de-atendimento/', rotulo: 'Automação de atendimento', nota: 'WhatsApp e e-mail respondendo' },
+        ],
+      },
+      {
+        titulo: 'Vender com a minha marca', href: '/#marca',
         links: [
           { href: '/sistema-para-revender/', rotulo: 'Software com a sua marca', nota: 'O seu método vira um sistema' },
           { href: '/sistema-para-revender/app-para-personal-trainer/', rotulo: 'App para personal trainer', nota: 'Treino no seu nome' },
@@ -114,7 +85,7 @@ export const MENU = [
       {
         titulo: 'Veja no tour',
         links: [
-          { href: '/#obra-m-video', rotulo: 'Vídeos de clientes', nota: 'Studio TechTrainer e Bendita' },
+          { href: '/#marketing', rotulo: 'Vídeos feitos para clientes', nota: 'No capítulo Atrair novos clientes' },
         ],
       },
     ],

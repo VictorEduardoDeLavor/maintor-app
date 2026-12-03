@@ -12,7 +12,7 @@ import Fio from './Fio.jsx'
 // a exposição 3D (home como galeria) baixa depois do primeiro paint
 const Exposicao = lazy(() => import('./Exposicao.jsx'))
 const Companheiro = lazy(() => import('./Companheiro.jsx')) // 26/11: o boneco que acompanha a visita, num canto fixo
-import { ALAS, GRUPOS, PORTAS, imagemHD, msgWhats, alvoLeitura } from './obras.js'
+import { ALAS, CAPITULOS, PORTAS, imagemHD, msgWhats, alvoLeitura } from './obras.js'
 import Guia from './Guia.jsx'
 import { MENU, MENU_CONTATO } from './menu.js'
 
@@ -447,7 +447,7 @@ export default function App() {
 
   const entrarPorta = (k) => {
     if (expor) { setSala(k); return }
-    const el = document.getElementById(`obra-${PORTAS[k].obra}`)
+    const el = document.getElementById(PORTAS[k].capitulo) // 03/12: sem 3D, a porta leva ao capítulo dela
     if (!el) return
     if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -40 })
     else el.scrollIntoView()
@@ -455,7 +455,7 @@ export default function App() {
   /* 15/11 — "Começar o tour": leva ao primeiro projeto em posição de leitura; a barra do guia aparece ali, com
      as setas para seguir de obra em obra. Vale para o botão da abertura e para o balão do boneco, no 3D. */
   const iniciarTour = useCallback(() => {
-    const el = document.getElementById(`obra-${ALAS[0].obras[0].id}`)
+    const el = document.getElementById(`obra-${ALAS.flatMap((a) => a.obras)[0].id}`) // 03/12: a abertura dos capítulos não tem quadro
     if (!el) return
     const alvo = alvoLeitura(el)
     if (lenisRef.current) lenisRef.current.scrollTo(alvo, { duration: 2.4, easing: (t) => 1 - Math.pow(1 - t, 3) })
@@ -672,25 +672,34 @@ export default function App() {
         {!expor && <Marquee />}
 
         {/* ============ AS ALAS — cada obra se solta da parede quando a legenda dela está na tela ============ */}
+        {/* 03/12 — a home em CAPÍTULOS (src/obras.js, CAPÍTULOS): a abertura "Você conta. A gente constrói." com o índice,
+            e um capítulo por necessidade — a frase do cliente, o que a gente constrói, a página do serviço e, por último,
+            os projetos no ar como prova. Com o 3D, a cabeça de cada capítulo é mais alta: é o palco da porta dele. */}
         {ALAS.map((ala) => {
-          let grupoAtual = null
+          const cap = ala.capitulo
           return (
-            <section className="cena cena-ala" id={ala.id} key={ala.id}>
-              <div className={`wrap ala-cabeca${ala.id === 'problemas' ? ' saguao' : ''}`}>
+            <section className={`cena cena-ala${cap ? ' cena-capitulo' : ''}`} id={ala.id} key={ala.id}>
+              {/* endereços antigos (#site-e-gestao, #lojas-virtuais, #problemas, #obra-p-loja…) chegam aqui */}
+              {ala.alias?.map((id) => <span key={id} id={id} className="ancora-antiga" aria-hidden="true" />)}
+              <div className={`wrap ala-cabeca${cap && expor ? ' saguao' : ''}${cap ? ' capitulo-cabeca' : ''}`}>
                 <Regua esquerda={ala.eyebrow} direita={ala.contagem} esquerdaCurta={ala.eyebrowCurto} />
-                <h2 className="titulo-cena serif" data-palavras><Palavras texto={ala.titulo} /></h2>
-                <p className="corpo-apoio" data-reveal>{ala.lead}</p>
+                <h2 className={`titulo-cena serif${cap ? ' titulo-frase' : ''}`} data-palavras><Palavras texto={ala.titulo} /></h2>
+                <p className="corpo-apoio" data-reveal>{cap ? <><b>O que a gente constrói:</b> {ala.lead}</> : ala.lead}</p>
+                {cap && (
+                  <div className="capitulo-acoes" data-reveal>
+                    {cap.acao && <a className="btn btn-fino" href={cap.acao.href}>{cap.acao.rotulo} →</a>}
+                    {/* links de apoio da necessidade (uma página ou um guia: "Ver para consultorias", "Guia do modelo comercial") */}
+                    {(cap.mais || []).filter((l) => l.apoio).map((l) => <a key={l.href} className="link-mostarda" href={l.href}>{l.rotulo} →</a>)}
+                    <a className="link-mostarda" href={whatsDe(cap.assunto)} target="_blank" rel="noopener">Conversar sobre isso ↗</a>
+                  </div>
+                )}
+                {cap?.ponte && ala.obras.length > 0 && (
+                  <p className="capitulo-ponte" data-reveal><span className="micro">Já no ar</span>{cap.ponte}</p>
+                )}
                 {ala.passos && (
                   <ol className="ala-passos" data-reveal>
                     {ala.passos.map((p, k) => <li key={p.rot}><i aria-hidden="true">{k + 1}</i><b>{p.rot}</b><span>{p.val}</span></li>)}
                   </ol>
-                )}
-                {ala.id === 'trabalhos' && (
-                  <nav className="grupos-atalhos" aria-label="Grupos de projetos">
-                    {Object.values(GRUPOS).map((g) => (
-                      <a key={g.id} href={`#${g.id}`} className="porta-btn">{g.titulo} <i aria-hidden="true">↓</i></a>
-                    ))}
-                  </nav>
                 )}
                 {ala.id === 'trabalhos' && (expor || emLista) && (
                   <p className="modo-troca">
@@ -699,24 +708,21 @@ export default function App() {
                       : <button type="button" className="link-mostarda" onClick={() => trocarModo(false)}>Você está vendo em lista. Voltar ao tour 3D →</button>}
                   </p>
                 )}
-                {ala.id === 'problemas' && (
-                  <nav className="portas-lista" aria-label="Portas: escolha a sua necessidade">
-                    <span className="micro">{expor ? 'Qual é o seu momento? Escolha aqui ou nas portas, logo à frente' : 'Qual é o seu momento?'}</span>
+                {ala.intro && (
+                  <nav className="portas-lista capitulos-lista" aria-label="Os capítulos: escolha a sua necessidade">
+                    <span className="micro">Qual é o seu momento?</span>
                     <div>
-                      {PORTAS.map((p, k) => (
-                        <button type="button" key={p.obra} className="porta-btn" onClick={() => entrarPorta(k)}>
-                          <i aria-hidden="true">{String(k + 1).padStart(2, '0')}</i>{p.objetivo}
-                        </button>
+                      {CAPITULOS.map((c) => (
+                        <a key={c.id} href={`#${c.id}`} className="porta-btn"><i aria-hidden="true">{String(c.num).padStart(2, '0')}</i>{c.objetivo}</a>
                       ))}
-                      {/* quem não se vê em nenhuma porta: conta do próprio jeito, direto no WhatsApp */}
+                      {/* quem não se vê em nenhum capítulo: conta do próprio jeito, direto no WhatsApp */}
                       <a className="porta-btn porta-outro" href={whatsDe(ala.outro.assunto)} target="_blank" rel="noopener">{ala.outro.rotulo} <i aria-hidden="true">↗</i></a>
                     </div>
                   </nav>
                 )}
               </div>
               {ala.obras.map((o, i) => {
-                const grupo = o.grupo && o.grupo !== grupoAtual ? GRUPOS[(grupoAtual = o.grupo)] : null
-                const Titulo = o.grupo ? 'h4' : 'h3' // na Ala 01 o título do grupo é o h3
+                const Titulo = 'h3' // o h2 é a frase do capítulo
                 const lnk = (l, cls) => (l.whats
                   ? <a key="whats" className={cls} href={whatsDe(o.assunto)} target="_blank" rel="noopener">{l.rotulo} ↗</a>
                   : l.externo
@@ -724,19 +730,6 @@ export default function App() {
                   : <a key={l.href} className={cls} href={l.href}>{l.rotulo} {l.href.startsWith('#') ? '↓' : '→'}</a>)
                 return (
                   <Fragment key={o.id}>
-                    {grupo && (
-                      <div className="obra-grupo" id={grupo.id}>
-                        {/* âncora antiga do grupo (links já compartilhados continuam chegando aqui) */}
-                        {grupo.alias && <span id={grupo.alias} className="ancora-antiga" aria-hidden="true" />}
-                        <div className="wrap">
-                          <div className="grupo-painel">
-                            <span className="micro">Grupo {Object.values(GRUPOS).indexOf(grupo) + 1} de {Object.keys(GRUPOS).length}</span>
-                            <h3 className="serif">{grupo.titulo}</h3>
-                            <p>{grupo.lead}</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
                     <article className={`obra${i % 2 ? ' obra-dir' : ''}`} id={`obra-${o.id}`} data-img={o.img} data-img-hd={imagemHD(o.img)} data-w={o.w} data-lado={i % 2 ? 1 : -1}
                       data-rolagem={o.rolagem?.base} data-rolagem-modo={o.rolagem?.modo} data-rolagem-n={o.rolagem?.n}
                       data-anim={o.anim?.base} data-anim-parte={o.anim?.parte} data-anim-salto={o.anim?.salto?.join(',')}
@@ -972,7 +965,7 @@ export default function App() {
         const p = PORTAS[sala]
         return (
           <aside className="sala-painel" aria-label={`Porta ${sala + 1}: ${p.objetivo}`} key={sala}>
-            <span className="micro">Porta {String(sala + 1).padStart(2, '0')} de {String(PORTAS.length).padStart(2, '0')} · {p.objetivo}</span>
+            <span className="micro">Ala {String(sala + 1).padStart(2, '0')} de {String(PORTAS.length).padStart(2, '0')} · {p.objetivo}</span>
             <h2 className="serif" tabIndex={-1} ref={salaTituloRef}>“{p.frase}”</h2>
             <p className="sala-solucao"><b>O que a gente constrói:</b> {p.texto}</p>
             <div className="sala-ctas">
@@ -982,10 +975,10 @@ export default function App() {
                 : <a key={l.href} className="link-mostarda" href={l.href}>{l.rotulo} →</a>))}
             </div>
             <div className="sala-nav">
-              <button type="button" className="sala-voltar" onClick={() => setSala(null)}>← Voltar ao saguão</button>
+              <button type="button" className="sala-voltar" onClick={() => setSala(null)}>← Voltar ao corredor</button>
               <span>
-                <button type="button" className="guia-seta" aria-label="Porta anterior" onClick={() => setSala((sala - 1 + PORTAS.length) % PORTAS.length)}>‹</button>
-                <button type="button" className="guia-seta" aria-label="Próxima porta" onClick={() => setSala((sala + 1) % PORTAS.length)}>›</button>
+                <button type="button" className="guia-seta" aria-label="Ala anterior" onClick={() => setSala((sala - 1 + PORTAS.length) % PORTAS.length)}>‹</button>
+                <button type="button" className="guia-seta" aria-label="Próxima ala" onClick={() => setSala((sala + 1) % PORTAS.length)}>›</button>
               </span>
             </div>
           </aside>

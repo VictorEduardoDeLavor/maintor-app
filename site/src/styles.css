@@ -1310,7 +1310,7 @@ html.expo-pronta .obra[data-rolagem] { min-height: 190vh; }
 /* 03/12: tudo mais lento — site 1,8 + virada 0,4 + 0,45 por parada (ver ECO). 1,02 telas para chegar e sair. */
 html.expo-pronta .obra[data-anim-paradas] { min-height: calc(300vh + var(--paradas, 5) * 45vh); }
 /* 03/12: as outras obras da Ala 01 com tela que rola: o dobro de rolagem para o site passar (eram 190vh) */
-html.expo-pronta #trabalhos .obra[data-rolagem]:not([data-anim-paradas]) { min-height: 280vh; }
+html.expo-pronta .cena-capitulo .obra[data-rolagem]:not([data-anim-paradas]) { min-height: 280vh; }
 /* com o verso à mostra, o bloco "Por trás do site" da legenda acende: é dele que o quadro está falando */
 html.expo-pronta .obra .obra-gestao { transition: border-color .5s ease, box-shadow .5s ease, background-color .5s ease; }
 html.expo-pronta .obra.no-verso .obra-gestao { border-color: var(--mostarda); background: rgba(9, 27, 27, .82); box-shadow: 0 0 0 1px rgba(212, 165, 116, .45), 0 0 34px rgba(212, 165, 116, .2); }
@@ -1541,6 +1541,15 @@ html.com-abertura #canvas-root { animation: none; }
 /* Ala 01: atalhos para os dois grupos e o cabeçalho de cada grupo */
 .grupos-atalhos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s4); }
 .grupos-atalhos .porta-btn { text-decoration: none; }
+/* 03/12 — capítulos: o título é a FRASE do cliente (entre aspas), um pouco menor que um título de seção; depois o
+   que a gente constrói, as ações (página do serviço e conversa) e a ponte para os projetos no ar */
+.capitulos-lista .porta-btn { text-decoration: none; }
+h2.titulo-cena.titulo-frase { font-size: clamp(30px, 4.2vw, 56px); line-height: 1.08; max-width: 22ch; }
+.capitulo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: var(--s3); }
+.capitulo-acoes .link-mostarda { min-height: 44px; display: inline-flex; align-items: center; }
+.capitulo-ponte { margin: var(--s4) 0 0; max-width: 62ch; font-size: 15px; line-height: 1.55; color: var(--cinza-claro); }
+.capitulo-ponte .micro { display: block; margin-bottom: 6px; color: var(--mostarda); }
+@media (max-width: 820px) { h2.titulo-cena.titulo-frase { font-size: clamp(26px, 7.4vw, 34px); } }
 /* troca entre o tour 3D e a página em lista (30/11): um link discreto sob os atalhos, com alvo de toque de 44 px */
 .modo-troca { margin: var(--s2) 0 0; }
 .modo-troca button { min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; font: inherit; font-size: 14px; color: var(--mostarda); cursor: pointer; text-align: left; }

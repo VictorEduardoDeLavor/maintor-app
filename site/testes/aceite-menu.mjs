@@ -1,6 +1,7 @@
 // Aceite do MENU DO SITE e do PRÓXIMO PASSO (15/11/2026). Fonte única: src/menu.js.
 //   1. as 22 páginas internas com cabeçalho usam o mesmo menu da home: 4 grupos + Contato, a marca em imagem
-//   2. o painel lista TODAS as páginas do site e os 9 projetos da seleção (nada escondido); a página atual vem marcada
+//   2. o painel lista TODAS as páginas do site e leva a cada capítulo da home; a página atual vem marcada
+//      (03/12, pedido do Victor: os clientes aparecem só dentro da narrativa — o menu não os lista pelo nome)
 //   3. cada página guarda o WhatsApp dela (mensagem pronta própria) no cabeçalho
 //   4. o painel abre pelo grupo (computador) e pelo botão (celular), fecha com Esc e devolve a rolagem
 //   5. toda página tem o bloco "Veja funcionando" antes da chamada final, com projetos do tour e o passo seguinte;
@@ -12,7 +13,7 @@
 // Uso (na pasta site/, depois de `npm run build`, com o dist servido em :4175): node testes/aceite-menu.mjs
 import { chromium } from 'file:///C:/Users/victo/AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs'
 import { MENU, TRILHAS } from '../src/menu.js'
-import { ALAS } from '../src/obras.js'
+import { ALAS, CAPITULOS } from '../src/obras.js'
 
 const BASE = process.env.BASE || 'http://localhost:4175'
 const R = []; let falhas = 0
@@ -25,8 +26,11 @@ const b = await chromium.launch({ executablePath: 'C:/Users/victo/AppData/Local/
 // a fonte: todas as páginas no menu, todos os projetos no menu
 const foraMenu = PAGINAS.filter((p) => !linksMenu.includes(p))
 ok(foraMenu.length === 0, `fonte: as ${PAGINAS.length} páginas internas estão no menu${foraMenu.length ? ' — fora: ' + foraMenu.join(', ') : ''}`)
-const projFora = [...obras].filter((o) => o.startsWith('/#obra-') && ALAS[0].obras.some((x) => '/#obra-' + x.id === o) && !linksMenu.includes(o))
-ok(projFora.length === 0, `fonte: os ${ALAS[0].obras.length} projetos da Ala 01 estão no menu${projFora.length ? ' — fora: ' + projFora.join(', ') : ''}`)
+const colunas = MENU.flatMap((g) => g.colunas.map((c) => c.href)).filter(Boolean)
+const capFora = CAPITULOS.filter((c) => !colunas.includes('/#' + c.id) && !MENU.some((g) => g.href === '/#' + c.id)).map((c) => c.id)
+ok(capFora.length === 0, `fonte: os ${CAPITULOS.length} capítulos da home têm entrada no menu${capFora.length ? ' — fora: ' + capFora.join(', ') : ''}`)
+const clientes = linksMenu.filter((l) => /^\/#obra-/.test(l))
+ok(clientes.length === 0, `fonte: o menu não lista projetos pelo nome — eles aparecem nos capítulos (${clientes.join(', ') || 'nenhum'})`)
 
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage()
 const erros = []; p.on('pageerror', (e) => erros.push(e.message))
@@ -49,11 +53,11 @@ for (const pg of PAGINAS) {
   if (d.abertura && d.abertura.nota) {
     comAbertura++
     const [wa, ver] = d.abertura.hrefs
-    const verOk = !!ver && (obras.has(ver) || PAGINAS.includes(ver) || /^https:\/\//.test(ver) || ['/#site-e-gestao', '/#lojas-virtuais', '/#sites', '/#sistemas-e-aplicativos', '/#trabalhos'].includes(ver))
+    const verOk = !!ver && (obras.has(ver) || PAGINAS.includes(ver) || /^https:\/\//.test(ver) || ['/#site-e-gestao', '/#lojas-virtuais', '/#sites', '/#sistemas-e-aplicativos', '/#trabalhos', ...CAPITULOS.map((c) => '/#' + c.id)].includes(ver))
     if (d.abertura.hrefs.length !== 2 || !wa.includes('wa.me/5511946610634') || !verOk || d.abertura.nota.startsWith('Primeira conversa sem compromisso') || d.abertura.rotulos[0] === 'Conversar no WhatsApp' || !d.abertura.nota.endsWith('Sem compromisso · (11) 94661-0634')) ruins.abertura.push(pg)
     if (d.abertura.base > d.abertura.vh) ruins.dobra.push(`${pg} (${d.abertura.base} px)`)
   }
-  if (r.status() !== 200 || JSON.stringify(d.grupos) !== JSON.stringify(['Projetos', 'O que fazemos', 'Marketing', 'Guias', 'Contato']) || !d.marca) ruins.menu.push(pg)
+  if (r.status() !== 200 || JSON.stringify(d.grupos) !== JSON.stringify(['O que fazemos', 'Marketing', 'Guias', 'Contato']) || !d.marca) ruins.menu.push(pg)
   if (linksMenu.some((l) => !d.painel.includes(l))) ruins.painel.push(pg)
   if (!d.atual.includes(pg)) ruins.atual.push(pg)
   if (!/wa\.me\/5511946610634\?text=/.test(d.whats) || d.whats !== d.whatsCorpo) ruins.whats.push(pg)
@@ -100,11 +104,12 @@ await ctx.close()
 {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 } }); const q = await c.newPage(); const er = []; q.on('pageerror', (e) => er.push(e.message))
   await q.goto(BASE + '/', { waitUntil: 'networkidle' }); await q.waitForTimeout(2500)
-  await q.locator('header .nav-grupo', { hasText: 'Projetos' }).click(); await q.waitForTimeout(400)
-  ok(await q.evaluate(() => !document.getElementById('menu-secoes').hidden && !!document.querySelector('#menu-secoes .mega-grupo.em-destaque')), '7 · home: clicar em "Projetos" abre o painel')
-  await q.locator('#menu-secoes a[href="#obra-bendita"]').click(); await q.waitForTimeout(3800)
-  const h = await q.evaluate(() => ({ fechado: document.getElementById('menu-secoes').hidden, topo: Math.round(document.getElementById('obra-bendita').getBoundingClientRect().top), trava: document.body.style.overflow }))
-  ok(h.fechado && Math.abs(h.topo) < 160 && h.trava === '', `7 · home: o link "Bendita Acessórios" fecha o painel e leva até o quadro (topo ${h.topo} px)`)
+  await q.locator('header .nav-grupo', { hasText: 'O que fazemos' }).click(); await q.waitForTimeout(400)
+  ok(await q.evaluate(() => !document.getElementById('menu-secoes').hidden && !!document.querySelector('#menu-secoes .mega-grupo.em-destaque')), '7 · home: clicar em "O que fazemos" abre o painel')
+  // 03/12: o capítulo "Vender online" (o título da coluna leva ao capítulo da home)
+  await q.locator('#menu-secoes .mega-sub a[href="#vender"]').click(); await q.waitForTimeout(3800)
+  const h = await q.evaluate(() => ({ fechado: document.getElementById('menu-secoes').hidden, topo: Math.round(document.getElementById('vender').getBoundingClientRect().top), trava: document.body.style.overflow }))
+  ok(h.fechado && Math.abs(h.topo) < 160 && h.trava === '', `7 · home: o capítulo "Vender online" fecha o painel e leva até ele (topo ${h.topo} px)`)
   await q.locator('header .nav-grupo', { hasText: 'Marketing' }).click(); await q.waitForTimeout(300); await q.keyboard.press('Escape'); await q.waitForTimeout(300)
   ok(await q.evaluate(() => document.getElementById('menu-secoes').hidden), '7 · home: Esc fecha o painel')
   ok(er.length === 0, `7 · home sem erro de JavaScript (${er.join(' | ')})`)

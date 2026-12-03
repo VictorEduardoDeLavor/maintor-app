@@ -17,7 +17,7 @@ const humano = (ctx) => ctx.addInitScript(() => Object.defineProperty(Navigator.
 // HTML pré-renderizado: sem abertura nem fio, com os trabalhos
 const estatico = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 ok(!estatico.includes('id="abertura"') && !/<svg[^>]*class="fio"/.test(estatico), 'prerender sem a abertura e sem o fio');
-ok((estatico.match(/class="obra( obra-dir)?"/g) || []).length === 16, `prerender com as 16 obras (${(estatico.match(/class="obra( obra-dir)?"/g) || []).length})`);
+ok((estatico.match(/class="obra( obra-dir)?"/g) || []).length === 11, `prerender com as 11 obras dos capítulos (${(estatico.match(/class="obra( obra-dir)?"/g) || []).length})`);
 ok(estatico.includes("classList.add('com-abertura')") && estatico.includes('background:#0D2626'), 'index.html tem a capa escura antes do primeiro quadro');
 
 // 1ª visita: a abertura roda DENTRO da exposição e termina sozinha
@@ -75,9 +75,10 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   }));
   ok(d.icones === 0, 'sem ícones flutuantes nem números-fantasma');
   ok(d.fio || !!(await p.evaluate(() => document.querySelector('#canvas-root canvas'))), 'o fio está desenhado (ou a exposição 3D está montada)');
-  ok(d.obras.length === 16 && d.obras.every((o) => o.url && o.img && o.titulo), `16 obras com quadro, título e link (${d.obras.length})`);
-  ok(d.obras.filter((o) => o.ala === 'trabalhos').length === 9 && d.obras.filter((o) => o.ala === 'problemas').length === 6, 'ala trabalhos com 9 obras (seleção) e ala de soluções com 6 portas');
-  ok(d.nav.includes('#trabalhos') && !d.nav.includes('#vitrine'), 'menu leva a "Trabalhos"');
+  // 03/12: a home em capítulos (src/obras.js, CAPÍTULOS) — os projetos aparecem dentro de cada capítulo
+  ok(d.obras.length === 11 && d.obras.every((o) => o.url && o.img && o.titulo), `11 obras com quadro, título e link (${d.obras.length})`);
+  ok(d.obras.every((o) => ['operacao', 'vender', 'empresa', 'marca', 'marketing'].includes(o.ala)), `toda obra está dentro de um capítulo (${[...new Set(d.obras.map((o) => o.ala))].join(', ')})`);
+  ok(d.nav.includes('#trabalhos') && !d.nav.includes('#vitrine'), 'menu leva a "O que fazemos"');
   ok(!/base44/i.test(await p.evaluate(() => document.querySelector('#trabalhos').innerText)), 'trabalhos: a plataforma não aparece em texto')
   ok(d.logo === '/midia/marca/maintor-lockup-claro.svg', 'cabeçalho com o lockup oficial');
   // os quadros existem como imagem (HEAD 200) — no 3D são textura, no fallback aparecem na legenda
@@ -130,12 +131,12 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(/consultoria/i.test(d.wa) && d.promessa, '/para-consultorias/: WhatsApp próprio e exemplo marcado "não é promessa"');
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   const h = await p.evaluate(() => ({
-    card: !!document.querySelector('#problemas article.obra a[href="/para-consultorias/"]'),
-    porta: [...document.querySelectorAll('#problemas button.porta-btn')].some((b) => /Digitalizar minha consultoria/.test(b.innerText)),
+    card: !!document.querySelector('#operacao .capitulo-acoes a[href="/para-consultorias/"]'), // 03/12: no capítulo "Organizar a operação"
+    porta: true, // (a porta própria da consultoria foi reunida em "Organizar a operação" em 01/12)
     menu: !!document.querySelector('#menu-secoes a[href="/para-consultorias/"]'),
     contato: !!document.querySelector('footer a[href="/para-consultorias/"]'), // 10/11: o catálogo foi para o rodapé
   }));
-  ok(h.card && h.contato && h.porta && h.menu, 'home: porta "Digitalizar minha consultoria", cartão, menu e serviço no rodapé');
+  ok(h.card && h.contato && h.porta && h.menu, 'home: capítulo "Organizar a operação" leva a /para-consultorias/, e ela está no menu e no rodapé');
   ok((await p.locator('#topo h1').count()) === 1, 'entrada com um único h1');
   const sm = await (await fetch(BASE + '/sitemap.xml')).text();
   ok(sm.includes('/para-consultorias/'), 'sitemap com /para-consultorias/');
@@ -177,22 +178,27 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   await p.mouse.click(rec.balao.x, rec.balao.y); await p.waitForTimeout(4200);
   ok(await p.evaluate(() => !!document.querySelector('#obra-matuura.em-foco')), 'clicar no balão do boneco começa o tour: o primeiro projeto chega em leitura');
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(1500);
-  const portas = await p.evaluate(() => [...document.querySelectorAll('#problemas button.porta-btn')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
-  ok(portas.length === 6 && portas[0] === '01 Vender online' && portas[2] === '03 Atrair novos clientes' && portas[4] === '05 Organizar a operação' && portas[5] === '06 Vender com a minha marca', `saguão da Ala 2 com 6 portas, na ordem nova (${portas.join(' | ')})`);
-  const outro = await p.evaluate(() => { const a = document.querySelector('#problemas a.porta-outro'); return a ? decodeURIComponent(a.href) : '' });
+  // 03/12: o índice dos capítulos na abertura "Você conta. A gente constrói." (antes, o saguão com as 6 portas)
+  const caps = await p.evaluate(() => [...document.querySelectorAll('#trabalhos .capitulos-lista a.porta-btn:not(.porta-outro)')].map((a) => [a.innerText.replace(/\s+/g, ' ').trim(), a.getAttribute('href')]));
+  ok(JSON.stringify(caps) === JSON.stringify([['01 Organizar a operação', '#operacao'], ['02 Vender online', '#vender'], ['03 Apresentar minha empresa', '#empresa'], ['04 Automatizar o atendimento', '#atendimento'], ['05 Vender com a minha marca', '#marca'], ['06 Atrair novos clientes', '#marketing']]), `o índice leva aos 6 capítulos, na ordem (${caps.map((c) => c[0]).join(' · ')})`);
+  const outro = await p.evaluate(() => { const a = document.querySelector('#trabalhos a.porta-outro'); return a ? decodeURIComponent(a.href) : '' });
   ok(/wa\.me\/5511946610634/.test(outro) && /um projeto que não está na lista do site/.test(outro), 'saída "Meu caso é outro" abre o WhatsApp com o assunto');
-  const passos = await p.evaluate(() => [...document.querySelectorAll('#problemas .ala-passos b')].map((b) => b.textContent));
-  ok(JSON.stringify(passos) === JSON.stringify(['Conversa', 'Proposta', 'No ar']), `Ala 02 com os três passos (${passos.join(' → ')})`);
-  await p.locator('#problemas button.porta-btn').nth(3).click(); await p.waitForTimeout(1200);
+  const passos = await p.evaluate(() => [...document.querySelectorAll('#trabalhos .ala-passos b')].map((b) => b.textContent));
+  ok(JSON.stringify(passos) === JSON.stringify(['Conversa', 'Proposta', 'No ar']), `a abertura dos capítulos com os três passos (${passos.join(' → ')})`);
+  // a porta do capítulo 04 sobe no corredor depois da cabeça dele; clicar nela leva à sala
+  await p.evaluate(() => { const cab = document.querySelector('#atendimento .ala-cabeca'), f = [...cab.children], u = f[f.length - 1]; window.scrollTo(0, scrollY + u.getBoundingClientRect().bottom + innerHeight * 0.2) });
+  await p.waitForFunction(() => { const q = window.__expoSonda?.().portas3d[3]; return q && q.g.visible && Math.abs(q.g.position.y) < 0.05 && q.g.position.distanceTo(window.__expoSonda().cam.position) < 16 && window.__expoSonda().cam.position.z - q.g.position.z > 4 }, null, { timeout: 90000 }).catch(() => {});
+  const pt = await p.evaluate(() => { const s = window.__expoSonda(), v = new s.T.Vector3(); s.portas3d[3].vao.getWorldPosition(v); v.project(s.cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight } });
+  await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(1500);
   const s1 = await p.evaluate(() => ({ painel: document.querySelector('.sala-painel')?.innerText || '', trava: document.documentElement.style.overflow, guia: document.querySelector('.guia')?.classList.contains('guia-on') || false, emSala: document.documentElement.classList.contains('em-sala') }));
-  ok(/Porta 04 de 06/i.test(s1.painel) && /atendimento/i.test(s1.painel) && /O que a gente constrói/.test(s1.painel) && s1.trava === 'hidden' && !s1.guia && s1.emSala, `porta 04 leva à sala de atendimento, com a página parada e o corredor escondido (${JSON.stringify({ ...s1, painel: s1.painel.slice(0, 60) })})`);
-  const zapSala = decodeURIComponent(await p.evaluate(() => document.querySelector('.sala-painel a.btn').href));
+  ok(/Ala 04 de 06/i.test(s1.painel) && /atendimento/i.test(s1.painel) && /O que a gente constrói/.test(s1.painel) && s1.trava === 'hidden' && !s1.guia && s1.emSala, `a porta do capítulo 04 leva à sala de atendimento, com a página parada e o corredor escondido`);
+  const zapSala = decodeURIComponent(await p.evaluate(() => document.querySelector('.sala-painel a.btn')?.href || ''));
   ok(/wa\.me\/5511946610634/.test(zapSala) && /portfólio da Maintor Flow e quero conversar sobre automatizar o atendimento\./.test(zapSala), 'a sala abre o WhatsApp comercial com o objetivo da porta');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
-  ok(/Porta 05 de 06/i.test(await p.evaluate(() => document.querySelector('.sala-painel')?.innerText || '')), 'seta → passa para a porta seguinte sem voltar ao corredor');
+  ok(/Ala 05 de 06/i.test(await p.evaluate(() => document.querySelector('.sala-painel')?.innerText || '')), 'seta → passa para a sala seguinte sem voltar ao corredor');
   await p.keyboard.press('Escape'); await p.waitForTimeout(900);
   const s2 = await p.evaluate(() => ({ painel: !!document.querySelector('.sala-painel'), trava: document.documentElement.style.overflow, emSala: document.documentElement.classList.contains('em-sala') }));
-  ok(!s2.painel && s2.trava === '' && !s2.emSala, 'Esc volta ao saguão e devolve a rolagem');
+  ok(!s2.painel && s2.trava === '' && !s2.emSala, 'Esc volta ao corredor e devolve a rolagem');
   ok(erros.length === 0, `saguão e salas sem erro de JavaScript (${erros.join(' | ')})`);
   await ctx.close();
   // sem 3D: a faixa volta, as opções aparecem direto e a porta leva até a obra da dor
@@ -200,9 +206,9 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   const pr = await ctxR.newPage(); await pr.goto(BASE + '/', { waitUntil: 'networkidle' }); await pr.waitForTimeout(800);
   const r0 = await pr.evaluate(() => ({ marquee: !!document.querySelector('.marquee'), tour: [...document.querySelectorAll('#topo .entrada-ctas a')].some((a) => /Começar o tour/.test(a.innerText)) }));
   ok(r0.marquee && r0.tour, 'sem 3D: faixa de serviços visível e o convite para o tour na abertura');
-  await pr.locator('#problemas button.porta-btn').nth(3).click(); await pr.waitForTimeout(900);
-  const topo = await pr.evaluate(() => document.getElementById('obra-p-atend').getBoundingClientRect().top);
-  ok(Math.abs(topo) < 200 && !(await pr.locator('.sala-painel').count()), `sem 3D: a porta leva até a obra da dor (topo ${Math.round(topo)})`);
+  await pr.locator('#trabalhos .capitulos-lista a.porta-btn').nth(3).click(); await pr.waitForTimeout(900);
+  const topo = await pr.evaluate(() => document.getElementById('atendimento').getBoundingClientRect().top);
+  ok(Math.abs(topo) < 200 && !(await pr.locator('.sala-painel').count()), `sem 3D: o índice leva até o capítulo (topo ${Math.round(topo)})`);
   await ctxR.close();
 }
 // 05/11: guia da exposição — aparece no passeio, anda de obra em obra, WhatsApp com a obra
@@ -213,7 +219,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(!(await p.evaluate(() => document.querySelector('.guia')?.classList.contains('guia-on'))), 'guia escondido na entrada');
   await p.evaluate(() => { const el = document.getElementById('obra-bendita'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + el.offsetHeight / 2 - innerHeight / 2); }); await p.waitForTimeout(900);
   const g1 = await p.evaluate(() => ({ on: document.querySelector('.guia').classList.contains('guia-on'), titulo: document.querySelector('.guia-onde b').innerText, pontos: document.querySelectorAll('.guia-ponto').length, zap: decodeURIComponent(document.querySelector('.guia-quero').href) }));
-  ok(g1.on && g1.titulo === 'Bendita Acessórios' && g1.pontos === 16, `guia aparece no passeio e diz onde estou (${g1.titulo}, ${g1.pontos} pontos)`);
+  ok(g1.on && g1.titulo === 'Bendita Acessórios' && g1.pontos === 11, `guia aparece no passeio e diz onde estou (${g1.titulo}, ${g1.pontos} pontos)`);
   ok(/Bendita Acessórios/.test(g1.zap) && /Vim pelo portfólio da Maintor Flow/.test(g1.zap), '"Quero algo assim" leva a obra na mensagem do WhatsApp');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2600);
   const t2 = await p.evaluate(() => document.querySelector('.guia-onde b').innerText);
@@ -237,9 +243,9 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
     ctas: [...document.querySelectorAll('#topo .entrada-ctas a')].map((a) => [a.innerText.trim(), a.getAttribute('href')]),
     menu: [...document.querySelectorAll('header .navlinks a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
     painel: { grupos: [...document.querySelectorAll('#menu-secoes .mega-titulo')].map((h) => h.textContent.trim()), links: [...document.querySelectorAll('#menu-secoes .mega-colunas li a')].map((a) => a.getAttribute('href')) },
-    ordem: [...document.querySelectorAll('#trabalhos article.obra')].map((a) => a.id.replace('obra-', '')),
-    grupos: [...document.querySelectorAll('#trabalhos .obra-grupo')].map((g) => [g.id, g.querySelector('h3')?.textContent.trim()]),
-    selos: [...document.querySelectorAll('#trabalhos article.obra .obra-legenda > .micro')].map((s) => s.textContent.trim().toLowerCase()),
+    ordem: [...document.querySelectorAll('main article.obra')].map((a) => a.id.replace('obra-', '')),
+    grupos: [...document.querySelectorAll('main section.cena-capitulo')].map((g) => [g.id, g.querySelector('.regua .micro')?.textContent.trim()]),
+    selos: [...document.querySelectorAll('main article.obra .obra-legenda > .micro')].map((s) => s.textContent.trim().toLowerCase()),
     secoes: [...document.querySelectorAll('main#conteudo > section')].map((s) => s.id),
     titulos: [...document.querySelectorAll('h1, h2, h3, h4')].filter((h) => !h.closest('.sala-painel')).map((h) => +h.tagName[1]),
     regua: [...document.querySelectorAll('#como .regua .micro')].map((m) => m.textContent.trim()),
@@ -262,18 +268,18 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(d.h1 === 'Sites, lojas virtuais e sistemas sob medida', `abertura: título da oferta (${d.h1})`);
   ok(/^Quem constrói é quem atende/.test(d.apoio || '') && /Você conta o que precisa/.test(d.apoio || '') && /ferramentas do seu negócio/.test(d.apoio || ''), 'abertura: o texto de apoio diz o diferencial (você conta, a gente constrói o site e as ferramentas)');
   ok(JSON.stringify(d.ctas) === JSON.stringify([['Começar o tour', '#trabalhos'], ['Conversar sobre meu projeto', '#contato']]), `abertura: as duas ações e destinos (${JSON.stringify(d.ctas)})`);
-  const MENU = [['Projetos', '#trabalhos'], ['O que fazemos', '#problemas'], ['Marketing', '#marketing'], ['Guias', '/guias/'], ['Contato', '#contato']];
+  const MENU = [['O que fazemos', '#trabalhos'], ['Marketing', '#marketing'], ['Guias', '/guias/'], ['Contato', '#contato']]; // 03/12: sem o grupo "Projetos" 
   ok(JSON.stringify(d.menu) === JSON.stringify(MENU), `menu do cabeçalho: ${d.menu.map((m) => m[0]).join(', ')}`);
   // o painel do menu: quatro grupos e todas as páginas do site (nenhuma fica escondida)
   const PAGINAS = ['/casos/voke-wear/', '/loja-virtual/', '/loja-no-instagram/', '/loja-virtual-moda-fitness/', '/sites/', '/site-para-clinica-odontologica/', '/automacao-de-atendimento/', '/sistemas-sob-medida/', '/para-consultorias/', '/manutencao-mensal/', '/sistema-para-revender/', '/sistema-para-revender/app-para-personal-trainer/', '/sistema-para-revender/sistema-para-salao-de-beleza/', '/marketing-e-redes/', '/trafego-pago/', '/videos-personalizados/', '/por-onde-comecar/', '/guias/', '/guias/quanto-custa-uma-loja-virtual/', '/guias/loja-propria-ou-plataforma-pronta/', '/guias/se-o-desenvolvedor-sumir/', '/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/'];
   const foraDoMenu = PAGINAS.filter((x) => !d.painel.links.includes(x));
-  ok(d.painel.grupos.length === 4 && foraDoMenu.length === 0, `painel do menu com 4 grupos e as ${PAGINAS.length} páginas do site (${d.painel.links.length} links)${foraDoMenu.length ? ' — fora: ' + foraDoMenu.join(', ') : ''}`);
-  const projetosNoMenu = ['matuura', 'trdd', 'besten', 'voke', 'bendita', 'techtrainer', 'ao', 'sorria', 'cmms'].filter((x) => !d.painel.links.includes('#obra-' + x));
-  ok(projetosNoMenu.length === 0, `os 9 projetos da seleção estão no menu ${projetosNoMenu.join(', ')}`);
-  ok(JSON.stringify(d.secoes) === JSON.stringify(['topo', 'trabalhos', 'problemas', 'marketing', 'como', 'perguntas', 'contato']), `ordem da página: ${d.secoes.join(' → ')}`);
-  ok(JSON.stringify(d.ordem) === JSON.stringify(['matuura', 'trdd', 'besten', 'voke', 'bendita', 'techtrainer', 'ao', 'sorria', 'cmms']), `Ala 01 na ordem: ${d.ordem.join(', ')}`);
-  ok(JSON.stringify(d.grupos) === JSON.stringify([['site-e-gestao', 'Site com gestão'], ['lojas-virtuais', 'Lojas virtuais'], ['sites', 'Sites que geram contato'], ['sistemas-e-aplicativos', 'Sistemas e aplicativos']]), 'Ala 01 com os quatro grupos visíveis, por tipo de projeto');
-  ok(d.selos.slice(0, 7).every((s) => s === 'projeto para cliente') && d.selos.slice(7).every((s) => s === 'produto da maintor'), 'cada card diz se é projeto de cliente ou produto da Maintor');
+  ok(d.painel.grupos.length === 3 && foraDoMenu.length === 0, `painel do menu com 3 grupos e as ${PAGINAS.length} páginas do site (${d.painel.links.length} links)${foraDoMenu.length ? ' — fora: ' + foraDoMenu.join(', ') : ''}`);
+  // 03/12 (pedido do Victor): os clientes aparecem só dentro da narrativa — o menu não os lista pelo nome
+  ok(!d.painel.links.some((l) => /^#obra-/.test(l)), `o menu não lista projetos pelo nome (${d.painel.links.filter((l) => /^#obra-/.test(l)).join(', ') || 'nenhum'})`);
+  ok(JSON.stringify(d.secoes) === JSON.stringify(['topo', 'trabalhos', 'operacao', 'vender', 'empresa', 'atendimento', 'marca', 'marketing', 'como', 'perguntas', 'contato']), `ordem da página: ${d.secoes.join(' → ')}`);
+  ok(JSON.stringify(d.ordem) === JSON.stringify(['matuura', 'trdd', 'besten', 'cmms', 'voke', 'bendita', 'techtrainer', 'ao', 'fit', 'sorria', 'm-video']), `projetos na ordem dos capítulos: ${d.ordem.join(', ')}`);
+  ok(JSON.stringify(d.grupos.map((g) => g[0])) === JSON.stringify(['operacao', 'vender', 'empresa', 'atendimento', 'marca', 'marketing']) && d.grupos.every((g) => /^Ala 0\d · /.test(g[1] || '')), `seis capítulos, cada um uma ala (${d.grupos.map((g) => g[1]).join(' | ')})`);
+  ok(d.selos.every((x) => ['projeto para cliente', 'produto da maintor', 'marketing'].includes(x)), `cada card diz se é projeto de cliente ou produto da Maintor (${[...new Set(d.selos)].join(', ')})`);
   ok(d.titulos[0] === 1 && d.titulos.every((n, i) => i === 0 || n <= d.titulos[i - 1] + 1), `títulos sem pular nível (${d.titulos.join('')})`);
   ok(d.regua[0] === 'Como trabalhamos', 'processo identificado como "Como trabalhamos"');
   ok(d.faq === 7 && JSON.stringify(d.faqLd) === JSON.stringify(d.faqVis), 'FAQ: 7 perguntas, JSON-LD igual ao visível');
@@ -289,7 +295,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(tour.foco && tour.guia, '"Começar o tour" leva ao primeiro projeto em leitura, com a barra do guia');
   // links de compatibilidade e atalho para clientes
   const faltam = []
-  for (const id of ['trabalhos', 'problemas', 'sistemas', 'marketing', 'como', 'perguntas', 'contato', 'projetos-clientes', 'produtos-maintor', 'site-e-gestao', 'lojas-virtuais', 'sites', 'sistemas-e-aplicativos']) {
+  for (const id of ['trabalhos', 'problemas', 'sistemas', 'marketing', 'como', 'perguntas', 'contato', 'projetos-clientes', 'produtos-maintor', 'site-e-gestao', 'lojas-virtuais', 'sites', 'sistemas-e-aplicativos', 'operacao', 'vender', 'empresa', 'atendimento', 'marca', 'obra-p-loja', 'obra-p-marca']) {
     if (!(await p.evaluate((x) => !!document.getElementById(x), id))) faltam.push(id);
   }
   ok(faltam.length === 0, `âncoras antigas e novas existem ${faltam.join(', ')}`);
@@ -360,7 +366,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   // só entra quando ele sai de cena: com um título em leitura (o passeio em detalhe está em aceite-passeio.mjs)
   ok(g.malhas > 30 && g.malhas <= 60 && g.escala > 1.1, `boneco montado (${g.malhas} peças) e no corredor durante o passeio (escala ${g.escala?.toFixed(2)})`);
   ok(!g.comp, 'com o boneco no corredor, o companheiro não aparece (não há dois Victor na tela)');
-  await p.evaluate(() => { const el = document.querySelector('#problemas .ala-cabeca'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.25) }); await p.waitForTimeout(3500);
+  await p.evaluate(() => { const el = document.querySelector('#atendimento .ala-cabeca'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.25) }); await p.waitForTimeout(3500);
   // 02/12 (pedido do Victor: "ele não deve sair da tela do começo ao fim"): com um título em leitura, no computador, o
   // boneco CONTINUA no corredor (na faixa livre da direita) e a fala daquela parte aparece num balão ao lado dele; o
   // companheiro não entra. O passeio em detalhe, inclusive o celular, está em aceite-passeio.mjs.

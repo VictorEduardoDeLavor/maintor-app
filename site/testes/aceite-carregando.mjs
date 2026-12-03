@@ -22,9 +22,11 @@ const abrir = async (bloquear3d) => {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await c.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }) }) // visitante comum
   if (bloquear3d) await c.route(SEM_3D, () => {})
-  const p = await c.newPage(), t0 = Date.now()
+  const p = await c.newPage()
   await p.goto(BASE + '/', { waitUntil: 'commit' })
-  return { c, p, t0 }
+  // os prazos da capa contam a partir do script dela, no topo da página: o relógio do teste começa quando ela existe
+  await p.waitForSelector('#carregando', { state: 'attached', timeout: 30000 })
+  return { c, p, t0: Date.now() }
 }
 const estado = (p) => p.evaluate(() => {
   const capa = document.getElementById('carregando'), cs = capa && getComputedStyle(capa), bt = capa?.querySelector('button')
@@ -48,7 +50,7 @@ const seguinte = async (c) => { const p2 = await c.newPage(); await p2.goto(BASE
   await p.waitForFunction(() => document.documentElement.classList.contains('expo-pronta'), null, { timeout: 60000 }).catch(() => {})
   await p.waitForTimeout(1200)
   const d1 = await estado(p)
-  ok(d1.pronto && !d1.capaVisivel && d1.mem === 'ok', `normal: com o 3D pronto a capa sai (memória ${d1.mem})`)
+  ok(d1.pronto && !d1.capaVisivel && d1.mem === 'ok', `normal: com o 3D pronto a capa sai (pronto ${d1.pronto}, capa visível ${d1.capaVisivel}, memória ${d1.mem}, abertura ${d1.abertura})`)
   ok(await seguinte(c), 'normal: a visita seguinte tem a abertura de novo')
   await c.close()
 }
