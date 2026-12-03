@@ -99,6 +99,19 @@ Não há mais revezamento entre duas figuras a cada troca de assunto:
   texto (como um botão de conversa); o toque atravessa quando há um botão ou
   campo embaixo dele.
 
+## A capa de carregamento (abertura)
+
+Na primeira visita da sessão a página abre com uma capa que espera o 1º quadro
+da galeria 3D. A capa é HTML e CSS puro no `site/index.html` (aparece antes de
+qualquer JavaScript do site): o símbolo da Maintor se desenhando, uma barra de
+progresso e a etapa por escrito ("Carregando o tour 3D", "Montando a galeria",
+"Acendendo as luzes"; o App e a cena avançam a barra com `__flowCarga`). Ela
+nunca prende ninguém: "Entrar no site" aparece em 5 s, a capa sai sozinha em
+12 s sem o 3D pronto, e um erro de JavaScript também a tira. A memória
+`flow.3d` (localStorage) lembra se o 3D ficou pronto: se não ficou, a visita
+seguinte entra direto, sem capa. Teste: `node testes/aceite-carregando.mjs`.
+Se alguém mandar print da capa parada, a etapa escrita diz onde parou.
+
 ## A luz da galeria
 
 A claridade do corredor está num lugar só: `LUZ`, no alto de

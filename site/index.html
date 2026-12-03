@@ -65,16 +65,53 @@
   try {
     var lista = false
     try { lista = localStorage.getItem('flow.modo') === 'lista' } catch (e) {}
-    if (lista) document.documentElement.classList.add('sem-3d')
+    /* 03/12 — A ABERTURA NUNCA PRENDE A PESSOA (print do Victor no iPhone: a capa escura com "Pular abertura" ficava
+       para sempre, sem nada se mexer). A capa espera o 1º quadro da galeria 3D; se ele não vem, ela não pode ficar:
+         · a capa mostra uma animação de carregamento com a ETAPA em que está (o que também diz onde parou);
+         · em 5 s aparece "Entrar no site"; em 12 s, sem o 3D pronto, a capa sai sozinha (o site aparece e o 3D
+           continua tentando por trás); um erro de JavaScript durante a capa também a tira na hora;
+         · a memória flow.3d (localStorage) guarda como foi: se o 3D não ficou pronto da última vez, a próxima visita
+           entra direto no site, sem capa nem abertura. Volta ao normal na primeira vez que o 3D ficar pronto. */
+    var mem = null
+    try { mem = localStorage.getItem('flow.3d') } catch (e) {}
+    var h = document.documentElement
+    if (lista) h.classList.add('sem-3d')
     else if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.webdriver &&
-        location.hash.length < 2 && !sessionStorage.getItem('flow.abertura')) {
-      document.documentElement.classList.add('com-abertura')
+        location.hash.length < 2 && !sessionStorage.getItem('flow.abertura') &&
+        mem !== 'tentando' && mem !== 'lento' && mem !== 'falhou') {
+      h.classList.add('com-abertura')
+      var carga = 0.08
+      /* o site avança a barra por etapas (App.jsx e Exposicao.jsx chamam __flowCarga); nunca volta */
+      window.__flowCarga = function (v, texto) {
+        if (v > carga) { carga = v; h.style.setProperty('--carga', String(v)) }
+        var el = document.getElementById('carregando-etapa'); if (el && texto) el.textContent = texto
+      }
+      h.style.setProperty('--carga', String(carga))
+      var desistir = function (motivo) {
+        if (!h.classList.contains('com-abertura') || h.classList.contains('expo-pronta')) return
+        // 'pulou' (a pessoa tocou em Entrar no site) não vira memória: o 3D pode ficar pronto logo depois
+        try { if (motivo !== 'pulou') localStorage.setItem('flow.3d', motivo); sessionStorage.setItem('flow.abertura', '1') } catch (e) {}
+        h.classList.remove('com-abertura')
+        // o App (se estiver vivo) libera a rolagem e encerra a abertura da cena; sem ele, a página já aparece
+        window.dispatchEvent(new CustomEvent('flow:abertura-desiste', { detail: motivo }))
+      }
+      window.__flowDesistir = desistir
+      setTimeout(function () { desistir('lento') }, 12000)
+      // erro de JavaScript do próprio site (o aviso do ResizeObserver e erros de outro domínio não contam)
+      window.addEventListener('error', function (e) { var m = (e && e.message) || ''; if (/ResizeObserver|^Script error/.test(m)) return; desistir('falhou') })
     }
   } catch (e) {}
 </script>
+<style>#carregando{display:none}html.com-abertura #carregando{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;color:#FAF7F2;font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;transition:opacity .7s ease,visibility .7s}html.com-abertura.expo-pronta #carregando{opacity:0;visibility:hidden;pointer-events:none}#carregando svg{width:min(150px,38vw);height:auto;overflow:visible}#carregando .cm{fill:none;stroke:#FAF7F2;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:cm-traco 2.6s cubic-bezier(.65,0,.35,1) infinite}#carregando .ca{fill:none;stroke:#D4A574;stroke-width:9;stroke-linecap:round;stroke-dasharray:190;stroke-dashoffset:190;animation:ca-traco 2.6s cubic-bezier(.65,0,.35,1) infinite}#carregando .cb{fill:#D4A574;transform-box:fill-box;transform-origin:center;animation:cb-pulo 2.6s ease infinite}@keyframes cm-traco{0%{stroke-dashoffset:420}45%,82%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}@keyframes ca-traco{0%,30%{stroke-dashoffset:190}62%,84%{stroke-dashoffset:0}100%{stroke-dashoffset:-190}}@keyframes cb-pulo{0%,55%{transform:scale(0)}64%{transform:scale(1.35)}72%,86%{transform:scale(1)}100%{transform:scale(0)}}#carregando .barra{position:relative;width:min(220px,56vw);height:2px;border-radius:2px;background:rgba(250,247,242,.14);overflow:hidden}#carregando .barra i{position:absolute;inset:0;background:#D4A574;transform-origin:left;transform:scaleX(var(--carga,.08));transition:transform .9s cubic-bezier(.2,.8,.2,1)}#carregando .barra b{position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(250,247,242,.55),transparent);animation:cr-brilho 1.6s linear infinite}html.expo-pronta #carregando .barra i{transform:scaleX(1)}@keyframes cr-brilho{from{transform:translateX(-100%)}to{transform:translateX(250%)}}#carregando p{margin:0;opacity:.78}#carregando button{margin-top:6px;min-height:44px;padding:0 20px;border:1px solid rgba(212,165,116,.6);border-radius:999px;background:transparent;color:#D4A574;font:inherit;letter-spacing:.18em;cursor:pointer;opacity:0;visibility:hidden;animation:cr-aparece .5s ease 5s forwards}@keyframes cr-aparece{to{opacity:1;visibility:visible}}html.com-abertura:not(.expo-pronta) .pular-abertura{display:none}@media (prefers-reduced-motion:reduce){#carregando *{animation:none!important}#carregando .cm,#carregando .ca{stroke-dashoffset:0}#carregando button{opacity:1;visibility:visible}}</style>
 <style>html.com-abertura,html.com-abertura body{overflow:hidden}html.com-abertura body::before{content:"";position:fixed;inset:0;background:#0D2626;z-index:9998}html.com-abertura.expo-pronta body::before{display:none}html.com-abertura header,html.com-abertura main>:not(#canvas-root),html.com-abertura footer,html.com-abertura #grao{opacity:0}</style>
 </head>
 <body>
+<div id="carregando" role="status" aria-live="polite">
+  <svg viewBox="40 70 215 195" aria-hidden="true"><path class="cm" d="M71 212V89.5L143.5 158 216 89.5V212"/><path class="ca" d="M56 237Q142 263 222 237"/><circle class="cb" cx="239" cy="246.5" r="10"/></svg>
+  <div class="barra" aria-hidden="true"><i></i><b></b></div>
+  <p id="carregando-etapa">Abrindo a galeria</p>
+  <button type="button" onclick="window.__flowDesistir&&window.__flowDesistir('pulou')">Entrar no site</button>
+</div>
 <div id="root"></div>
 <noscript>
   <div style="max-width:720px;margin:0 auto;padding:48px 24px;font-family:Inter,Arial,sans-serif;color:#FAF7F2;background:#0D2626;line-height:1.6">

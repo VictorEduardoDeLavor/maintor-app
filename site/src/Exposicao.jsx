@@ -99,6 +99,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
+    window.__flowCarga?.(0.55, 'Montando a galeria') // 03/12: a capa de carregamento mostra a etapa (index.html)
     let vivo = true
     const celular = window.innerWidth < 820 || matchMedia('(pointer: coarse)').matches
 
@@ -1559,6 +1560,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       if (!renderizou && ++quadrosDesenhados >= 4) { renderizou = true; if (introTl && introTl.paused()) introTl.play() }
       raf = requestAnimationFrame(quadro)
     }
+    window.__flowCarga?.(0.8, 'Acendendo as luzes')
     quadro()
 
     return () => {

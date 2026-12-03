@@ -1250,6 +1250,8 @@ header, main#conteudo, footer { transition: opacity .8s ease; }
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .pular-abertura:hover, .pular-abertura:focus-visible { opacity: 1; border-color: var(--mostarda); }
+/* 03/12: o ícone (ılı) não pode passar pelas maiúsculas — virava "ILI" */
+.pular-abertura > span { text-transform: none; letter-spacing: .06em; font-weight: 400; color: var(--mostarda); }
 
 /* a entrada: a fachada é o pórtico em 3D; o HTML fica no rodapé da tela */
 .cena-entrada { justify-content: flex-end; padding-bottom: clamp(28px, 5vh, 56px); }

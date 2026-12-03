@@ -33,6 +33,8 @@ function trocarModo(lista) {
 
 function deveAbrir() {
   try {
+    // 03/12: quem decide é o index.html (ele também lembra se o 3D travou da última vez — flow.3d): sem a capa, sem abertura
+    if (!document.documentElement.classList.contains('com-abertura')) return false
     if (querLista()) return false
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
     if (navigator.webdriver) return false
@@ -187,6 +189,20 @@ export default function App() {
   }, [])
   // sem WebGL não há onde rodar a abertura: libera a página na hora
   useEffect(() => { if (abrindo && !expor) fimAbertura() }, [abrindo, expor, fimAbertura])
+  /* 03/12 — a capa de carregamento (index.html): o App avança a barra e escuta a desistência. Se a capa saiu sem o 3D
+     pronto (12 s, erro, ou a pessoa tocou em "Entrar no site"), a abertura acaba aqui também: a cena pula direto para
+     o fim da animação (pularRef) ou, se ainda nem montou, monta sem abertura. A memória flow.3d registra se o 3D
+     ficou pronto ('ok') ou não ('tentando' até ficar). */
+  useEffect(() => {
+    window.__flowCarga?.(0.3, 'Carregando o tour 3D')
+    if (!expor) return
+    try { if (localStorage.getItem('flow.3d') !== 'lento') localStorage.setItem('flow.3d', 'tentando') } catch {}
+    const pronto = () => { try { if (localStorage.getItem('flow.3d') === 'tentando') localStorage.setItem('flow.3d', 'ok') } catch {} }
+    const desiste = () => { if (pularRef.current) pularRef.current(); else fimAbertura() }
+    window.addEventListener('flow:expo-pronta', pronto)
+    window.addEventListener('flow:abertura-desiste', desiste)
+    return () => { window.removeEventListener('flow:expo-pronta', pronto); window.removeEventListener('flow:abertura-desiste', desiste) }
+  }, [expor, fimAbertura])
   const [objetivo, setObjetivo] = useState(null)
   const [nome, setNome] = useState('')
   const [negocio, setNegocio] = useState('')
