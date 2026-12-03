@@ -37,21 +37,30 @@ Na página, o Victor (em boneco 3D) recebe o visitante e convida para o tour.
 - Começar o tour: https://maintorflow.com.br/#trabalhos
 - Conversar sobre meu projeto: https://maintorflow.com.br/#contato
 
-## Ala 01 · Trabalhos no ar — Alguns projetos no ar. Um deles parece com o seu.
+## O que fazemos — Você conta. A gente constrói.
 
-Estes são alguns dos projetos que a Maintor Flow deixou abertos para visita
-(uma seleção, não a lista completa). Só nesta seleção são 36 ferramentas de
-gestão feitas sob medida para quem usa: abra uma loja, navegue por um site ou
-veja o painel que fica por trás. Os projetos estão
-organizados pelo tipo: site com gestão, lojas, sites, sistemas e
-aplicativos. Em cada projeto, o bloco "Por trás" mostra a estrutura de gestão
-que a empresa usa no dia a dia e que o visitante não vê.
+Cada projeto da Maintor começa com uma conversa sobre o que trava o seu dia. A
+seguir, o que a gente constrói para cada momento, com alguns dos projetos que
+deixamos abertos para visita (uma seleção, não a lista completa): só neles são
+36 ferramentas de gestão feitas sob medida para quem usa.
 
-### Site com gestão
+Como funciona: 1. Conversa — você conta o que trava o seu dia. 2. Proposta —
+escopo, prazo e valor por escrito. 3. No ar — a gente constrói, publica e
+ensina a usar.
 
-Nenhum destes é só um site. Cada um é um ecossistema construído a partir do que
-o cliente precisava: por fora, o site que o público vê; por dentro, as
-ferramentas com que a empresa toca o dia a dia.
+Meu caso é outro: conte do seu jeito no WhatsApp — https://wa.me/5511946610634
+
+## Ala 01 · Organizar a operação — “O controle do dia a dia está espalhado em planilhas, cadernos e arquivos diferentes.”
+
+O que a gente constrói: um sistema feito em torno do seu processo — ordens de
+serviço e preventivas na manutenção; documentos, ponto e férias no RH;
+indicadores, tarefas e materiais na consultoria.
+Serviço: https://maintorflow.com.br/sistemas-sob-medida/ · Para consultorias:
+https://maintorflow.com.br/para-consultorias/
+
+Já no ar: nenhum destes é só um site. Cada um é um ecossistema construído a
+partir do que o cliente precisava: por fora, o site que o público vê; por
+dentro, as ferramentas com que a empresa toca o dia a dia.
 
 | Projeto | Categoria | O que é | Por trás | Links |
 |---|---|---|---|---|
@@ -59,59 +68,66 @@ ferramentas com que a empresa toca o dia a dia.
 | TRDD Records (projeto para cliente) | Site e painel de gestão para gravadora | Site da gravadora com os artistas, o player do Spotify, os clipes e a venda de produção do TRDD Lab. | Painel para editar o site todo com prévia e histórico de versões; pedidos de show com prioridade e resposta pronta para o WhatsApp; cadastro de fãs; agenda do produtor; acessos por convite para dono, equipe e artista. | Site (endereço provisório): https://trdd-records-previa.vercel.app |
 | Besten Consultoria (projeto para cliente) | Site institucional e portal interno | Site institucional e portal que reúne indicadores dos projetos, tarefas da equipe, materiais e trilha de integração dos consultores. | Indicadores por projeto e ranking geral; tarefas do dia em lista e quadro; biblioteca; trilha de integração; aprovações e gestão da equipe; propostas por link. O portal é de uso interno e exige login. | Site institucional: https://besten-site.vercel.app |
 
-### Lojas virtuais
+| Projeto | Categoria | O que é | Links |
+|---|---|---|---|
+| Maintor CMMS (produto da Maintor) | Gestão de manutenção | Sistema para acompanhar ordens de serviço, programar manutenções preventivas e consultar o histórico das máquinas e o estoque de peças. | https://maintor.com.br |
 
-Lojas no ar, com pedido, pagamento e frete funcionando. O domínio, a conta e o
-painel ficam no nome de quem é dono.
+## Ala 02 · Vender online — “Vendo pelo direct e perco tempo respondendo sobre tamanho, pagamento e frete.”
+
+O que a gente constrói: uma loja sua, com catálogo, Pix, cartão e frete
+calculados sozinhos, e um painel para você cuidar de tudo sem depender de
+ninguém. Serviço: https://maintorflow.com.br/loja-virtual/
+
+Já no ar: lojas com pedido, pagamento e frete funcionando. O domínio, a conta e
+o painel ficam no nome de quem é dono.
 
 | Projeto | Categoria | O que é | Links |
 |---|---|---|---|
 | VOKE WEAR (projeto para cliente) | Loja virtual para moda fitness | Loja de moda fitness com estoque por tamanho, cálculo de frete pelo CEP e aviso de reposição. A equipe gerencia os produtos em um painel próprio. Por trás: painel da dona, estoque por tamanho com baixa automática, fila de espera, Pix com desconto e cartão parcelado, frete pelo CEP. | Case: https://maintorflow.com.br/casos/voke-wear/ · Loja: https://vokewear.com.br |
 | Bendita Acessórios (projeto para cliente) | Loja virtual para semijoias | Loja virtual de semijoias com um guia para a cliente descobrir o tamanho do anel em casa antes da compra. Por trás: estúdio de fotos com IA (foto de catálogo em 2K a partir da foto da peça, 1 crédito por foto), etiqueta do Melhor Envio dentro do pedido, cupons, afiliadas com comissão, custos e margem, verificação em duas etapas. | Loja: https://benditaacessorios.com · Guia de aro: https://benditaacessorios.com/descubra-seu-aro |
 
-### Sites que geram contato
+## Ala 03 · Apresentar minha empresa — “Quando alguém pede meu site, eu só tenho o Instagram ou um PDF para enviar.”
 
-Para quem vende serviço ou atende com hora marcada: o visitante entende o que
-você faz, confia e chama.
+O que a gente constrói: um site que explica o que você faz, mostra o seu
+trabalho e leva o visitante até o seu WhatsApp ou a sua agenda.
+Serviço: https://maintorflow.com.br/sites/
+
+Já no ar: para quem vende serviço ou atende com hora marcada — o visitante
+entende o que você faz, confia e chama.
 
 | Projeto | Categoria | O que é | Links |
 |---|---|---|---|
 | Studio TechTrainer (projeto para cliente) | Site com agendamento online para studio de personal | Site de studio de personal com agendamento online da aula experimental, quiz que indica o formato de treino, vídeos de exercícios gravados no Studio e um vídeo que mostra o caminho até a sala. | Site: https://studiotechtrainer.com.br |
 | Alves & Oliveira Odontologia (projeto para cliente) | Site para clínica odontológica | Site da clínica com as especialidades, o laboratório de prótese próprio, o agendamento da avaliação pelo WhatsApp e o pedido de uma prévia do sorriso. | Serviço: https://maintorflow.com.br/site-para-clinica-odontologica/ |
 
-### Sistemas e aplicativos
+## Ala 04 · Automatizar o atendimento — “Respondo as mesmas perguntas no WhatsApp o dia inteiro.”
 
-Sistemas que a Maintor criou e mantém em operação. É a mesma engenharia que
-entra no seu projeto.
+O que a gente constrói: respostas automáticas para as perguntas de sempre,
+confirmação de pedido e passagem para uma pessoa quando precisa.
+Serviço: https://maintorflow.com.br/automacao-de-atendimento/
 
-| Produto | Categoria | O que é | Link |
+## Ala 05 · Vender com a minha marca — “Tenho um método que funciona e quero oferecer aos meus clientes com a minha marca.”
+
+O que a gente constrói: seu método vira um aplicativo com a sua marca, para
+oferecer aos seus clientes. É o modelo do Maintor FIT: cada profissional usa o
+app com o próprio nome e as próprias cores.
+Serviço: https://maintorflow.com.br/sistema-para-revender/ · Guia do modelo
+comercial: https://maintorflow.com.br/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/
+
+Já no ar: sistemas que a Maintor criou e mantém em operação. É a mesma
+engenharia que entra no seu projeto.
+
+| Projeto | Categoria | O que é | Links |
 |---|---|---|---|
-| SorrIA | Sistema para clínicas odontológicas | Simula o novo sorriso do paciente a partir de uma foto, monta a proposta do tratamento e acompanha agenda, atendimentos e financeiro. | Demonstração a pedido: https://maintorflow.com.br/#contato |
-| Maintor CMMS | Gestão de manutenção | Sistema para acompanhar ordens de serviço, programar manutenções preventivas e consultar o histórico das máquinas e o estoque de peças. | https://maintor.com.br |
+| Maintor FIT (produto da Maintor) | Aplicativo de treino e alimentação | Aplicativo de treino e alimentação com a marca do profissional, painel de acompanhamento para personal trainers e nutricionistas e área para os alunos. | https://maintorfit.com |
+| SorrIA (produto da Maintor) | Sistema para clínicas odontológicas | Simula o novo sorriso do paciente a partir de uma foto, monta a proposta do tratamento e acompanha agenda, atendimentos e financeiro. | Demonstração a pedido: https://maintorflow.com.br/#contato |
 
-## Ala 02 · Feito para o seu caso — Você conta. A gente constrói.
+## Ala 06 · Atrair novos clientes — “Faço posts e anúncios, mas é difícil entender o que vira contato.”
 
-Todo projeto da Ala 01 começou com uma conversa. Escolha a porta que mais
-parece com o seu momento e veja o que já construímos para casos assim.
-
-Como funciona: 1. Conversa — você conta o que trava o seu dia. 2. Proposta —
-escopo, prazo e valor por escrito. 3. No ar — a gente constrói, publica e
-ensina a usar.
-
-1. **Vender online.** “Vendo pelo direct e perco tempo respondendo sobre tamanho, pagamento e frete.” — Uma loja sua, com catálogo, Pix, cartão e frete calculados sozinhos, e um painel para você cuidar de tudo sem depender de ninguém. Serviço: https://maintorflow.com.br/loja-virtual/ · Já no ar: VOKE WEAR e Bendita Acessórios.
-2. **Apresentar minha empresa.** “Quando alguém pede meu site, eu só tenho o Instagram ou um PDF para enviar.” — Um site que explica o que você faz, mostra o seu trabalho e leva o visitante até o seu WhatsApp ou a sua agenda. Serviço: https://maintorflow.com.br/sites/ · Já no ar: Studio TechTrainer, Alves & Oliveira e Besten Consultoria.
-3. **Atrair novos clientes.** “Faço posts e anúncios, mas é difícil entender o que vira contato.” — Conteúdo, vídeos e anúncios ligados a uma página, loja ou WhatsApp, para você saber de onde vem cada contato. Serviço: https://maintorflow.com.br/marketing-e-redes/
-4. **Automatizar o atendimento.** “Respondo as mesmas perguntas no WhatsApp o dia inteiro.” — Respostas automáticas para as perguntas de sempre, confirmação de pedido e passagem para uma pessoa quando precisa. Serviço: https://maintorflow.com.br/automacao-de-atendimento/
-5. **Organizar a operação.** “O controle do dia a dia está espalhado em planilhas, cadernos e arquivos diferentes.” — Um sistema feito em torno do seu processo: ordens de serviço e preventivas na manutenção; documentos, ponto e férias no RH; indicadores, tarefas e materiais na consultoria. Serviço: https://maintorflow.com.br/sistemas-sob-medida/ · Para consultorias: https://maintorflow.com.br/para-consultorias/ · Já no ar: Maintor CMMS, Besten Consultoria e Maintor RH.
-6. **Vender com a minha marca.** “Tenho um método que funciona e quero oferecer aos meus clientes com a minha marca.” — Seu método vira um aplicativo com a sua marca, para oferecer aos seus clientes. É o modelo do Maintor FIT: cada profissional usa o app com o próprio nome e as próprias cores. Serviço: https://maintorflow.com.br/sistema-para-revender/ · Guia do modelo comercial: https://maintorflow.com.br/guias/como-ganhar-dinheiro-com-um-sistema-do-seu-nicho/ · Já no ar: Maintor FIT.
-
-Meu caso é outro: conte do seu jeito no WhatsApp — https://wa.me/5511946610634
-
-## Ala 03 · Marketing — Conteúdo, vídeos e campanhas para divulgar seu negócio
-
-Conteúdo, vídeos e campanhas que levam o público até a sua loja, o seu site ou
-o seu WhatsApp. Uma rotina de conteúdo para a sua marca, campanhas no Google e
-na Meta e vídeos personalizados, do roteiro à entrega.
+O que a gente constrói: conteúdo, vídeos e anúncios ligados a uma página, loja
+ou WhatsApp, para você saber de onde vem cada contato. Uma rotina de conteúdo
+para a sua marca, campanhas no Google e na Meta e vídeos personalizados, do
+roteiro à entrega.
 
 - Conteúdo e redes: https://maintorflow.com.br/marketing-e-redes/
 - Tráfego pago: https://maintorflow.com.br/trafego-pago/
