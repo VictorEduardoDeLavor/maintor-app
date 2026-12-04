@@ -217,7 +217,9 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   const p = await ctx.newPage();
   await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
   ok(!(await p.evaluate(() => document.querySelector('.guia')?.classList.contains('guia-on'))), 'guia escondido na entrada');
-  await p.evaluate(() => { const el = document.getElementById('obra-bendita'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + el.offsetHeight / 2 - innerHeight / 2); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { const el = document.getElementById('obra-bendita'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + el.offsetHeight / 2 - innerHeight / 2); });
+  // (04/12) espera o guia entrar em vez de uma pausa fixa: sem placa de vídeo a cena leva uns 3 s para assentar
+  await p.waitForFunction(() => document.querySelector('.guia')?.classList.contains('guia-on'), null, { timeout: 15000 }).catch(() => {});
   const g1 = await p.evaluate(() => ({ on: document.querySelector('.guia').classList.contains('guia-on'), titulo: document.querySelector('.guia-onde b').innerText, pontos: document.querySelectorAll('.guia-ponto').length, zap: decodeURIComponent(document.querySelector('.guia-quero').href) }));
   ok(g1.on && g1.titulo === 'Bendita Acessórios' && g1.pontos === 11, `guia aparece no passeio e diz onde estou (${g1.titulo}, ${g1.pontos} pontos)`);
   ok(/Bendita Acessórios/.test(g1.zap) && /Vim pelo portfólio da Maintor Flow/.test(g1.zap), '"Quero algo assim" leva a obra na mensagem do WhatsApp');
@@ -309,7 +311,7 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(erros.length === 0, `portfólio sem erro de JavaScript (${erros.join(' | ')})`);
   await ctx.close();
   const md = await (await fetch(BASE + '/index.md')).text();
-  ok(/Portfólio de sites, lojas e sistemas/.test(md) && md.indexOf('Ala 01') < md.indexOf('Ala 02') && md.indexOf('Ala 03') < md.indexOf('Como trabalhamos') && !/Ala 04/.test(md), '/index.md com a nova ordem');
+  ok(/Portfólio de sites, lojas e sistemas/.test(md) && md.indexOf('Ala 01') < md.indexOf('Ala 02') && md.indexOf('Ala 05') < md.indexOf('Ala 06') && md.indexOf('Ala 06') < md.indexOf('Como trabalhamos') && !/Ala 07/.test(md), '/index.md na ordem dos capítulos (Ala 01 a 06, depois Como trabalhamos)');
   ok(!/base44/i.test(md), '/index.md sem o nome da plataforma');
 }
 // 10/11: celular — abertura legível, descrição inteira nos cards, atalho visível
