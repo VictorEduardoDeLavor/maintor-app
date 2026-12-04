@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /* ================================================================
    O BONECO DO VICTOR — guia do passeio, no lugar da bolinha do fio.
@@ -16,6 +17,17 @@ import * as THREE from 'three'
    Unidades: pixels da folha (altura total 492), origem no chão entre os pés,
    frente para +z; o grupo é escalado para metros.
 
+   v3 (04/12/2026) — ESTILO PIXAR (pedido do Victor). A escultura (silhuetas da folha) continua; o que muda é o que faz
+   um personagem de animação parecer vivo:
+     · olhos de verdade: branco, íris castanha, pupila, dois brilhos e pálpebra (que pisca e dá expressão) — antes eram
+       bolinhas pretas de vinil; os olhos também procuram o que ele olha, além da cabeça
+     · sobrancelhas soltas (sobem quando ele acena, mostra ou admira um trabalho) — antes eram parte da casca da barba
+     · um sorriso dentro da barba, no lugar dos lábios fechados de boneco
+     · materiais: pele macia com brilho suave nas bordas (sheen) e roupa de tecido, sem o verniz de brinquedo
+     · mãos com dedos (antes, luvas)
+     · atuação: o corpo comprime e estica a cada passo; a cabeça chega um pouco depois do corpo
+   Unidades e articulações seguem as mesmas.
+
    Articulações (grupos com o pivô no lugar):
      pelve → tronco → cabeça          tronco → ombro (manga) → cotovelo (antebraço + mão)
      pelve → coxa → joelho → tornozelo (sapato)
@@ -24,7 +36,7 @@ import * as THREE from 'three'
 const H = 492          // altura da folha em px
 const PERNA = 128      // do quadril ao chão
 const COR = {
-  pele: 0xcf7c40, sombra: 0xa35e2b, cabelo: 0x211c1a, roupa: 0x173228, cinto: 0x4d301b,
+  pele: 0xd4874f, sombra: 0xa35e2b, iris: 0x6a3f1f, irisFundo: 0x3a200e, boca: 0x4a1a12, rubor: 0xd2654a, cabelo: 0x211c1a, roupa: 0x173228, cinto: 0x4d301b,
   labioS: 0x9a4028, labioI: 0xb65a3c, olho: 0x070707, branco: 0xf1ece2, botao: 0xe4dfcc, selo: 0xe2a024, ouro: 0xc9983a, aro: 0x735826,
   fade: [0x282220, 0x523621, 0x8e5d36],
 }
@@ -147,7 +159,7 @@ function montarCabeca(cabeca, M, celular, detalhe) {
   const n = NU * (NV + 1)
   const pC = new Float32Array(n * 3), cores = new Float32Array(n * 3), fC = new Float32Array(n)
   const info = new Float32Array(n * 4)                     // x, h, z, ângulo (graus)
-  const peleC = new THREE.Color(COR.pele), fadeC = COR.fade.map((c) => new THREE.Color(c)), c = new THREE.Color()
+  const peleC = new THREE.Color(COR.pele), fadeC = COR.fade.map((c) => new THREE.Color(c)), c = new THREE.Color(), rubor = new THREE.Color(COR.rubor)
   const TH = (i) => { const u = i / NU * Math.PI * 2; return u - 0.45 * Math.sin(u) }  // quase 2× mais colunas na frente
 
   for (let j = 0; j <= NV; j++) {
@@ -166,6 +178,9 @@ function montarCabeca(cabeca, M, celular, detalhe) {
       if (kf > 0.72) c.copy(fadeC[1]).lerp(fadeC[0], (kf - 0.72) / 0.28)
       else if (kf > 0.36) c.copy(fadeC[2]).lerp(fadeC[1], (kf - 0.36) / 0.36)
       else c.copy(peleC).lerp(fadeC[2], kf / 0.36)
+      // (04/12) rubor: as maçãs do rosto, acima da barba, e a ponta do nariz ganham um calor de pele (estilo Pixar)
+      const ax = Math.abs(x), rub = 0.32 * Math.exp(-(Math.pow((ax - 50) / 13, 2) + Math.pow((h - 350) / 11, 2))) * suave(30, 60, z)
+      if (rub > 0.003) c.lerp(rubor, rub)
       c.toArray(cores, k * 3)
     }
   }
@@ -191,7 +206,7 @@ function montarCabeca(cabeca, M, celular, detalhe) {
     off += 2 * Math.exp(-Math.pow((h - 334) / 6, 2)) * suave(34, 22, ax) * suave(40, 60, z) * dentro // bigode
     // sobrancelhas: faixa em arco, grossa por dentro e fina na ponta
     const t = (ax - 13) / 45
-    const mS = z > 30 ? Math.min((7.4 - 3.8 * t) - Math.abs(h - SOBRANCELHA(ax)), (ax - 12) * 1.1, (56.5 - ax) * 0.9) : -9
+    const mS = -9 * t * 0 - 9 // (04/12) as sobrancelhas viraram peças próprias, que se mexem (ver criarBoneco)
     off = Math.max(off, 3.6 * suave(-3, 3.6, mS))
     fB[k] = Math.max(m, mS)
     const e = off - 0.9                                     // fora do pelo a casca afunda 0,9 px na pele
@@ -233,16 +248,20 @@ function montarCabeca(cabeca, M, celular, detalhe) {
 
 export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ? 0 : 1 } = {}) {
   // vinil brilhante: verniz (clearcoat) no computador; material simples no celular
-  const mat = (cor, rug = 0.38, verniz = 0.9, extra = {}) => (celular
-    ? new THREE.MeshStandardMaterial({ color: cor, roughness: rug + 0.08, metalness: 0, ...extra })
-    : new THREE.MeshPhysicalMaterial({ color: cor, roughness: rug, metalness: 0, clearcoat: verniz, clearcoatRoughness: 0.18, ...extra }))
+  /* 04/12 (estilo Pixar): sai o verniz de brinquedo. Pele e tecido são foscos, com "sheen" — o brilho macio que
+     aparece nas bordas de pele e de pano iluminados de lado; o verniz fica só nos olhos. No celular, material simples. */
+  const mat = (cor, rug = 0.5, verniz = 0, extra = {}) => (celular
+    ? new THREE.MeshStandardMaterial({ color: cor, roughness: Math.min(1, rug + 0.08), metalness: 0, ...extra })
+    : new THREE.MeshPhysicalMaterial({ color: cor, roughness: rug, metalness: 0, clearcoat: verniz, clearcoatRoughness: 0.3, ...extra }))
+  const macio = (cor, tom) => (celular ? {} : { sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(tom ?? cor) })
   const M = {
-    pele: mat(COR.pele, 0.42, 0.7), peleVC: mat(0xffffff, 0.42, 0.7, { vertexColors: true }), sombra: mat(COR.sombra, 0.5, 0.5),
-    cabelo: mat(COR.cabelo, 0.4, 0.6), roupa: mat(COR.roupa, 0.3, 1), cinto: mat(COR.cinto, 0.42, 0.6),
-    labioS: mat(COR.labioS, 0.4, 0.7), labioI: mat(COR.labioI, 0.36, 0.8), olho: mat(COR.olho, 0.08, 1),
-    branco: mat(COR.branco, 0.3, 0.8), botao: mat(COR.botao, 0.35, 0.8), selo: mat(COR.selo, 0.35, 0.9),
+    pele: mat(COR.pele, 0.55, 0.08, macio(0, 0xffb08a)), peleVC: mat(0xffffff, 0.55, 0.08, { vertexColors: true, ...macio(0, 0xffb08a) }), sombra: mat(COR.sombra, 0.6),
+    cabelo: mat(COR.cabelo, 0.48, 0.12, macio(0, 0x5a4234)), roupa: mat(COR.roupa, 0.78, 0, macio(0, 0x5c8a76)), cinto: mat(COR.cinto, 0.5, 0.25),
+    labioS: mat(COR.labioS, 0.45, 0.2), labioI: mat(COR.labioI, 0.4, 0.3), olho: mat(COR.olho, 0.08, 1), boca: mat(COR.boca, 0.7),
+    branco: mat(COR.branco, 0.25, 0.9), botao: mat(COR.botao, 0.4, 0.4), selo: mat(COR.selo, 0.4, 0.4),
+    iris: mat(COR.iris, 0.22, 1), pupila: mat(0x050302, 0.1, 1),
     brilho: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    ouro: new THREE.MeshStandardMaterial({ color: COR.ouro, roughness: 0.2, metalness: 1 }),
+    ouro: new THREE.MeshStandardMaterial({ color: COR.ouro, roughness: 0.3, metalness: 0.7 }),
     aro: new THREE.MeshStandardMaterial({ color: COR.aro, roughness: 0.42, metalness: 1 }),
   }
   const ESF = new THREE.SphereGeometry(1, [18, 28, 40][detalhe], [12, 18, 28][detalhe])
@@ -297,19 +316,39 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   // nariz: ponta arredondada + dorso
   elipse(M.pele, cabeca, 0, Y(350.5), zRosto(0, 350) - 1.5, 16.5, 13, 15)
   elipse(M.pele, cabeca, 0, Y(365), zRosto(0, 365) - 3.5, 9, 17, 9.5)
-  // lábios dentro da abertura da barba
-  elipse(M.labioS, cabeca, 0, Y(328.5), zRosto(0, 328) - 0.5, 21.5, 4.4, 4.2)
-  elipse(M.labioI, cabeca, 0, Y(319.5), zRosto(0, 320) - 0.5, 18, 7, 5)
-  // olhos (pupila preta brilhante, um fio de branco por fora), óculos redondos de latão, orelhas
-  const olhos = []
+  /* 04/12 — O SORRISO (estilo Pixar): a boca entreaberta num sorriso — o interior escuro em forma de meia-lua (borda de
+     cima quase reta, a de baixo funda, cantos para cima), os dentes de cima à mostra e o lábio de baixo. As peças são
+     chapas desenhadas em 2D e depois "coladas" na curva do rosto (cada vértice ganha o z da pele naquele ponto). */
+  const hB = 322.5, boca = grupo(cabeca, 0, Y(hB), 0)
+  const naPele = (geo, dz) => {                               // encosta a chapa na curva do rosto
+    const pp = geo.attributes.position
+    for (let i = 0; i < pp.count; i++) pp.setZ(i, pp.getZ(i) + zRosto(Math.min(60, Math.abs(pp.getX(i))), hB + pp.getY(i)) + dz)
+    geo.computeVertexNormals(); return geo
+  }
+  const chapaBoca = (contorno, esp, dz, m) => {
+    const sh = new THREE.Shape(); contorno(sh)
+    const g = new THREE.ExtrudeGeometry(sh, { depth: esp, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 2, curveSegments: 16 })
+    return malha(naPele(g.translate(0, 0, -esp), dz), m, boca, 0, 0, 0)
+  }
+  chapaBoca((sh) => { sh.moveTo(-17, 4.5); sh.quadraticCurveTo(0, 1.2, 17, 4.5); sh.quadraticCurveTo(10, -12, 0, -12.5); sh.quadraticCurveTo(-10, -12, -17, 4.5) }, 2.2, 0.6, M.boca)          // interior
+  chapaBoca((sh) => { sh.moveTo(-12.5, 2.6); sh.quadraticCurveTo(0, 0.2, 12.5, 2.6); sh.lineTo(11.5, -1.2); sh.quadraticCurveTo(0, -3.6, -11.5, -1.2); sh.lineTo(-12.5, 2.6) }, 1, 1.4, M.branco) // dentes
+  elipse(M.labioI, boca, 0, -11.6, zRosto(0, hB - 11.6) + 0.4, 10.5, 3.3, 3.2)               // lábio de baixo
+  // olhos de animação: branco, íris castanha, pupila e dois brilhos — o globo gira para olhar; a pálpebra fecha por cima
+  const olhos = [], globos = [], palpebras = []
+  const BRILHOS = mergeGeometries([new THREE.SphereGeometry(2.7, 12, 8).translate(-3.4, 3.6, 10.9), new THREE.SphereGeometry(1.15, 8, 6).translate(3.2, -3.1, 10.6)])
+  const CASCA = new THREE.SphereGeometry(1, [20, 28, 36][detalhe], [10, 14, 18][detalhe], 0, Math.PI * 2, 0, Math.PI * 0.5) // meia esfera: a pálpebra
   for (const s of [-1, 1]) {
-    const olho = grupo(cabeca, s * 31.5, Y(371), zRosto(31.5, 371) - 4.5)
-    olho.rotation.y = s * 0.2
-    elipse(M.branco, olho, s * 2.4, -0.5, -2.4, 14.2, 13.4, 7)
-    elipse(M.olho, olho, 0, 0, 0, 12.4, 12.4, 9)
-    elipse(M.brilho, olho, -4, 4.6, 8, 2.8, 2.8, 1.2)
-    elipse(M.brilho, olho, 4.2, -4, 8.2, 1.2, 1.2, 0.6)
-    olhos.push(olho)
+    const olho = grupo(cabeca, s * 31.5, Y(370), zRosto(31.5, 370) - 5.5)
+    olho.rotation.y = s * 0.18
+    elipse(M.branco, olho, 0, 0, 0, 15.2, 15, 10.5)                                           // o branco
+    const globo = grupo(olho, 0, 0, 0)
+    elipse(M.iris, globo, 0, 0, 8.2, 9.4, 9.4, 3.2)                                           // íris
+    elipse(M.pupila, globo, 0, 0, 10.2, 4.5, 4.5, 1.6)                                        // pupila
+    malha(BRILHOS, M.brilho, globo, 0, 0, 0)
+    // pálpebra de cima: meia casca da cor da pele, um pouco maior que o olho; gira em x para descer
+    const palp = grupo(olho, 0, 0, 0)
+    const casca = malha(CASCA, M.pele, palp, 0, 0, 0); casca.scale.set(16.2, 16, 11.6)
+    olhos.push(olho); globos.push(globo); palpebras.push(palp)
     const aro = malha(new THREE.TorusGeometry(26, 1.25, 10, 64), M.aro, cabeca, s * 36.5, Y(370), zRosto(36.5, 370) + 8)
     aro.rotation.y = s * 0.2
     const zAro = zRosto(36.5, 370) + 8
@@ -323,6 +362,26 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   }
   const ponte = malha(new THREE.TorusGeometry(8.5, 1.2, 8, 20, Math.PI), M.aro, cabeca, 0, Y(371.5), zRosto(8, 372) + 8.5)
   ponte.scale.y = 0.55
+  /* sobrancelhas: um tubo curvo e afinado nas pontas, sobre o aro dos óculos; sobem e giram com a expressão */
+  const sobrancelhas = []
+  for (const s of [-1, 1]) {
+    const curvaS = new THREE.CatmullRomCurve3([[14, -3], [24, 1.5], [36, 3], [48, 1], [57, -4]].map(([x, y]) => new THREE.Vector3(s * x, y, 0)))
+    const geo = new THREE.TubeGeometry(curvaS, 24, 3.4, 8, false)
+    // afina nas pontas: escala cada anel do tubo pela posição ao longo da curva
+    const pos = geo.attributes.position, nAn = 25, nRad = 9
+    for (let a = 0; a < nAn; a++) {
+      const u = a / (nAn - 1), centro = curvaS.getPointAt(u), k = 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, u * 1.25 + 0.05))
+      for (let r = 0; r < nRad; r++) { const i = a * nRad + r; pos.setXYZ(i, centro.x + (pos.getX(i) - centro.x) * k, centro.y + (pos.getY(i) - centro.y) * k * 1.15, centro.z + (pos.getZ(i) - centro.z) * k * 0.7) }
+    }
+    geo.computeVertexNormals()
+    const sob = grupo(cabeca, 0, Y(399), 0)
+    const m = malha(geo, M.cabelo, sob, 0, 0, 0)
+    // cada ponto da sobrancelha encosta na testa (a curva é plana; aqui ela ganha a curvatura do rosto)
+    const p2 = m.geometry.attributes.position
+    for (let i = 0; i < p2.count; i++) p2.setZ(i, p2.getZ(i) + zRosto(Math.min(70, Math.abs(p2.getX(i))), 399) + 1.8)
+    m.geometry.computeVertexNormals()
+    sobrancelhas.push(sob)
+  }
 
   // ---------- braços: manga curta (gira no ombro), antebraço (gira no cotovelo, sob a bainha) e mão ----------
   const ombros = [], cotovelos = []
@@ -331,8 +390,18 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
     malha(tubo([[9, 0, 0], [8, 12, 12], [4, 20, 20.5], [-6, 23.5, 24], [-26, 23.5, 24], [-42, 23, 23.5], [-46.5, 23.6, 24], [-48.5, 22, 22.5], [-49, 0, 0]], { n: 2.2, nu: NUc }), M.roupa, om, 0, 0, 0)
     const co = grupo(om, 0, -44, 0)
     malha(tubo([[8, 0, 0], [7, 13, 13], [2, 21.5, 21.5], [-14, 22, 22], [-29, 22.6, 22.6], [-34.4, 21.4, 21.4], [-36, 23, 23], [-42, 20, 20], [-44, 0, 0]], { n: 2.1, nu: NUc }), M.pele, co, 0, 0, 0)
-    elipse(M.pele, co, s * 2, -60, 2, 24, 27.5, 20.5)                            // mão de luva
-    const polegar = elipse(M.pele, co, -s * 15.5, -53, 13.5, 8.5, 14, 9.5); polegar.rotation.z = -s * 0.5; polegar.rotation.x = 0.3
+    /* (04/12) mão de desenho animado: palma arredondada e quatro dedos (uma peça só, para não pesar) levemente
+       curvados para dentro, e o polegar à frente. Antes era uma luva. */
+    elipse(M.pele, co, s * 1, -55, 17, 19.5, 18.5)                                  // palma (dorso da mão)
+    // dedos: saem da base da palma, abertos em leque (z) e curvados para dentro (x); de frente aparecem lado a lado
+    // relaxados: curtos e dobrados para o corpo (de frente, a mão termina arredondada, sem um dedo "apontando")
+    const DEDOS = mergeGeometries([[9.6, 9, 0.2], [3.4, 10.5, 0.06], [-2.8, 10, -0.08], [-8.6, 8, -0.22]].map(([z, comp, leque]) => {
+      const g = new THREE.CapsuleGeometry(5.4, comp, 4, [8, 10, 12][detalhe]); g.translate(0, -comp / 2 - 1, 0)
+      g.rotateZ(-s * 0.62); g.rotateX(leque)                                            // dobra para o corpo; abre em leque
+      return g.translate(s * 3.5, -64, z)
+    }))
+    malha(DEDOS, M.pele, co, 0, 0, 0)
+    const polegar = elipse(M.pele, co, -s * 11.5, -54, 13.5, 6.8, 13, 7.6); polegar.rotation.z = -s * 0.55; polegar.rotation.x = 0.45
     ombros.push(om); cotovelos.push(co)
   }
 
@@ -350,7 +419,8 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   }
 
   // ---------- estado da animação ----------
-  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1, mostra: 0, mostraAlvo: 0, mostraK: 1, vira: 0, viraAlvo: 0, viraK: 1, viraFase: 0, admira: 0, admiraAlvo: 0, cabecear: 3, cabeceio: -1 }
+  const E = { fase: 0, v: 0, rumo: 0, parado: 0, piscar: 2.5, piscando: 0, acenou: false, aceno: -1, olharYaw: 0, olharPitch: 0, aponta: 0, apontaAlvo: 0, apontaK: 1, mostra: 0, mostraAlvo: 0, mostraK: 1, vira: 0, viraAlvo: 0, viraK: 1, viraFase: 0, admira: 0, admiraAlvo: 0, cabecear: 3, cabeceio: -1,
+    olhoX: 0, olhoY: 0, sacada: 1.2, sacX: 0, sacY: 0, sobe: 0, sorri: 0, pescoco: 0 } // (04/12) olhar dos olhos, expressão, cabeça que chega depois
   const tmp = new THREE.Vector3()
   const ABRE = 0.34                                    // braços em "A" (16°) em repouso
 
@@ -413,7 +483,9 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
 
     // respirar
     const resp = Math.sin(t * 1.9)
-    tronco.scale.set(1 + resp * 0.005, 1 + resp * 0.007, 1 + resp * 0.005)
+    // (04/12) a cada passo o corpo comprime no apoio e estica na passagem (squash and stretch), sem mudar o volume
+    const sq = 0.045 * anda * Math.cos(2 * E.fase)
+    tronco.scale.set(1 + resp * 0.005 - sq * 0.5, 1 + resp * 0.007 + sq, 1 + resp * 0.005 - sq * 0.5)
 
     // ---------- acenar: uma vez por sessão, depois de ~6 s parado ----------
     if (!E.acenou && E.parado > 6 && !reduzido) { E.acenou = true; E.aceno = 0 }
@@ -494,14 +566,38 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
     }
     E.olharYaw += (yaw - E.olharYaw) * Math.min(1, dt * 4)
     E.olharPitch += (pitch - E.olharPitch) * Math.min(1, dt * 4)
-    cabeca.rotation.set(E.olharPitch + 0.03 * anda * Math.sin(2 * E.fase) + cabeceio, E.olharYaw, 0)
+    // (04/12) a cabeça chega um pouco depois do corpo: balança atrasada em relação à passada, e inclina de leve para o
+    // lado de onde ele olha (o "tilt" de quem presta atenção)
+    E.pescoco += (0.05 * anda * Math.sin(2 * E.fase - 0.9) - E.pescoco) * Math.min(1, dt * 10)
+    cabeca.rotation.set(E.olharPitch + E.pescoco + cabeceio, E.olharYaw, -E.olharYaw * 0.12 + 0.04 * wAd * Math.sin(t * 0.7))
 
     // ---------- piscar ----------
     E.piscar -= dt
     if (E.piscar <= 0) { E.piscando = 0.16; E.piscar = 2.5 + Math.random() * 3 }
     let fecha = 0
     if (E.piscando > 0) { E.piscando -= dt; fecha = Math.sin(Math.max(0, E.piscando) / 0.16 * Math.PI) }
-    for (const o of olhos) o.scale.y = 1 - 0.9 * fecha
+
+    // ---------- (04/12) a expressão: sobrancelhas, pálpebras, olhar e sorriso ----------
+    // animado quando acena, mostra um trabalho ou admira; tranquilo andando; sorriso maior recebendo quem chega
+    const animado = Math.max(E.aceno >= 0 ? 1 : 0, E.mostra, wAd * 0.8, E.vira)
+    E.sobe += (animado - E.sobe) * Math.min(1, dt * 6)
+    E.sorri += ((receber || animado > 0.3 ? 1 : 0.35) - E.sorri) * Math.min(1, dt * 4)
+    for (let k = 0; k < 2; k++) {
+      const sK = k === 0 ? -1 : 1
+      sobrancelhas[k].position.y = (399 - BASE_CABECA) + 4.5 * E.sobe + 1.2 * Math.sin(t * 0.9 + k) * (1 - anda)
+      sobrancelhas[k].rotation.z = sK * 0.06 * E.sobe                      // as pontas de fora sobem mais: cara de "olha só!"
+      // pálpebra: aberta (gira para trás) e mais aberta quando ele se anima; fecha no piscar
+      palpebras[k].rotation.x = -0.62 - 0.22 * E.sobe + (0.62 + 0.22 * E.sobe + 1.05) * fecha
+    }
+    // o olhar: os olhos fazem o resto do caminho que a cabeça não fez (o pescoço tem limite) e dão pequenos saltos
+    // de atenção (sacadas) quando ele está parado
+    E.sacada -= dt
+    if (E.sacada <= 0) { E.sacada = 0.9 + Math.random() * 1.8; E.sacX = (Math.random() - 0.5) * 0.16 * (1 - anda); E.sacY = (Math.random() - 0.5) * 0.08 * (1 - anda) }
+    const resto = THREE.MathUtils.clamp(yaw - E.olharYaw, -0.35, 0.35)
+    E.olhoX += (THREE.MathUtils.clamp(resto * 0.8 + E.sacX, -0.38, 0.38) - E.olhoX) * Math.min(1, dt * 14)
+    E.olhoY += (THREE.MathUtils.clamp(-(pitch - E.olharPitch) * 0.6 + E.sacY, -0.25, 0.25) - E.olhoY) * Math.min(1, dt * 14)
+    for (const g of globos) { g.rotation.y = E.olhoX; g.rotation.x = E.olhoY }
+    boca.scale.set(0.92 + 0.14 * E.sorri, 0.85 + 0.25 * E.sorri, 1)
   }
 
   /* 15/11: aceno sob pedido (a recepção na abertura). Não interrompe um aceno em curso. */
@@ -515,5 +611,7 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   /* 02/12: vira o quadro com o braço do lado pedido DO CORPO dele ('esq' | 'dir'); fase 0 → 1 acompanha o giro do
      quadro; virar(null) baixa o braço */
   const virar = (lado, fase = 0) => { E.viraAlvo = lado ? 1 : 0; if (lado) { E.viraK = lado === 'esq' ? 0 : 1; E.viraFase = fase } }
-  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar, virar }
+  /* 04/12: pisca sob pedido (a bancada e, no futuro, uma reação a um clique) */
+  const piscar = () => { if (E.piscando <= 0) E.piscando = 0.16 }
+  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar, virar, piscar }
 }

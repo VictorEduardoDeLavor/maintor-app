@@ -364,7 +364,8 @@ for (const [nome, opts, url] of [['link #contato', {}, '/#contato'], ['movimento
   ok(z0 !== null && g.z < z0 - 1, `boneco anda pelo corredor com a rolagem (z ${z0?.toFixed(1)} → ${g.z?.toFixed(1)})`);
   // 01/12: o boneco fica NO CORREDOR o passeio inteiro, maior que na abertura; o companheiro (figura num canto da tela)
   // só entra quando ele sai de cena: com um título em leitura (o passeio em detalhe está em aceite-passeio.mjs)
-  ok(g.malhas > 30 && g.malhas <= 60 && g.escala > 1.1, `boneco montado (${g.malhas} peças) e no corredor durante o passeio (escala ${g.escala?.toFixed(2)})`);
+  ok(g.malhas > 30 && g.malhas <= 70 && g.escala > 1.1, // 04/12: o estilo Pixar tem 65 peças (olhos, pálpebras, sobrancelhas, sorriso e dedos)
+  `boneco montado (${g.malhas} peças) e no corredor durante o passeio (escala ${g.escala?.toFixed(2)})`);
   ok(!g.comp, 'com o boneco no corredor, o companheiro não aparece (não há dois Victor na tela)');
   await p.evaluate(() => { const el = document.querySelector('#atendimento .ala-cabeca'); window.scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.25) }); await p.waitForTimeout(3500);
   // 02/12 (pedido do Victor: "ele não deve sair da tela do começo ao fim"): com um título em leitura, no computador, o

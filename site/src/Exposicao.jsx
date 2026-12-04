@@ -286,7 +286,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       const y0 = (1 - telaG.y) / 2 * vh, h = y1 - y0
       return h > 30 ? { x, y0, y1, larg: h * 0.5 } : null
     }
-    if (navigator.webdriver) window.__passeio = () => ({ emCena: 1 - bonecoSome, escala: guia.raiz.scale.x, vendo: vendoObra, lugar: verK, parede: paredePeso, altura: guia.altura, virando: virandoAgora }) // só para os aceites
+    if (navigator.webdriver) window.__passeio = () => ({ emCena: 1 - bonecoSome, escala: guia.raiz.scale.x, vendo: vendoObra, lugar: verK, parede: paredePeso, altura: guia.altura, virando: virandoAgora, extra: frenteExtra }) // só para os aceites
     /* 27/11: o que o 3D ocupa na tela agora (portas de pé, esculturas das alas, quadro em leitura), em retângulos de px.
        O companheiro (Companheiro.jsx) consulta isto 4× por segundo para não parar em cima de uma peça. */
     const cxO = new THREE.Box3(), vO = new THREE.Vector3()
@@ -327,6 +327,7 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
     const verPos = new THREE.Vector3(), verAlvo = new THREE.Vector3(), verTmp = new THREE.Vector3()
     let verObra = null, verK = 0, verEm = 0, verPeso = 0, chegouEm = -1, mostrarAte = 0, escPasseio = 1, paredePeso = 0, vendoObra = null
     let guiaComecou = false, virandoAgora = false, frenteExtra = 0
+    const fundoV = new THREE.Vector3()
 
     const hemi = new THREE.HemisphereLight(0xe9f1ee, 0x2e4c49, LUZ.hemi); cena.add(hemi) // 02/12: o chão devolve petróleo, não preto
     const sol = new THREE.DirectionalLight(0xfff3e4, LUZ.sol); cena.add(sol); cena.add(sol.target)
@@ -1222,8 +1223,9 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       const noPasseio = suave(0.3, 0.9, pTopo)
       /* 03/12: numa curva do fio o ponto a PASSEIO.frente metros fica mais perto da câmera do que no reto, e os pés dele
          saíam pela borda de baixo da tela (no capítulo "Organizar a operação", longo, isso acontece entre dois quadros).
-         frenteExtra afasta o boneco pelo fio até os pés voltarem para dentro da tela — e devolve quando sobra espaço. */
-      const uG = Math.min(u + FOLGA_BONECO + ((PASSEIO.frente + frenteExtra) / fioCompr - FOLGA_BONECO) * noPasseio, 0.999)
+         (04/12) Também diante de um quadro: o pé do quadro pode estar abaixo da borda. A correção (frenteExtra) fica no
+         fim, depois de todos os lugares dele — ver "os pés na tela". */
+      const uG = Math.min(u + FOLGA_BONECO + (PASSEIO.frente / fioCompr - FOLGA_BONECO) * noPasseio, 0.999)
       fioCurva.getPointAt(uG, guiaPos); fioCurva.getTangentAt(uG, guiaTan); guiaPos.y = 0
       /* 11/11 — o boneco nunca fica atrás de texto nem de botão: quando um bloco de leitura ocupa o lugar dele,
          ele muda de faixa (o alvo é uma fração da meia-largura da tela, à direita do fio):
@@ -1291,6 +1293,28 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
           guiaPos.lerp(verTmp, paredePeso)
         }
       }
+      /* (03/12, refeito em 04/12) os pés na tela, no computador, em qualquer lugar dele (no fio, de lado, diante de um
+         quadro): se os pés passam de 93% da altura da tela, ele se afasta da câmera até o ponto do chão que aparece a
+         90% — conta exata (o raio da câmera até o chão), não tentativa, para valer também com a cena lenta; quando
+         sobra espaço (pés acima de 85%), volta. */
+      if (!retrato) {
+        fundoV.set(fwd.x, 0, fwd.z); if (fundoV.lengthSq() > 1e-6) fundoV.normalize()
+        guiaPos.addScaledVector(fundoV, frenteExtra)
+        cabB.copy(guiaPos).project(cam); const yPe = (1 - cabB.y) / 2
+        let alvoX = frenteExtra
+        if (yPe > 0.93 || (frenteExtra > 0 && yPe < 0.85)) {
+          verTmp.set(cabB.x, 1 - 2 * 0.9, 0.5).unproject(cam).sub(cam.position)
+          if (verTmp.y < -0.01) {
+            const k = cam.position.y / -verTmp.y
+            alvoX = frenteExtra + (cam.position.x + verTmp.x * k - guiaPos.x) * fundoV.x + (cam.position.z + verTmp.z * k - guiaPos.z) * fundoV.z
+          } else alvoX = 6
+          alvoX = THREE.MathUtils.clamp(alvoX, 0, 6)
+        }
+        const antes = frenteExtra
+        frenteExtra += (alvoX - frenteExtra) * Math.min(1, dt * 8)
+        guiaPos.addScaledVector(fundoV, frenteExtra - antes)
+        guiaPos.x = THREE.MathUtils.clamp(guiaPos.x, -(LARG / 2 - 0.7), LARG / 2 - 0.7)
+      } else frenteExtra += (0 - frenteExtra) * Math.min(1, dt * 2)
       // a passada acompanha o deslocamento real: para a frente no fio, ou de lado quando troca de faixa
       if (!guiaComecou) { guiaAnt.copy(guiaPos); guiaComecou = true }
       guiaDelta.subVectors(guiaPos, guiaAnt); guiaAnt.copy(guiaPos)
@@ -1301,12 +1325,6 @@ export default function Exposicao({ intro = false, aoFimIntro, pularRef, portas 
       if ((verPeso > 0.95 || paredePeso > 0.95) && Math.abs(vGuia) < 0.2) vGuia = 0
       if (deLado) guiaRumo.copy(right).multiplyScalar(Math.sign(vLat)); else guiaRumo.copy(guiaTan)
       guia.raiz.position.copy(guiaPos)
-      // (03/12) os pés na tela? Só andando no fio, no computador — diante de um quadro o lugar dele é outro
-      if (!retrato && verPeso < 0.05 && paredePeso < 0.05) {
-        cabB.copy(guiaPos).project(cam); const yPe = (1 - cabB.y) / 2
-        const alvoX = yPe > 0.95 ? Math.min(3, frenteExtra + 1.2) : yPe < 0.86 ? 0 : frenteExtra
-        frenteExtra += (alvoX - frenteExtra) * Math.min(1, dt * 2)
-      } else frenteExtra += (0 - frenteExtra) * Math.min(1, dt * 2)
       guiaDelta.subVectors(cam.position, guiaPos).setY(0).setLength(1.1)
       luzGuia.position.copy(guiaPos).add(guiaDelta).setY(1.5)
       // no computador, em modo LER, o foco dele fica do lado de fora (direita): a luz não cai na coluna do texto
