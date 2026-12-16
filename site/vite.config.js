@@ -48,6 +48,7 @@ export default defineConfig({
         guiaCusto: aqui + 'guias/quanto-custa-uma-loja-virtual/index.html',
         guiaSumir: aqui + 'guias/se-o-desenvolvedor-sumir/index.html',
         privacidade: aqui + 'privacidade/index.html',
+        privacidadeConecta: aqui + 'privacidade/whatsapp/index.html', // política do app Maintor Conecta (WhatsApp oficial), pedida pela Meta (15/12)
         naoEncontrada: aqui + '404.html', // página leve para endereço que não existe (30/11); o publicar.mjs não copia mais a home por cima
       },
       output: {
