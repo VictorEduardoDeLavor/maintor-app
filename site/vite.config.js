@@ -3,13 +3,14 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { medicao } from './medicao.js'
 import { menuPaginas } from './menu-paginas.js'
+import { diagnosticoPaginas } from './diagnostico-paginas.js'
 
 const aqui = fileURLToPath(new URL('.', import.meta.url))
 
 // Build fica em site/dist; o script publicar.mjs copia para a pasta do ramo gh-pages
 // (onde o GitHub Pages serve), preservando CNAME, .nojekyll e index.md.
 export default defineConfig({
-  plugins: [react(), medicao(), menuPaginas()],
+  plugins: [react(), medicao(), diagnosticoPaginas(), menuPaginas()],
   base: '/',
   build: {
     outDir: 'dist',
@@ -47,6 +48,14 @@ export default defineConfig({
         guiaPlataforma: aqui + 'guias/loja-propria-ou-plataforma-pronta/index.html',
         guiaCusto: aqui + 'guias/quanto-custa-uma-loja-virtual/index.html',
         guiaSumir: aqui + 'guias/se-o-desenvolvedor-sumir/index.html',
+        // questionários por dor (22/12): o HTML é um marcador, a página é escrita por diagnostico-paginas.js
+        diagnostico: aqui + 'diagnostico/index.html',
+        diagnosticoOperacao: aqui + 'diagnostico/operacao/index.html',
+        diagnosticoVender: aqui + 'diagnostico/vender/index.html',
+        diagnosticoEmpresa: aqui + 'diagnostico/empresa/index.html',
+        diagnosticoAtendimento: aqui + 'diagnostico/atendimento/index.html',
+        diagnosticoMarca: aqui + 'diagnostico/marca/index.html',
+        diagnosticoMarketing: aqui + 'diagnostico/marketing/index.html',
         privacidade: aqui + 'privacidade/index.html',
         privacidadeConecta: aqui + 'privacidade/whatsapp/index.html', // política do app Maintor Conecta (WhatsApp oficial), pedida pela Meta (15/12)
         naoEncontrada: aqui + '404.html', // página leve para endereço que não existe (30/11); o publicar.mjs não copia mais a home por cima

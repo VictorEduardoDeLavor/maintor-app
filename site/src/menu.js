@@ -102,6 +102,18 @@ export const MENU = [
         ],
       },
       {
+        // 22/12: um questionário por dor (src/diagnosticos.js)
+        titulo: 'Diagnóstico de 2 minutos', href: '/diagnostico/',
+        links: [
+          { href: '/diagnostico/operacao/', rotulo: 'Tudo depende de mim', nota: 'Organizar a operação' },
+          { href: '/diagnostico/vender/', rotulo: 'Vendo pelo direct e perco tempo', nota: 'Vender online' },
+          { href: '/diagnostico/empresa/', rotulo: 'Não tenho um site para mostrar', nota: 'Apresentar a empresa' },
+          { href: '/diagnostico/atendimento/', rotulo: 'Respondo a mesma coisa o dia todo', nota: 'Atendimento' },
+          { href: '/diagnostico/marca/', rotulo: 'Quero vender o meu método', nota: 'Software com a sua marca' },
+          { href: '/diagnostico/marketing/', rotulo: 'Posto e ninguém chama', nota: 'Atrair clientes' },
+        ],
+      },
+      {
         titulo: 'Guias',
         links: [
           { href: '/guias/quanto-custa-uma-loja-virtual/', rotulo: 'Quanto custa uma loja virtual', nota: 'A conta aberta' },

@@ -1,0 +1,10 @@
+{
+  "ola":         { "juntas": { "ombros1": [-0.2, null, -2.25], "cotovelos1": [0, null, -0.5], "ombros0": [-0.05, null, 0.2], "cotovelos0": [-0.35, null, 0], "cabeca": [0.02, -0.08, 0.07] } },
+  "operacao":    { "juntas": { "ombros0": [-0.55, null, 0.12], "cotovelos0": [-1.15, null, -0.3], "ombros1": [-0.5, null, -0.12], "cotovelos1": [-1.6, null, 0.3], "cabeca": [0.12, 0.16, -0.05] } },
+  "vender":      { "juntas": { "ombros1": [-0.2, null, -0.42], "cotovelos1": [-0.2, null, 0], "ombros0": [-0.35, null, 1.9], "cotovelos0": [-0.2, null, 0.75], "cabeca": [0, -0.12, 0.08] } },
+  "empresa":     { "juntas": { "ombros0": [-0.45, null, 1.35], "cotovelos0": [-0.25, null, 0.25], "ombros1": [0.05, null, -0.55], "cotovelos1": [-0.9, null, 0.9], "cabeca": [0, 0.3, 0.06] } },
+  "atendimento": { "juntas": { "ombros0": [-0.6, null, 0.15], "cotovelos0": [-1.45, null, -0.15], "ombros1": [0, null, -0.22], "cotovelos1": [-0.3, null, 0], "cabeca": [0.12, 0.18, -0.05] } },
+  "marca":       { "juntas": { "ombros0": [-0.55, null, 0.1], "cotovelos0": [-1.2, null, -0.35], "ombros1": [-0.55, null, -0.1], "cotovelos1": [-1.2, null, 0.35], "cabeca": [0.05, 0, 0.06] } },
+  "marketing":   { "juntas": { "ombros1": [-1.35, null, -0.5], "cotovelos1": [-1.0, null, -0.1], "ombros0": [-0.1, null, 0.55], "cotovelos0": [-0.9, null, -0.9], "cabeca": [-0.04, -0.2, 0.06] } },
+  "pensando":    { "juntas": { "ombros0": [-0.95, null, 0.2], "cotovelos0": [-2.05, null, -0.3], "ombros1": [-0.4, null, -0.1], "cotovelos1": [-1.45, null, 0.85], "cabeca": [-0.1, 0.22, -0.08] } }
+}

@@ -48,15 +48,27 @@
   .marca b{font-weight:400}
   .marca i{font-style:italic;color:#D4A574}
   .linha{margin:10px auto 0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#A9BCB8}
-  h1{font-family:'DM Serif Display',Georgia,serif;font-style:italic;font-weight:400;font-size:28px;line-height:1.18;text-align:center;margin:22px auto 0;max-width:19ch}
-  h1 em{color:#D4A574}
+  /* o papel creme das publicações: quem vem do post reconhece */
+  .dores{margin:22px -20px 0;padding:26px 20px 10px;background:#FAF7F2;color:#1F4747;border-top:4px solid #D4A574}
+  .dores h1{font-family:'DM Serif Display',Georgia,serif;font-style:italic;font-weight:400;font-size:36px;line-height:1.05}
+  .dores h1 em{white-space:nowrap;background:linear-gradient(#D4A574,#D4A574) 0 94%/100% 3px no-repeat}
+  .dores p{margin:12px 0 16px;font-size:15px;line-height:1.5}
+  .dores ul{list-style:none;padding:0}
+  .dores li{border-top:1px solid rgba(31,71,71,.22)}
+  .dores a{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center;min-height:66px;padding:12px 2px;color:#1F4747;text-decoration:none}
+  .dores b{font-family:'DM Serif Display',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.12}
+  .dores span{grid-column:1;font-size:13px;line-height:1.35;margin-top:2px}
+  .dores i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}
+  .dores a:active{background:#1F4747;color:#FAF7F2}
+  @media (hover:hover){.dores a:hover{background:#1F4747;color:#FAF7F2}}
+  .dores a:focus-visible{outline:2px solid #1F4747;outline-offset:2px}
   .sub{margin:12px auto 0;text-align:center;font-size:14.5px;line-height:1.5;color:#A9BCB8;max-width:34ch}
   .sub b{color:#FAF7F2;font-weight:600}
 
   /* ---------- botão principal em vidro líquido ----------
      Atrás dele, duas manchas de luz se movem devagar: é o que o vidro
      "refrata" (backdrop-filter). Sem movimento quando o sistema pede. */
-  .palco{position:relative;margin-top:24px;padding:6px 0}
+  .palco{position:relative;margin-top:28px;padding:6px 0}
   .palco .luz{position:absolute;border-radius:50%;filter:blur(26px);opacity:.75;pointer-events:none}
   .palco .luz.a{width:170px;height:110px;left:4%;top:-4px;background:#D4A574;animation:deriva-a 9s ease-in-out infinite alternate}
   .palco .luz.b{width:190px;height:120px;right:2%;bottom:-10px;background:#2F8F7F;animation:deriva-b 11s ease-in-out infinite alternate}
@@ -90,7 +102,6 @@
   a.vidro .seta{flex:none;color:#F0CFA6;font-size:20px}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){a.vidro{background:rgba(31,71,71,.92)}}
 
-  .prazo{margin:12px auto 0;text-align:center;font-size:13px;line-height:1.5;color:#D4A574;max-width:34ch}
   .sep{margin:30px 0 12px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7f9490;text-align:center}
 
   /* ---------- o que a gente faz: frentes, sem preço ---------- */
@@ -151,25 +162,24 @@
 <main class="coluna" id="conteudo">
   <a class="marca" href="/"><b>maintor</b> <i>flow</i></a>
   <p class="linha">Lojas, sites e sistemas · São Paulo</p>
-  <h1>Sua loja, seu site, seu sistema — <em>no seu nome.</em></h1>
-  <p class="sub">A gente constrói, você é dono. <b>Compra única:</b> sem mensalidade e sem taxa sobre as suas vendas.</p>
+
+  <!-- 22/12: a página abre pela dor, a mesma frase das publicações; cada uma leva ao questionário dela -->
+  <section class="dores" aria-labelledby="dores-titulo">
+    <h1 id="dores-titulo">O que mais pesa <em>no seu dia?</em></h1>
+    <p>Toque na frase que parece com você. Em 2 minutos você vê o que está travando e o que dá para resolver de graça.</p>
+    <!--dores-->
+  </section>
 
   <div class="palco">
     <span class="luz a" aria-hidden="true"></span><span class="luz b" aria-hidden="true"></span>
     <a class="vidro zap" href="https://wa.me/5511946610634?text=Ol%C3%A1!%20Vim%20pelo%20Instagram.%20Quero%20conversar%20sobre%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3z"/></svg></span>
-      <span class="txt"><b>Chamar no WhatsApp</b><small>Me conta o seu negócio: eu te digo o que faria no seu caso. Sem compromisso.</small></span>
+      <span class="txt"><b>Chamar no WhatsApp</b><small>Prefere contar do seu jeito? Quem responde é o Victor.</small></span>
       <span class="seta" aria-hidden="true">↗</span>
     </a>
   </div>
-  <p class="prazo" id="prazo">Black Friday é 27/11. Loja que começa em outubro chega pronta.</p>
-  <script>
-    /* O aviso se troca sozinho: depois de 25/10 a loja não fica pronta para a Black Friday;
-       a conversa de Natal vai até 10/11; depois disso o aviso some. */
-    (function () { var p = document.getElementById("prazo"), h = new Date();
-      if (h >= new Date("2026-11-11T00:00:00-03:00")) p.remove();
-      else if (h >= new Date("2026-10-25T00:00:00-03:00")) p.textContent = "Para vender no Natal, a conversa é até 10/11."; })();
-  </script>
+  <p class="sep">Sua loja, seu site, seu sistema: no seu nome</p>
+  <p class="sub">A gente constrói, você é dono. <b>Compra única:</b> sem mensalidade e sem taxa sobre as suas vendas.</p>
 
   <p class="sep">O que a gente faz</p>
   <ul class="frentes">

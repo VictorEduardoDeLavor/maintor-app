@@ -39,6 +39,20 @@ máquina, aponte para o seu: `PRERENDER_PLAYWRIGHT=file:///caminho/playwright/in
   (a mesma versão de quem pede movimento reduzido). A escolha fica em
   `localStorage` (`flow.modo`); o `index.html` e o `App.jsx` leem a mesma chave.
 
+## Diagnósticos (questionários por dor)
+
+`/diagnostico/` e seis páginas, uma por capítulo da home. **Tudo o que se lê ali está em
+`site/src/diagnosticos.js`**: perguntas, sequência (`se`), leitura de cada resposta, os três resultados e os
+passos gratuitos. O build escreve as páginas (`diagnostico-paginas.js`) e põe a primeira pergunta nas páginas de
+serviço; `src/paginas/diagnostico.js` roda o questionário.
+
+- Link para uma publicação: `/diagnostico/<dor>/?utm_source=instagram&utm_campaign=<código do post>`.
+  O código chega na mensagem do WhatsApp e no CRM.
+- Só vai para o CRM quem deixa o telefone (`src/crm.js`, o mesmo caminho do formulário da home).
+- Teste: `node testes/aceite-diagnostico.mjs` percorre todos os caminhos e intercepta o CRM.
+- O personagem das páginas sai de `testes/renders/`: `exportar.mjs` (pose em GLB) e `renderizar.py`
+  (Blender, `pip install bpy`, gratuito).
+
 ## Design system
 
 `site/MASTER.md` é a fonte única de verdade: paleta (verde petróleo `#1F4747`

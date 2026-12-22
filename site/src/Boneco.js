@@ -264,6 +264,7 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
     ouro: new THREE.MeshStandardMaterial({ color: COR.ouro, roughness: 0.3, metalness: 0.7 }),
     aro: new THREE.MeshStandardMaterial({ color: COR.aro, roughness: 0.42, metalness: 1 }),
   }
+  for (const k in M) M[k].name = k // o nome do material atravessa a exportação (testes/renders/)
   const ESF = new THREE.SphereGeometry(1, [18, 28, 40][detalhe], [12, 18, 28][detalhe])
   const pendurar = (o, pai, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); o.castShadow = !celular; pai.add(o); return o }
   const malha = (geo, m, pai, x, y, z) => pendurar(new THREE.Mesh(geo, m), pai, x, y, z)
@@ -613,5 +614,6 @@ export function criarBoneco({ altura = 0.8, celular = false, detalhe = celular ?
   const virar = (lado, fase = 0) => { E.viraAlvo = lado ? 1 : 0; if (lado) { E.viraK = lado === 'esq' ? 0 : 1; E.viraFase = fase } }
   /* 04/12: pisca sob pedido (a bancada e, no futuro, uma reação a um clique) */
   const piscar = () => { if (E.piscando <= 0) E.piscando = 0.16 }
-  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar, virar, piscar }
+  // juntas: para as poses das imagens das subpáginas (testes/renders/)
+  return { raiz, atualizar, altura, acenar, apontar, mostrar, admirar, virar, piscar, juntas: { ombros, cotovelos, cabeca, tronco, coxas, joelhos } }
 }

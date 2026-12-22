@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>exportar</title>
+<!-- O personagem do tour, na pose pedida, em GLB para o Blender (22/12/2026). Uso: exportar.mjs (mesma pasta).
+     window.exportar(pose) → { glb: base64, maos: [[x,y,z],[x,y,z]] } (posição das mãos, para encaixar os objetos). -->
+<script type="module">
+import * as THREE from 'three'
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
+import { criarBoneco } from '/src/Boneco.js'
+/* ombro.x negativo = braço para a frente; ombro.z abre (k 0 = lado esquerdo de quem olha); cotovelo.x negativo dobra para a frente */
+window.exportar = async ({ juntas = {}, anima = 1, seg = 2 }) => {
+  const b = criarBoneco({ altura: 1, detalhe: 2 }); let t = 0
+  const cam = new THREE.Vector3(0, 0.8, 6)
+  if (anima) b.admirar(false)
+  for (let i = 0; i < seg * 60; i++) { t += 1 / 60; b.atualizar(1 / 60, { v: 0, tangente: new THREE.Vector3(0, 0, 1), camera: cam, alvo: cam, t, receber: true }) }
+  b.raiz.rotation.y = 0
+  const J = b.juntas
+  for (const [nome, r] of Object.entries(juntas)) {
+    const m = nome.match(/^([a-z]+?)(\d)?$/), o = m[2] !== undefined ? J[m[1]][+m[2]] : J[m[1]]
+    o.rotation.set(r[0] ?? o.rotation.x, r[1] ?? o.rotation.y, r[2] ?? o.rotation.z)
+  }
+  const cena = new THREE.Scene(); cena.add(b.raiz); cena.updateMatrixWorld(true)
+  const maos = [0, 1].map((k) => J.cotovelos[k].localToWorld(new THREE.Vector3(0, -62, 6)).toArray())
+  const palma = [0, 1].map((k) => { const q = new THREE.Quaternion(); J.cotovelos[k].getWorldQuaternion(q); return q.toArray() })
+  const buf = await new GLTFExporter().parseAsync(cena, { binary: true, onlyVisible: true })
+  let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 32768) bin += String.fromCharCode(...u.subarray(i, i + 32768))
+  return { glb: btoa(bin), maos, palma }
+}
+document.title = 'pronto'
+</script>

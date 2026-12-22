@@ -214,3 +214,84 @@ body.pagina .link-mostarda { padding: 10px 0; }
   .pg-hero .pg-lead { margin-top: var(--s3); }
   .pg-hero .pg-acoes { margin-top: var(--s4); }
 }
+
+/* ================================================================
+   22/12: RITMO. As páginas eram um verde só, do começo ao fim, com muito vazio no celular. Agora: abertura escura com o
+   personagem de pé na borda da faixa clara, a primeira pergunta do diagnóstico em papel creme, o serviço em verde, as
+   perguntas frequentes em papel e a chamada final em verde.
+   Faixa clara: só troca os tokens de cor; tudo o que está dentro se ajusta sozinho.
+   ================================================================ */
+.pg-clara, .pg-faixa {
+  --creme: #143535; --cinza-claro: #3F6260; --hairline: 1px solid rgba(31, 71, 71, .22);
+  --mostarda: color-mix(in srgb, #B8895A 62%, #0D2626);
+  background: #FAF7F2; color: #1F4747;
+}
+.pg-secao.pg-clara, .pg-secao + .pg-secao.pg-clara { padding: clamp(56px, 8vw, 104px) 0; }
+.pg-secao.pg-clara + .pg-secao { padding-top: clamp(56px, 8vw, 104px); }
+.pg-clara .pg-h2 em, .pg-faixa h2 em { color: inherit; background: linear-gradient(#D4A574, #D4A574) 0 94% / 100% 3px no-repeat; }
+
+/* a pergunta */
+.pg-faixa { padding: clamp(40px, 5vw, 72px) 0; position: relative; border-top: 4px solid #D4A574; }
+.pg-faixa + .pg-secao { padding-top: clamp(56px, 8vw, 104px); }
+.pg-secao + .pg-faixa { margin-top: 0; }
+.pg-faixa-grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 6vw, 96px); align-items: start; }
+.pg-faixa-olho { color: #1F4747; margin-bottom: 14px; }
+.pg-faixa h2 { font-size: clamp(29px, 3.3vw, 46px); line-height: 1.08; text-wrap: balance; }
+.pg-faixa p:not(.micro) { font-size: 16px; line-height: 1.55; margin-top: 14px; max-width: 42ch; }
+.pg-faixa ul { list-style: none; padding: 0; border-bottom: 1px solid rgba(31, 71, 71, .22); }
+.pg-faixa li { border-top: 1px solid rgba(31, 71, 71, .22); }
+.pg-faixa li a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; padding: 10px 4px; color: #1F4747; text-decoration: none; font-size: 17px; line-height: 1.3; transition: background .18s, color .18s, padding .25s cubic-bezier(.22, 1, .36, 1); }
+.pg-faixa li i { font-style: normal; font-size: 19px; }
+.pg-faixa li a:active { background: #1F4747; color: #FAF7F2; }
+@media (hover: hover) { .pg-faixa li a:hover { background: #1F4747; color: #FAF7F2; padding-inline: 16px; } }
+.pg-faixa li a:focus-visible, .pg-clara :focus-visible { outline-color: #1F4747; }
+
+/* o personagem na abertura: os pés na borda da faixa clara */
+.pg-hero:has(.pg-hero-pessoa) { padding-bottom: 0; }
+.pg-hero:has(.pg-hero-pessoa) .pg-duas { align-items: end; }
+.pg-hero:has(.pg-hero-pessoa) .pg-duas > div { align-self: center; padding-bottom: clamp(32px, 5vw, 64px); }
+.pg-hero-pessoa { position: relative; align-self: end; isolation: isolate; }
+.pg-hero-pessoa::before { content: ""; position: absolute; z-index: -1; inset: 4% 0 0; background: radial-gradient(50% 50% at 50% 50%, rgba(111, 163, 156, .42), rgba(111, 163, 156, 0)); }
+.pg-hero-obj.pg-hero-pessoa img { display: block; width: min(100%, 540px); filter: none; margin-bottom: -6px; }
+
+/* no computador as perguntas usam a largura toda, em duas colunas */
+@media (min-width: 901px) {
+  .pg-clara .pg-faq { max-width: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; align-items: start; }
+  .pg-clara .pg-faq details, .pg-clara .pg-faq details:last-child { border-bottom: 0; }
+}
+/* a despedida: ele acena, de pé na linha do rodapé */
+.pg-cta:has(.pg-tchau) { position: relative; padding-bottom: 0; }
+.pg-cta:has(.pg-tchau) .wrap { position: relative; padding-bottom: clamp(56px, 8vw, 104px); }
+.pg-tchau { position: absolute; right: clamp(20px, 4vw, 56px); bottom: -8px; width: min(38%, 420px); height: auto; }
+@media (max-width: 900px) {
+  .pg-cta:has(.pg-tchau) .wrap { padding-bottom: 0; }
+  .pg-tchau { position: static; display: block; width: 220px; margin: 0 0 -4px auto; }
+}
+
+/* celular: menos vazio entre uma seção e outra, e objetos decorativos menores */
+@media (max-width: 900px) {
+  .pg-secao { padding: 64px 0; }
+  .pg-hero { padding: 112px 0 48px; }
+  .pg-cta { padding: 64px 0; }
+  .regua { margin-bottom: 28px; }
+  .pg-duas { gap: 28px; }
+  .pg-faixa-grade { grid-template-columns: minmax(0, 1fr); }
+  .pg-hero:has(.pg-hero-pessoa) .pg-duas { gap: 0; }
+  .pg-hero:has(.pg-hero-pessoa) .pg-duas > div { padding-bottom: 12px; }
+  .pg-hero-obj.pg-hero-pessoa { justify-self: end; margin-top: -8px; }
+  .pg-hero-obj.pg-hero-pessoa img { width: 240px; }
+  .pg-hero .pg-lead { margin-top: 20px; }
+  .pg-hero .pg-acoes { margin-top: 28px; gap: 12px; }
+  .pg-hero .pg-acoes .nota { margin-top: 0; }
+  .pg-fig:not(.pg-foto) img { width: min(62%, 250px); margin: 0 auto; }
+}
+
+/* cada bloco entra uma vez, ligado à própria rolagem (sem JavaScript; quem pede menos movimento não recebe) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pg-tres > div, .pg-etapa, .pg-card, .pg-fig, .pg-foto-larga, main .linha-ed, .pg-faixa li {
+      animation: pg-sobe linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
+    }
+    @keyframes pg-sobe { from { opacity: .15; transform: translateY(26px); } }
+  }
+}

@@ -11,6 +11,8 @@
  * Sem JavaScript os grupos são links comuns para a seção da home; com JavaScript abrem o painel.
  */
 import { MENU, MENU_CONTATO, TRILHAS, WHATS_NUMERO } from './src/menu.js'
+import { DIAGNOSTICO_DA_PAGINA } from './src/diagnosticos.js'
+import { faixaDiagnostico } from './diagnostico-paginas.js'
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
@@ -100,7 +102,24 @@ export function menuPaginas() {
         if (!m) return html
         const whats = (m[0].match(/class="nav-cta" href="([^"]+)"/) || [])[1] || `https://wa.me/${WHATS_NUMERO}`
         let saida = html.replace(m[0], cabecalho(caminho, whats))
-        const bloco = trilha(caminho)
+        /* 22/12: ritmo. As perguntas frequentes ficam em papel claro (.pg-clara) e, nas páginas de serviço, a primeira
+           pergunta do diagnóstico daquela dor vem logo depois da abertura. Nos guias e no case ela vem no fim da
+           leitura: quem está lendo não é interrompido. */
+        saida = saida.replace(/<section class="pg-secao">(?=(?:(?!<section)[\s\S])*?<div class="pg-faq")/, '<section class="pg-secao pg-clara">')
+        const faixa = faixaDiagnostico(DIAGNOSTICO_DA_PAGINA[caminho])
+        const leitura = /^\/(guias|casos)\//.test(caminho)
+        if (faixa && !leitura) {
+          const h = saida.indexOf('<section class="pg-hero"'), f = saida.indexOf('</section>', h) + 10
+          saida = saida.slice(0, f) + '\n  ' + faixa + saida.slice(f)
+        }
+        // o telefone não quebra no meio da linha
+        saida = saida.replace(/\(11\) 94661-0634<\/span>/g, '<span style="white-space:nowrap">(11) 94661-0634</span></span>')
+        const bloco = (leitura ? faixa : '') + trilha(caminho)
+        // a despedida: o personagem acena na chamada final das páginas de serviço e dos guias
+        if (TRILHAS[caminho]) {
+          const c = saida.lastIndexOf('<section class="pg-cta"'), f = c < 0 ? -1 : saida.indexOf('</div>\n  </section>', c)
+          if (f > 0) saida = saida.slice(0, f) + '  <img class="pg-tchau" src="/midia/personagem/ola-900.webp" srcset="/midia/personagem/ola-480.webp 480w, /midia/personagem/ola-900.webp 900w" sizes="(max-width: 900px) 220px, 420px" width="900" height="900" alt="" loading="lazy" decoding="async">\n    ' + saida.slice(f)
+        }
         if (bloco) {
           const k = saida.lastIndexOf('<section class="pg-cta"')
           saida = k >= 0 ? saida.slice(0, k) + bloco.trimStart() + '\n  ' + saida.slice(k) : saida.replace('</main>', bloco + '</main>')

@@ -87,7 +87,10 @@ const L = await p.evaluate(() => ({
   origem: sessionStorage.getItem('flow.origem'),
 }));
 ok(/noindex/.test(L.robots), '/links/ continua noindex');
-ok(L.h1 === 'Sua loja, seu site, seu sistema — no seu nome.', `/links/ h1 (${L.h1})`);
+// 22/12: a página abre pela dor; cada frase leva ao questionário dela
+ok(L.h1 === 'O que mais pesa no seu dia?', `/links/ h1 (${L.h1})`);
+const dores = await p.$$eval('.dores a', (x) => x.map((a) => a.getAttribute('href')));
+ok(dores.length === 6 && dores.every((h) => /^\/diagnostico\/[a-z]+\/$/.test(h)), `/links/ seis dores, cada uma no seu questionário (${dores.length})`);
 ok(L.frentes.length === 9 && L.frentes.every((f) => !/R\$/.test(f)), `/links/ "O que a gente faz": 9 frentes, nenhum preço (${L.frentes.length})`);
 ok(['vokewear.com.br', 'benditaacessorios.com', 'maintor.com.br', 'maintorfit.com'].every((d) => L.provas.some((u) => u.includes(d))), '/links/ provas: VOKE, Bendita, CMMS e FIT');
 ok(L.nichos.length === 4, `/links/ provas separadas por nicho (${L.nichos.join(' | ')})`);

@@ -1,3 +1,4 @@
+import { registrarLead } from './crm.js'
 import { Fragment, useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -46,8 +47,6 @@ function deveAbrir() {
 gsap.registerPlugin(ScrollTrigger)
 
 const WHATS_NUM = 'https://wa.me/5511946610634'
-// token do site no CRM Maintor Leads (público por desenho: só cria/atualiza lead, com limite por IP)
-const CRM_TOKEN = '2l-UaqQnRhF-oi_S6oDqgVSZxFJKyj5kU78QpVGMbuw'
 // todo link do WhatsApp abre com a mensagem pronta: a conversa chega dizendo
 // que veio do portfólio e o assunto (e de onde, quando a visita trouxe utm_source — ver medicao.js)
 const whatsDe = (assunto) => `${WHATS_NUM}?text=${encodeURIComponent(msgWhats(assunto))}`
@@ -495,16 +494,12 @@ export default function App() {
     const digitos = whats.replace(/\D/g, '')
     if (digitos.length >= 10) {
       const utm = new URLSearchParams(location.search)
-      fetch('https://maintor-leads-30a0a804.base44.app/functions/captarLead', {
-        method: 'POST', keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'x-site-token': CRM_TOKEN },
-        body: JSON.stringify({
-          frente: 'flow', nome: nome.trim(), telefone: digitos,
-          mensagem: [objetivo && `Objetivo: ${objetivo.rotulo}`, negocio.trim() && `Negócio: ${negocio.trim()}`].filter(Boolean).join(' · '),
-          origem: 'site · formulário home',
-          utm_source: utm.get('utm_source') || sessionStorage.getItem('flow.origem') || '',
-          utm_medium: utm.get('utm_medium') || '', utm_campaign: utm.get('utm_campaign') || '',
-        }),
+      registrarLead({
+        nome: nome.trim(), telefone: digitos,
+        mensagem: [objetivo && `Objetivo: ${objetivo.rotulo}`, negocio.trim() && `Negócio: ${negocio.trim()}`].filter(Boolean).join(' · '),
+        origem: 'site · formulário home',
+        utm_source: utm.get('utm_source') || sessionStorage.getItem('flow.origem') || '',
+        utm_medium: utm.get('utm_medium') || '', utm_campaign: utm.get('utm_campaign') || '',
       }).catch(() => {})
     }
     // "Olá! Vim pelo portfólio da Maintor Flow e quero conversar sobre [objetivo]." + nome e negócio, se houver
@@ -690,6 +685,8 @@ export default function App() {
                     {cap.acao && <a className="btn btn-fino" href={cap.acao.href}>{cap.acao.rotulo} →</a>}
                     {/* links de apoio da necessidade (uma página ou um guia: "Ver para consultorias", "Guia do modelo comercial") */}
                     {(cap.mais || []).filter((l) => l.apoio).map((l) => <a key={l.href} className="link-mostarda" href={l.href}>{l.rotulo} →</a>)}
+                    {/* 22/12: o questionário desta dor (src/diagnosticos.js; os endereços usam o id do capítulo) */}
+                    <a className="link-mostarda" href={`/diagnostico/${cap.id}/`}>Diagnóstico de 2 minutos →</a>
                     <a className="link-mostarda" href={whatsDe(cap.assunto)} target="_blank" rel="noopener">Conversar sobre isso ↗</a>
                   </div>
                 )}
