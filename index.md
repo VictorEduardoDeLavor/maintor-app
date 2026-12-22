@@ -199,6 +199,7 @@ sobre o formato do projeto e os próximos passos.
 - App para personal trainer: https://maintorflow.com.br/sistema-para-revender/app-para-personal-trainer/
 - Sistema para salão de beleza: https://maintorflow.com.br/sistema-para-revender/sistema-para-salao-de-beleza/
 - Case VOKE WEAR: https://maintorflow.com.br/casos/voke-wear/
+- Diagnóstico gratuito, por problema do negócio (2 minutos, resultado na hora): https://maintorflow.com.br/diagnostico/
 - Por onde começar: https://maintorflow.com.br/por-onde-comecar/
 - Guias para decidir: https://maintorflow.com.br/guias/
 - Privacidade: https://maintorflow.com.br/privacidade/
