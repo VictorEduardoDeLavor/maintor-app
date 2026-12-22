@@ -23,14 +23,22 @@ ok(estatico.includes("classList.add('com-abertura')") && estatico.includes('back
 // 1ª visita: a abertura roda DENTRO da exposição e termina sozinha
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await humano(ctx);
+  // 22/12: o relógio fica dentro da página. Medido daqui, numa máquina a 1 quadro por segundo, o começo chegava atrasado (2,8 s em vez de 7,3 s)
+  await ctx.addInitScript(() => {
+    const t = window.__abre = {};
+    new MutationObserver(() => {
+      const c = document.documentElement.classList;
+      if (c.contains('com-abertura')) t.viu = true;
+      if (c.contains('expo-pronta') && !t.pronta) t.pronta = performance.now();
+      if (t.viu && !t.fim && !c.contains('com-abertura')) t.fim = performance.now();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
   const p = await ctx.newPage(); const erros = []; p.on('pageerror', (e) => erros.push(e.message));
   await p.goto(BASE + '/');
   ok(await p.evaluate(() => document.documentElement.classList.contains('com-abertura')), 'abertura: página travada (com-abertura) enquanto roda');
   ok((await p.locator('.pular-abertura').count()) === 1, 'abertura: botão "Pular abertura"');
-  await p.waitForFunction(() => document.documentElement.classList.contains('expo-pronta'), null, { timeout: 30000 });
-  const t0 = Date.now();
-  await p.waitForFunction(() => !document.documentElement.classList.contains('com-abertura'), null, { timeout: 20000 });
-  const dur = (Date.now() - t0) / 1000;
+  await p.waitForFunction(() => window.__abre.pronta && window.__abre.fim, null, { timeout: 50000, polling: 200 });
+  const dur = await p.evaluate(() => (window.__abre.fim - window.__abre.pronta) / 1000);
   ok(dur > 3.5 && dur < 12, `abertura termina sozinha depois do 1º quadro (${dur.toFixed(1)} s) e libera a página`);
   ok(await p.evaluate(() => sessionStorage.getItem('flow.abertura') === '1'), 'abertura marcada como vista na sessão');
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
